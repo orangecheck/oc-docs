@@ -46,8 +46,9 @@ text:
 ```
 
 The bytes are RFC 8785 canonical JSON (keys sorted, no whitespace) followed by
-one LF. A field with no value is `null`, never left out. The stamp's
-`content_mime` is `application/json`.
+one LF. No field is ever left out: a text field the founder left empty is `""`,
+and a missing number or Lightning address is `null`. The stamp's `content_mime`
+is `application/json`.
 
 On the project page, **Download the campaign** and **Download the stamp** give
 you `cosign-<id>.json` and `cosign-<id>.json.stamp`. Check them with the
@@ -111,7 +112,10 @@ npx -p @orangecheck/cli oc verify --file cosign-<handle>-attestation.json
 
 The attestation id is the SHA-256 of the message, and any BIP-322 verifier
 checks the signature. `oc verify` and attest.ochk.io also read the address's
-coins from a public block explorer.
+coins from a public block explorer. On an address that holds no coins, such as
+the fresh one the ceremony suggests, `oc verify` prints `✗ invalid` with
+`sig_ok_bip322` and `bond_zero`. That means the signature is good and the
+address has no bond. The badge claims only the signature.
 
 A badge from before this reads "verified on" its date, with no public proof,
 until its holder verifies again. Signing in to cosign never sets a badge.
@@ -119,7 +123,7 @@ until its holder verifies again. Signing in to cosign never sets a badge.
 ## Who you trust, named
 
 - **cosign.ochk.io sends a stamp's id to the calendars** for the founder. That
-  makes it the stamp's aggregator ([SPEC §11.4](/stamp/how-it-works)): it can
+  makes it the stamp's aggregator ([SPEC §11.4](/stamp/ots#aggregators)): it can
   delay an anchor, but it cannot forge a signature or backdate a stamp.
 - **Three OpenTimestamps calendars** hold each id until it is in a block:
   `alice.btc.calendar.opentimestamps.org`, `bob.btc.calendar.opentimestamps.org`

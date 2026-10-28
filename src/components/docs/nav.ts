@@ -757,6 +757,11 @@ export const DOCS_NAV: DocsSection[] = [
                 label: 'Trust & safety',
                 blurb: 'Sats settle peer-to-peer, OC never takes custody, not a securities platform, your interest stays private until you both opt in.',
             },
+            {
+                href: '/cosign/proofs',
+                label: 'Check it yourself',
+                blurb: 'A signed campaign and its updates are OC Stamps, and the badge is an OC Attest attestation: how to check each without cosign, with test vectors.',
+            },
         ],
     },
     {

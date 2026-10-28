@@ -1,0 +1,169 @@
+export const metadata = {
+    title: 'OC Cosign · Check it yourself',
+    description:
+        'A signed campaign and its updates are OC Stamps, and the verified-Bitcoiner badge is an OC Attest attestation. How to check each one without cosign, with test vectors.',
+};
+
+# Check it yourself
+
+Three things on OC Cosign carry a Bitcoin signature you can check without asking
+`cosign.ochk.io`: a founder's signed campaign, their signed updates, and the
+verified-Bitcoiner badge. Each is an artifact of a family protocol, not a format
+of cosign's own.
+
+| What                         | Protocol             | Where you find it                               |
+| ---------------------------- | -------------------- | ----------------------------------------------- |
+| A signed campaign            | [OC Stamp](/stamp)   | the project page, under "Signed by the founder" |
+| A signed update              | [OC Stamp](/stamp)   | under the update                                |
+| The verified-Bitcoiner badge | [OC Attest](/attest) | the profile, under the name                     |
+
+## A signed campaign
+
+The founder's wallet signs the id of a stamp ([SPEC §3–§4](/stamp/envelope))
+whose content is the **campaign document**. It holds what the project page
+shows, so the signature covers the Lightning address you pay as well as the
+text:
+
+```json
+{
+    "v": 1,
+    "kind": "oc-cosign-campaign",
+    "site": "https://cosign.ochk.io",
+    "slug": "…",
+    "title": "…",
+    "one_liner": "…",
+    "what_i_need": "cofounder | capital | both",
+    "team": "…",
+    "traction": "…",
+    "the_ask": "…",
+    "use_of_funds": "…",
+    "terms": "…",
+    "ask_amount_sats": 2000000,
+    "lightning_address": "founder@example.com",
+    "campaign_goal_sats": 1500000,
+    "campaign_ends_height": 925000
+}
+```
+
+The bytes are RFC 8785 canonical JSON (keys sorted, no whitespace) followed by
+one LF. A field with no value is `null`, never left out. The stamp's
+`content_mime` is `application/json`.
+
+On the project page, **Download the campaign** and **Download the stamp** give
+you `cosign-<id>.json` and `cosign-<id>.json.stamp`. Check them with the
+[stamp CLI](/stamp):
+
+```sh
+npx -p @orangecheck/stamp-cli stamp verify cosign-<id>.json.stamp cosign-<id>.json --require-anchor
+```
+
+It recomputes the id from the document, checks the BIP-322 signature over it,
+and walks the OpenTimestamps proof to a Bitcoin block header. Add
+`--headers-url` to read headers from your own node. Leave out `--require-anchor`
+while the page says the proof is waiting for Bitcoin. You can also drop both
+files on [stamp.ochk.io/verify](https://stamp.ochk.io/verify), which checks them
+in your browser.
+
+If the founder edits the campaign later, the page says the text changed after
+they signed. The signed version stays downloadable.
+
+## A signed update
+
+An update's stamp covers an **update document**. It names the campaign stamp
+that stood when the update was signed, so the updates and the campaign read as
+one record:
+
+```json
+{
+    "v": 1,
+    "kind": "oc-cosign-update",
+    "site": "https://cosign.ochk.io",
+    "project": "<slug>",
+    "campaign": "<campaign stamp id, or null>",
+    "body": "…",
+    "milestone": false,
+    "posted_at": "2026-10-28T09:00:00Z"
+}
+```
+
+`posted_at` is in whole seconds. The same command checks it. When the update was
+signed from a different address than the campaign, the page says so.
+
+## The verified-Bitcoiner badge
+
+The badge is an [OC Attest attestation](/attest/how-it-works). Its message is
+the seven core lines with no identities, plus two signed extensions
+([SPEC §2.2](/attest/verification)):
+
+```text
+aud: https://cosign.ochk.io
+scope: cosign:@<handle>
+```
+
+So the attestation names this site and the profile's handle, and cannot be moved
+to another profile or site. cosign accepts only the exact message it handed out,
+signed within 30 minutes. The badge makes the address public: the profile shows
+it with **Download the attestation** and a link to attest.ochk.io.
+
+```sh
+npx -p @orangecheck/cli oc verify --file cosign-<handle>-attestation.json
+```
+
+The attestation id is the SHA-256 of the message, and any BIP-322 verifier
+checks the signature. `oc verify` and attest.ochk.io also read the address's
+coins from a public block explorer.
+
+A badge from before this reads "verified on" its date, with no public proof,
+until its holder verifies again. Signing in to cosign never sets a badge.
+
+## Who you trust, named
+
+- **cosign.ochk.io sends a stamp's id to the calendars** for the founder. That
+  makes it the stamp's aggregator ([SPEC §11.4](/stamp/how-it-works)): it can
+  delay an anchor, but it cannot forge a signature or backdate a stamp.
+- **Three OpenTimestamps calendars** hold each id until it is in a block:
+  `alice.btc.calendar.opentimestamps.org`, `bob.btc.calendar.opentimestamps.org`
+  and `finney.calendar.eternitywall.com`.
+- **mempool.space** supplies the block header behind the "in Bitcoin block N"
+  the page shows. `stamp verify` with your own `--headers-url` needs nothing
+  from it.
+- A stamp's `signed_at` is the founder's own claim. Only the anchor proves the
+  text existed before a block.
+
+## Test vectors
+
+Signed with the BIP-322 test key from the BIP-322 specification
+(`bc1q9vza2e8x573nczrlzms0wvx3gsqjx7vavgkx0l`).
+
+**Campaign (c1).** The document below, 619 bytes with its LF:
+
+```text
+{"ask_amount_sats":2000000,"campaign_ends_height":925000,"campaign_goal_sats":1500000,"kind":"oc-cosign-campaign","lightning_address":"tidepool@example.com","one_liner":"A Lightning point-of-sale kit for market stalls.","site":"https://cosign.ochk.io","slug":"tidepool","team":"Two builders, one of them ran a stall for six years.","terms":"A reward, not equity. Each backer gets a kit at cost.","the_ask":"A co-founder for sales, and 2,000,000 sats.","title":"Tidepool — kits for market stalls","traction":"Running at three Saturday markets.","use_of_funds":"Hardware for twenty stalls.","v":1,"what_i_need":"both"}
+```
+
+- `content_hash`:
+  `sha256:e0fa93fa683ddf80e48f9d80c59d532be34444f7fc4401f5faff6e444b8cadf6`
+- signed at `2026-10-27T23:30:00Z`, stamp id:
+  `dbfd853f6d6c77aa612af813cea9b2fc01a5083d1c9a8600876b55cbcb09741d`
+- One character more in `terms`, or another `lightning_address`, and the stamp
+  no longer covers the document (`E_BAD_CONTENT`).
+
+**Update (c4).** The document below, 287 bytes with its LF, naming c1's stamp:
+
+```text
+{"body":"Twelve stalls run the kit now.\nThe next batch ships Friday.","campaign":"dbfd853f6d6c77aa612af813cea9b2fc01a5083d1c9a8600876b55cbcb09741d","kind":"oc-cosign-update","milestone":true,"posted_at":"2026-10-28T09:00:00Z","project":"tidepool","site":"https://cosign.ochk.io","v":1}
+```
+
+- `content_hash`:
+  `sha256:81f796c74eb9d5b04400df700beb6c902fd41a15e1a9202c34310b34dc6a26b6`
+- signed at `2026-10-28T09:05:00Z` by the campaign's address, stamp id
+  `9009944f181b2f410a99cf27faa0072d3d7e8c4e6bbe6e3e7d073ad7e0c0fd53`. Signed by
+  the same key's taproot address
+  (`bc1ppv609nr0vr25u07u95waq5lucwfm6tde4nydujnu8npg4q75mr5sxq8lt3`), another
+  address than the campaign's, the id is
+  `27146f6080a4e82ce57eece4fae446239e458df6063550e8191eadfcb014d3b5`.
+
+**Badge (a1).** For the handle `tidepool-founder`, nonce
+`0123456789abcdef0123456789abcdef`, issued at `2026-10-28T10:00:00.000Z`, the
+message is 338 bytes and its attestation id is
+`a28f345228b616fe0c1d2aeb0fd75a1c030771031345ce50f6eec4730a837884`.

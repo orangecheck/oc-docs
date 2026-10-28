@@ -469,6 +469,14 @@
             "tests": []
         },
         {
+            "id": "page:/cosign/proofs",
+            "kind": "page",
+            "entry": "src/pages/cosign/proofs.mdx",
+            "reach": "https://ochk.io/docs/cosign/proofs",
+            "area": "cosign",
+            "tests": []
+        },
+        {
             "id": "page:/cosign/quickstart",
             "kind": "page",
             "entry": "src/pages/cosign/quickstart.mdx",

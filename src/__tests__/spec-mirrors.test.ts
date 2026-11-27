@@ -1,23 +1,40 @@
 // scripts/check-spec-mirrors.mjs run against a scratch pages tree with fetch stubbed, so
-// no request leaves the box: a mirror one release behind its spec repo must fail the run.
+// no request leaves the box: a mirror one release behind its spec repo must fail the run, and so
+// must a page whose vector count differs from the release it names.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { latestRelease, statedVersions } from '../../scripts/check-spec-mirrors.mjs';
+import {
+    latestRelease,
+    statedCounts,
+    statedVersions,
+    vectorCount,
+} from '../../scripts/check-spec-mirrors.mjs';
 
 const RAW = 'https://raw.test/orangecheck';
 
+const ARCHIVE = 'https://archive.test/orangecheck';
+
 // Serves STUB_CHANGELOGS[repo] for each CHANGELOG URL; a number answers that status and 0 throws,
-// as a timeout does. A list gives one answer per request, in order.
+// as a timeout does. A list gives one answer per request, in order. An archive URL is served from
+// STUB_ARCHIVES['<repo>@<ref>'], a .tar.gz path or a status; any other ref answers 404.
 const STUB = `
+import { readFileSync } from 'node:fs';
 const logs = JSON.parse(process.env.STUB_CHANGELOGS);
+const archives = JSON.parse(process.env.STUB_ARCHIVES);
 globalThis.fetch = async (url) => {
-    const repo = String(url).split('/').at(-3);
+    const parts = String(url).split('/');
+    if (parts.includes('tar.gz')) {
+        const got = archives[parts.at(-5) + '@' + parts.at(-1)] ?? 404;
+        if (typeof got === 'number') return new Response('', { status: got });
+        return new Response(readFileSync(got), { status: 200 });
+    }
+    const repo = parts.at(-3);
     const log = Array.isArray(logs[repo]) ? logs[repo].shift() : logs[repo];
     if (log === 0) throw new Error('timed out');
     if (typeof log === 'number') return new Response('', { status: log });
@@ -51,13 +68,38 @@ const CURRENT_PAGES = Object.fromEntries(
 );
 const CURRENT_LOGS = Object.fromEntries(Object.values(REPOS).map((repo) => [repo, log('1.0.0')]));
 
+/** A release archive as GitHub builds it: every path under one `<repo>-<version>/` folder. */
+function tarball(dir: string, root: string, paths: string[], format = 'pax') {
+    for (const path of paths) {
+        mkdirSync(dirname(join(dir, root, path)), { recursive: true });
+        writeFileSync(join(dir, root, path), '{}\n');
+    }
+    const out = join(dir, `${root}.tar.gz`);
+    const tar = spawnSync('tar', [`--format=${format}`, '-czf', out, '-C', dir, root]);
+    if (tar.status !== 0) throw new Error(String(tar.stderr));
+    return out;
+}
+
+const vectors = (n: number) =>
+    Array.from(
+        { length: n },
+        (_, i) => `test-vectors/v${String(i + 1).padStart(2, '0')}-case.json`
+    );
+
+type Extra = {
+    files?: Record<string, string>;
+    archives?: Record<string, string[] | number>;
+};
+
 /**
  * Runs the checker over a tree where every mirror names its repo's latest release, with `pages`
  * (verb → page text, null to leave the page out) and `logs` (repo → stubbed answer) laid over it.
+ * `files` adds pages by path under src/pages; `archives` serves '<repo>@<ref>' release archives.
  */
 function run(
     pages: Record<string, string | null> = {},
-    logs: Record<string, string | number | (string | number)[]> = {}
+    logs: Record<string, string | number | (string | number)[]> = {},
+    { files = {}, archives = {} }: Extra = {}
 ) {
     const dir = mkdtempSync(join(tmpdir(), 'spec-mirrors-'));
     for (const [verb, text] of Object.entries({ ...CURRENT_PAGES, ...pages })) {
@@ -65,6 +107,17 @@ function run(
         mkdirSync(join(dir, 'src/pages', verb), { recursive: true });
         writeFileSync(join(dir, 'src/pages', verb, 'spec.mdx'), text);
     }
+    for (const [path, text] of Object.entries(files)) {
+        mkdirSync(dirname(join(dir, 'src/pages', path)), { recursive: true });
+        writeFileSync(join(dir, 'src/pages', path), text);
+    }
+    const served = Object.fromEntries(
+        Object.entries(archives).map(([key, got]) => {
+            if (typeof got === 'number') return [key, got];
+            const [repo, ref] = key.split('@');
+            return [key, tarball(join(dir, 'archives'), `${repo}-${ref.replace(/^v/, '')}`, got)];
+        })
+    );
     writeFileSync(join(dir, 'stub.mjs'), STUB);
     try {
         return spawnSync(
@@ -80,7 +133,9 @@ function run(
                 env: {
                     ...process.env,
                     OC_SPEC_RAW: RAW,
+                    OC_SPEC_ARCHIVE: ARCHIVE,
                     STUB_CHANGELOGS: JSON.stringify({ ...CURRENT_LOGS, ...logs }),
+                    STUB_ARCHIVES: JSON.stringify(served),
                 },
             }
         );
@@ -180,6 +235,156 @@ describe('scripts/check-spec-mirrors.mjs', () => {
         const r = run(Object.fromEntries(Object.keys(REPOS).map((verb) => [verb, null])));
         expect(r.status).toBe(1);
         expect(r.stdout).toContain('0 compared · 6 wrong');
+    });
+});
+
+describe('scripts/check-spec-mirrors.mjs vector counts', () => {
+    const VOTE = 'oc-vote-protocol@v1.0.0';
+    const COUNTS = {
+        'vote/index.mdx':
+            '- Conformance vectors — `v01`–`v03` test fixtures\n- Conformance vectors: 3 fixtures\n',
+        'vote/tally-algorithm.mdx':
+            'The 3 canonical\nvectors in `test-vectors/`. The reference\nimplementation passes all 3.\n',
+    };
+
+    it('passes when every count on a verb’s pages equals the vectors at the release it names', () => {
+        const extra = [
+            'test-vectors/README.md',
+            'test-vectors/generate.mjs',
+            'test-vectors/sub/v09-x.json',
+        ];
+        const r = run({}, {}, { files: COUNTS, archives: { [VOTE]: [...vectors(3), ...extra] } });
+        expect(r.stdout).toContain('vote: 4 vector counts · oc-vote-protocol v1.0.0 has 3');
+        expect(r.stdout).toContain('6 compared · 0 wrong');
+        expect(r.status).toBe(0);
+    });
+
+    it('fails a count one behind the release, naming the page, its line and both counts', () => {
+        const r = run({}, {}, { files: COUNTS, archives: { [VOTE]: vectors(4) } });
+        expect(r.status).toBe(1);
+        expect(r.stdout).toContain(
+            'src/pages/vote/index.mdx:1 says 3 vectors; oc-vote-protocol v1.0.0 has 4'
+        );
+        expect(r.stdout).toContain('src/pages/vote/tally-algorithm.mdx:1 says 3 vectors');
+        expect(r.stdout).toContain('src/pages/vote/tally-algorithm.mdx:3 says 3 vectors');
+    });
+
+    it('counts at the release the spec page names, not main, so unreleased vectors fail it', () => {
+        const files = { 'vote/index.mdx': 'Conformance vectors: 4 fixtures\n' };
+        const archives = { [VOTE]: vectors(3), 'oc-vote-protocol@main': vectors(4) };
+        const r = run({}, {}, { files, archives });
+        expect(r.status).toBe(1);
+        expect(r.stdout).toContain('says 4 vectors; oc-vote-protocol v1.0.0 has 3');
+    });
+
+    it('reads each form a count takes: N vectors, a v01 range, and passes all N', () => {
+        for (const text of [
+            'The 2 canonical vectors',
+            '`v01`–`v02` test fixtures',
+            'passes all 2.',
+        ]) {
+            const r = run(
+                {},
+                {},
+                { files: { 'vote/x.mdx': text + '\n' }, archives: { [VOTE]: vectors(3) } }
+            );
+            expect(r.status, text).toBe(1);
+            expect(r.stdout, text).toContain(
+                'src/pages/vote/x.mdx:1 says 2 vectors; oc-vote-protocol v1.0.0 has 3'
+            );
+        }
+    });
+
+    it('fails when the release archive cannot be read, as when the release has no tag', () => {
+        const r = run({}, {}, { files: COUNTS, archives: { [VOTE]: 404 } });
+        expect(r.status).toBe(1);
+        expect(r.stdout).toContain(
+            'oc-vote-protocol v1.0.0 could not be read (https://archive.test/orangecheck/oc-vote-protocol/tar.gz/refs/tags/v1.0.0: HTTP 404)'
+        );
+    });
+
+    it('counts a vector whose path is too long for a plain tar header', () => {
+        const long = `test-vectors/v03-${'x'.repeat(120)}.json`;
+        const r = run({}, {}, { files: COUNTS, archives: { [VOTE]: [...vectors(2), long] } });
+        expect(r.stdout).toContain('oc-vote-protocol v1.0.0 has 3');
+        expect(r.status).toBe(0);
+    });
+
+    it('reads counts on pages in a verb’s subfolders too', () => {
+        const files = { 'vote/guides/x.mdx': 'The 2 canonical vectors\n' };
+        const r = run({}, {}, { files, archives: { [VOTE]: vectors(3) } });
+        expect(r.status).toBe(1);
+        expect(r.stdout).toContain('src/pages/vote/guides/x.mdx:1 says 2 vectors');
+    });
+
+    it('counts at the release the spec page names even when a later one exists', () => {
+        const r = run(
+            {},
+            { 'oc-vote-protocol': log('1.1.0', '1.0.0') },
+            {
+                files: { 'vote/x.mdx': 'The 3 canonical vectors\n' },
+                archives: { [VOTE]: vectors(3), 'oc-vote-protocol@v1.1.0': vectors(5) },
+            }
+        );
+        expect(r.stdout).toContain('vote: 1 vector counts · oc-vote-protocol v1.0.0 has 3');
+        expect(r.stdout).toContain('says 1.0.0, behind oc-vote-protocol 1.1.0');
+    });
+
+    it('fails a count on a verb with no spec page, since no page names the release it counts', () => {
+        const r = run({}, {}, { files: { 'attest/index.mdx': 'x\nThe 3 conformance vectors\n' } });
+        expect(r.status).toBe(1);
+        expect(r.stdout).toContain(
+            'src/pages/attest/index.mdx:2 counts vectors, but attest has no spec page to name the release it counts'
+        );
+    });
+
+    it('reads no count outside the verb folders, and no archive when a verb states none', () => {
+        const files = {
+            'ecosystem/conformance.mdx': 'OC Vote: 99 vectors, and the SDK passes all 99.\n',
+        };
+        const r = run({}, {}, { files });
+        expect(r.stdout).toContain('6 compared · 0 wrong');
+        expect(r.status).toBe(0);
+    });
+});
+
+describe('statedCounts and vectorCount', () => {
+    it('reads a count wherever its words wrap, and not a number that counts something else', () => {
+        const text =
+            'a\nThe 24 canonical\nvectors; `v01` to `v24` fixtures\nAll 5 transition classes; 31 scope cases\n';
+        expect(statedCounts(text)).toEqual([
+            { line: 2, n: 24 },
+            { line: 3, n: 24 },
+        ]);
+    });
+
+    it('reads a path split across the ustar prefix and name fields', () => {
+        const dir = mkdtempSync(join(tmpdir(), 'spec-mirrors-tar-'));
+        try {
+            const split = `test-vectors/v02-${'y'.repeat(90)}.json`;
+            const tgz = tarball(dir, 'oc-x-protocol-1.0.0', [...vectors(1), split], 'ustar');
+            expect(vectorCount(readFileSync(tgz))).toBe(2);
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    it('counts only vector files at the top of test-vectors/', () => {
+        const dir = mkdtempSync(join(tmpdir(), 'spec-mirrors-tar-'));
+        try {
+            const paths = [
+                ...vectors(2),
+                'test-vectors/tv03-a.json',
+                'test-vectors/vc04-b.json',
+                'test-vectors/README.md',
+                'test-vectors/device-binding/v01-x.json',
+                'test-vectors/v1/v01-x.json',
+                'v05-root.json',
+            ];
+            expect(vectorCount(readFileSync(tarball(dir, 'oc-x-protocol-1.0.0', paths)))).toBe(4);
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
     });
 });
 

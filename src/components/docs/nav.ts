@@ -467,7 +467,7 @@ export const DOCS_NAV: DocsSection[] = [
             {
                 href: '/pledge/how-it-works',
                 label: 'How it works',
-                blurb: 'The canonical message, the seven resolution mechanisms, the outcome envelope.',
+                blurb: 'The canonical message, the resolution mechanisms, the outcome envelope.',
             },
             {
                 href: '/pledge/resolution-grammar',

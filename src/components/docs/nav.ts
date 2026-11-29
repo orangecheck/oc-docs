@@ -472,7 +472,7 @@ export const DOCS_NAV: DocsSection[] = [
             {
                 href: '/pledge/resolution-grammar',
                 label: 'Resolution grammar',
-                blurb: 'chain_state, counterparty_signs, nostr_event_exists, stamp_published, http_get_hash, dns_record, vote_resolves.',
+                blurb: 'chain_state, counterparty_signs, nostr_event_exists, http_get_hash, dns_record, vote_resolves. stamp_published is refused.',
             },
             {
                 href: '/pledge/state-machine',

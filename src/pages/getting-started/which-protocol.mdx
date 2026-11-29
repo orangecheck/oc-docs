@@ -39,7 +39,7 @@ flowchart TD
 | A DAO proposal vote with stake × time weighting                              | **OC Vote**                                                                      |
 | Delegated signing for an automated pipeline or autonomous bot                | **OC Agent** (scoped, bonded, revocable)                                         |
 | A research preregistration / public commitment with bonded stake             | **OC Pledge**                                                                    |
-| An SLA promise with cryptographic resolution and reputational consequence    | **OC Pledge** (resolves via OC Stamp `stamp_published`)                          |
+| An SLA promise with cryptographic resolution and reputational consequence    | **OC Pledge** (resolves via `http_get_hash` on what you publish)                 |
 | An open-source delivery commitment tied to a Bitcoin block height            | **OC Pledge** (resolves via on-chain block-height oracle)                        |
 | A social network where posts are cryptographically bound to Bitcoin identity | **OC Attest + OC Lock**                                                          |
 | A governance portal where votes are public + weighted by stake               | **OC Vote + OC Attest** (Attest gates who can vote; Vote weights what they cast) |
@@ -76,10 +76,12 @@ Attest. Threshold the bond minimum to filter cheap commitments.
 
 ### Pledge + Stamp
 
-The canonical pledge-resolution mechanism is `stamp_published`: the pledger
-satisfies the claim by publishing an OC Stamp envelope that matches a declared
-content predicate before the deadline. Pledge writes the contract, Stamp closes
-it.
+They don't compose yet. A pledge was meant to resolve on an OC Stamp
+(`stamp_published`), but a stamp's `signed_at` is its signer's claim, and OC
+Stamp does not yet define an anchor over the signed stamp, so no verifier can
+tell whether a stamp met a deadline. OC Pledge refuses `stamp_published` until
+it does (SPEC §3.4.4). A pledge to publish something names where it will be
+served and its hash, with `http_get_hash`.
 
 ### Pledge + Vote
 

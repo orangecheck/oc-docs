@@ -98,8 +98,8 @@ the short version:
   outcome as a wager. The protocol does not route payouts — parties settle
   out-of-band.
 - **From academic preregistration registries:** the "publish-by-deadline" shape.
-  Pledge handles this via `stamp_published` resolution. No registrar to capture
-  the namespace.
+  Pledge handles this via `http_get_hash` on the published file, whose hash the
+  pledge names. No registrar to capture the namespace.
 - **From SLA contracts:** the periodic-acknowledgement shape via
   `counterparty_signs` outcomes signed by the customer at period end.
 - **From orangecheck itself:** the _raw-metrics-over-aggregated-scores_

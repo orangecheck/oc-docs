@@ -1,7 +1,7 @@
 export const metadata = {
     title: 'OC Pledge — Resolution grammar',
     description:
-        'The seven resolution mechanisms — chain_state, counterparty_signs, nostr_event_exists, stamp_published, http_get_hash, dns_record, vote_resolves — with their canonical query DSLs.',
+        'The resolution mechanisms — chain_state, counterparty_signs, nostr_event_exists, http_get_hash, dns_record, vote_resolves — with their canonical query DSLs, and stamp_published, which is refused.',
 };
 
 # Resolution grammar
@@ -51,20 +51,22 @@ exist if any relay returns it and it validates. It is considered absent only
 when the read floor of the relays asked (four of five) answered in full with
 none cut off; otherwise the outcome is unchecked (SPEC §11 item 15).
 
-## stamp_published
+## stamp_published (refused)
 
-Looks up an OC Stamp envelope by content hash and signer:
+`stamp_published` stays in the set and is refused until OC Stamp defines an
+anchor over the signed stamp. Its grammar was:
 
 ```
 stamp(content_hash=sha256:<hex>, signer=<addr>)
 ```
 
-The verifier consults the OC Stamp directory (Nostr kind-30083 under the
-`oc-stamp:*` d-tag namespace) and validates each matching envelope. The pledge
-is `kept` if at least one is authentic and its `signed_at` is before the
-pledge's `resolves_at`. No matching stamp counts only at the same read floor
-(SPEC §11 item 15). This is the canonical way to pledge "I will publish X by
-time T."
+and its pledge was `kept` if a matching OC Stamp envelope was authentic and its
+`signed_at` came before `resolves_at`. A stamp's `signed_at` is its signer's
+claim, so no verifier can tell whether it met the deadline. A verifier refuses a
+pledge naming it with `E_PLEDGE_MALFORMED`, its cause
+`E_RESOLUTION_NONDETERMINISTIC`, and an outcome naming it with
+`E_OUTCOME_MALFORMED` (SPEC §3.4.4). To pledge "I will publish X by time T",
+name where X will be served and its hash, with `http_get_hash` below.
 
 ## http_get_hash
 

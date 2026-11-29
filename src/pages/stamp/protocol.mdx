@@ -140,12 +140,14 @@ defeats stake farmed in the last week.
 ## Flow 4 — Legal self-notarization
 
 Wills, assignment agreements, IP disclosures, NDAs. A notary's job is "this
-document existed, signed by this person, on this date." OC Stamp produces that
-cryptographically:
+document existed, signed by this person, on this date." OC Stamp proves
+cryptographically that this address signed the document and that it existed by a
+Bitcoin block. The date of signing stays the signer's claim:
 
 - **Authorship**: BIP-322 bound to a provable Bitcoin address.
 - **Priority**: confirmed OTS anchor in a specific Bitcoin block, adversarially
-  public.
+  public. It covers the envelope id, which leaves out the signature, so it dates
+  the stamped text, not the signing.
 - **Tamper-evidence**: `content.hash` commits to the bytes; any edit invalidates
   the id and the signature.
 
@@ -157,8 +159,9 @@ anchor is admissible.
 
 A proposal is a Markdown doc. Today it lives in a forum thread whose authorship
 is whoever clicked "post." With OC Stamp, the proposal author includes a
-`.stamp` envelope carrying _who proposed and when_ — and the DAO's later vote
-(via [OC Vote](https://vote.ochk.io)) can reference the stamp id.
+`.stamp` envelope carrying _who proposed it, and a block the proposal existed
+by_ — and the DAO's later vote (via [OC Vote](https://vote.ochk.io)) can
+reference the stamp id.
 
 ## What's NOT in the protocol
 

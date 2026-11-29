@@ -116,7 +116,8 @@ header (from any Bitcoin node) can verify:
 
 - The envelope was signed by the holder of the Bitcoin address (via BIP-322).
 - The envelope's `id` was included in a specific Bitcoin block at a specific
-  height, so it cannot have been fabricated after that block.
+  height, so the stamped text existed by that block. The `id` leaves out the
+  signature, so the block does not date the signing.
 
 ## Verify
 

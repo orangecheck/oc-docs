@@ -6,11 +6,11 @@ export const metadata = {
 
 # Resolution grammar
 
-OC Pledge ships **seven** resolution mechanisms. Six are deterministic functions
+A pledge resolves by one of **six** mechanisms. Five are deterministic functions
 of public state plus the pledge envelope; `counterparty_signs` needs the
-counterparty's signature. New mechanisms are added only with working integrator
-code demonstrating real demand — same discipline orangecheck applies to identity
-bindings.
+counterparty's signature. A seventh, `stamp_published`, is refused (below). New
+mechanisms are added only with working integrator code demonstrating real demand
+— same discipline orangecheck applies to identity bindings.
 
 The canonical DSL for each mechanism is normative; conforming implementations
 must produce byte-identical outcome envelopes for byte-identical inputs. Full

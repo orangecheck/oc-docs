@@ -116,9 +116,10 @@ verify, and treat a read your relays could not complete as a refusal, not as an
 empty record: an outcome or abandonment is absent only when four of the five
 relays answered in full and none was cut off (SPEC §11 item 15).
 
-## Stamp as resolution — `stamp_published`
+## Publishing by a deadline — `http_get_hash`
 
-The canonical way to pledge "I will publish X by time T":
+The way to pledge "I will publish X by time T" is to name where X will be served
+and its hash:
 
 ```ts
 import type { Bip322Signer, CreatePledgeInput } from '@orangecheck/pledge-core';
@@ -136,20 +137,25 @@ declare const terms: Pick<
 const pledge = await createPledge({
     ...terms,
     swearer: swearer.address,
-    proposition: 'I will publish my Q3 results by 2026-08-01.',
+    proposition: 'I will publish my Q3 results at example.org by 2026-08-01.',
     resolution: {
-        mechanism: 'stamp_published',
-        query: `stamp(content_hash=sha256:${contentHash}, signer=${swearer.address})`,
+        mechanism: 'http_get_hash',
+        query: `GET https://example.org/q3-results.pdf body_sha256 == ${contentHash}`,
     },
     resolves_at: { time: '2026-08-01T00:00:00Z' },
     swearerSigner: swearer,
 });
 ```
 
-At resolution, the verifier looks up the stamp via the Stamp NIP's kind-30083
-directory. If a valid stamp with the declared `content_hash` exists and was
-signed by the swearer, the pledge resolves `kept`. No resolver signature
-required — fully deterministic.
+After `resolves_at`, a verifier fetches the address and compares the SHA-256 of
+the body with the declared hash. No resolver signature is required. The
+trade-off is named: `http_get_hash` checks what the address serves when a
+verifier asks, not when it was first served, so the swearer keeps the file up.
+
+A pledge was meant to resolve on an OC Stamp (`stamp_published`). That is
+refused until OC Stamp defines an anchor over the signed stamp (SPEC §3.4.4): a
+stamp's `signed_at` is its signer's claim, so no verifier can tell whether it
+met the deadline.
 
 ## Vote as dispute resolution — `vote_resolves`
 

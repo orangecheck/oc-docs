@@ -63,10 +63,10 @@ where swearers dodge a foreseeable break by admitting it slightly earlier.
 ## What "verified" means in `resolvable → kept|broken`
 
 For deterministic mechanisms (`chain_state`, `nostr_event_exists`,
-`stamp_published`, `http_get_hash`, `dns_record`, `vote_resolves`): the verifier
-re-computes the outcome envelope from public state. Byte-equal to the published
-one ⇒ verified. For `vote_resolves`, that public state is the named OC Vote
-poll's tally, checked against the pledge's threshold; the outcome is unsigned.
+`http_get_hash`, `dns_record`, `vote_resolves`): the verifier re-computes the
+outcome envelope from public state. Byte-equal to the published one ⇒ verified.
+For `vote_resolves`, that public state is the named OC Vote poll's tally,
+checked against the pledge's threshold; the outcome is unsigned.
 
 For `counterparty_signs`: a BIP-322 signature check under the counterparty's
 address.

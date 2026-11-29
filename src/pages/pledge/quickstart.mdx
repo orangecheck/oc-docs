@@ -34,10 +34,10 @@ const swearer = 'bc1qexampleaddress…';
 
 const pledge = await createPledge({
     swearer,
-    proposition: 'I will publish my Q3 results by block 920000.',
+    proposition: 'I will publish my Q3 results at example.org by block 920000.',
     resolution: {
-        mechanism: 'stamp_published',
-        query: `stamp(content_hash=sha256:${'7d'.repeat(32)}, signer=${swearer})`,
+        mechanism: 'http_get_hash',
+        query: `GET https://example.org/q3-results.pdf body_sha256 == ${'7d'.repeat(32)}`,
     },
     resolves_at: { block: 920_000 },
     expires_at: '2026-12-01T00:00:00Z',
@@ -156,9 +156,9 @@ const outcome = await createOutcome({
     resolved_at: '2026-11-02T00:00:00Z',
     resolved_by: 'deterministic',
     evidence: {
-        mechanism: 'stamp_published',
-        result: 'true',
-        witness: 'nostr_event_id=<64-hex id of the stamp event>',
+        mechanism: 'http_get_hash',
+        result: `expected=${'7d'.repeat(32)} actual=${'7d'.repeat(32)}`,
+        witness: `http_response_hash=${'7d'.repeat(32)}`,
     },
     dispute_window_ends_at: '2026-11-09T00:00:00Z',
 });
@@ -199,10 +199,10 @@ const bond = await verifyBond({
 ```
 
 For deterministic mechanisms (`chain_state`, `nostr_event_exists`,
-`stamp_published`, `http_get_hash`, `dns_record`, and `vote_resolves`, whose OC
-Vote tally is itself a pure function), every observer with access to the same
-public state produces the byte-identical outcome envelope — **no resolver is
-required**, and `sig` is `null`.
+`http_get_hash`, `dns_record`, and `vote_resolves`, whose OC Vote tally is
+itself a pure function), every observer with access to the same public state
+produces the byte-identical outcome envelope — **no resolver is required**, and
+`sig` is `null`.
 
 For `counterparty_signs`, the outcome must be signed by the counterparty: pass
 `signer` to `createOutcome`, whose address must equal `resolved_by`. With no

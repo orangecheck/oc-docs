@@ -23,10 +23,10 @@ they're committing to.
 ```
 oc-pledge/v1
 swearer: bc1qexampleaddress…
-proposition: I will publish my Q3 results by block 920000.
+proposition: I will publish my Q3 results at example.org by block 920000.
 resolution:
-  mechanism: stamp_published
-  query: stamp(content_hash=sha256:7d…, signer=bc1qexampleaddress…)
+  mechanism: http_get_hash
+  query: GET https://example.org/q3-results.pdf body_sha256 == 7d…
 resolves_at:
   block: 920000
 expires_at: 2026-08-01T00:00:00Z
@@ -63,7 +63,7 @@ need.
 | `chain_state`        | Bitcoin RPC against a small canonical DSL                   | yes                         |
 | `counterparty_signs` | a BIP-322 signature from the named counterparty             | no — needs resolver         |
 | `nostr_event_exists` | a Nostr query against ≥ 2 relays from the default set       | yes                         |
-| `stamp_published`    | a lookup of an OC Stamp envelope by content hash and signer | yes                         |
+| `stamp_published`    | refused until OC Stamp anchors a signed stamp (SPEC §3.4.4) | —                           |
 | `http_get_hash`      | SHA-256 of the response body of a specified URL             | yes                         |
 | `dns_record`         | a DoH query for a specified record from a resolver set      | yes                         |
 | `vote_resolves`      | the tally of a named OC Vote poll above a threshold         | yes                         |
@@ -101,10 +101,10 @@ BIP-322 signature from `resolved_by` over the outcome id, or `null` for a
 deterministic outcome.
 
 For deterministic mechanisms — `chain_state`, `nostr_event_exists`,
-`stamp_published`, `http_get_hash`, `dns_record`, `vote_resolves` — **every
-verifier independently produces the byte-identical outcome envelope**. No
-resolver is required and `sig` is `null`. This is the property that makes Pledge
-gas-free: anyone can resolve, no one needs permission.
+`http_get_hash`, `dns_record`, `vote_resolves` — **every verifier independently
+produces the byte-identical outcome envelope**. No resolver is required and
+`sig` is `null`. This is the property that makes Pledge gas-free: anyone can
+resolve, no one needs permission.
 
 For `counterparty_signs`, the outcome requires a BIP-322 signature from the
 counterparty. Absence of that signature within `expires_at` →

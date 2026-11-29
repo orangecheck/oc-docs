@@ -1,0 +1,35 @@
+export const metadata = {
+    title: "Function: canonicalSignature()",
+    description: "Auto-generated API reference for Function: canonicalSignature(). Source: TypeScript types in oc-packages.",
+};
+
+[**@orangecheck/bip322**](../README)
+
+***
+
+[@orangecheck/bip322](../README) / canonicalSignature
+
+# Function: canonicalSignature()
+
+```ts
+function canonicalSignature(signatureBase64: string): string | null;
+```
+
+Defined in: [index.ts:379](https://github.com/orangecheck/oc-packages/blob/main/bip322/src/index.ts#L379)
+
+The canonical text of a signature value: the bytes `verifySignature` decodes
+from it, after an `smp` prefix if any, as standard padded base64 with no
+whitespace and no prefix. Every text `verifySignature` reads as the same
+bytes has the same canonical text, so a digest over it survives re-encoding.
+When `verifySignature` accepts a value it accepts its canonical text too.
+Null when the value does not decode, or names a variant it refuses.
+
+## Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `signatureBase64` | `string` |
+
+## Returns
+
+`string` \| `null`

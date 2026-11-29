@@ -45,8 +45,10 @@ A valid Stamp envelope proves:
 
 1. **Authorship.** The envelope was signed (via BIP-322) by the holder of a
    specific Bitcoin address.
-2. **Priority.** The envelope's ID was committed to a specific Bitcoin block by
-   a specific height — so it could not have been fabricated after that block.
+2. **Priority.** The envelope's ID was committed to a Bitcoin block at a
+   specific height, so the stamped text it covers (the content hash, the address
+   and `signed_at`) existed by that block. The ID leaves out the signature, so
+   the block does not date the signing: `signed_at` is the signer's claim.
 3. **Optional stake.** If the envelope references an OC Attest attestation,
    verifiers can resolve the signer's sats-bonded × days-unspent as they stand
    when verifying. The reference is not signed, so a verifier also checks that

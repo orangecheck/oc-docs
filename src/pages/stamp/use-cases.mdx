@@ -136,7 +136,8 @@ console.log(alice.content.hash === bob.content.hash); // true: the same bytes
 A third party verifying both stamps knows:
 
 - Both addresses signed the same content (content hashes match).
-- Both signings predate the anchor block.
+- The agreement existed by each anchor block. The blocks date the stamped text,
+  not the signatures: when each party signed is their own claim.
 - Neither party can later deny their signature (it's cryptographic).
 
 If jurisdictional enforcement matters, this is the _proof layer_ — you still
@@ -236,7 +237,7 @@ sybil-resistance of Attest.
   Use authenticated encryption (OC Lock) instead.
 - **You need continuous signing** (streaming logs, per-keystroke provenance).
   Stamp is one-envelope-per-event; wrong granularity.
-- **You need proof-of-delivery.** Stamp proves "this was signed before X"; it
+- **You need proof-of-delivery.** Stamp proves "this existed before X"; it
   doesn't prove "this was seen by Y." Separate concerns.
 
 ## See also

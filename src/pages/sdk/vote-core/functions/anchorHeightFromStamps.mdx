@@ -13,7 +13,7 @@ export const metadata = {
 
 ```ts
 function anchorHeightFromStamps(
-   ballotIdHex: string, 
+   anchorDigest: string, 
    stamps: readonly unknown[], 
    verifyAnchor: (stamp: {
   content: {
@@ -22,23 +22,25 @@ function anchorHeightFromStamps(
 }) => number | Promise<number | null> | null): Promise<number | null>;
 ```
 
-Defined in: [vote-core/src/anchor.ts:59](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/anchor.ts#L59)
+Defined in: [vote-core/src/anchor.ts:81](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/anchor.ts#L81)
 
-`anchor_height(b)` (SPEC §4.6) from every stamp copy read from every relay:
-the lowest height among stamps whose `content.hash` names this ballot and
-whose anchor `verifyAnchor` confirms. `verifyAnchor` must rebuild the stamp's
-id from the same object and walk its OpenTimestamps proof to a block header
-the caller checked, returning that header's height or null. It must throw
-when it cannot check (headers unreachable), and then this rejects too, even
-if another copy verified: the copy that could not be checked may hold the
-lowest anchor, and a failed lookup is never a missing anchor. Never pass one
-copy per ballot or per `d` tag: copies of one stamp carry different proofs.
+The lowest anchor over one copy of a ballot (SPEC §4.6), the `anchorOf` that
+`tally` takes, from every stamp copy read from every relay: the lowest height
+among stamps whose `content.hash` is `sha256:<anchorDigest>` and whose anchor
+`verifyAnchor` confirms. A stamp over the ballot's `ballot_id` never matches.
+`verifyAnchor` must rebuild the stamp's id from the same object and walk its
+OpenTimestamps proof to a block header the caller checked, returning that
+header's height or null. It must throw when it cannot check (headers
+unreachable), and then this rejects too, even if another copy verified: the
+copy that could not be checked may hold the lowest anchor, and a failed
+lookup is never a missing anchor. Never pass one copy per ballot or per `d`
+tag: copies of one stamp carry different proofs.
 
 ## Parameters
 
 | Parameter | Type |
 | ------ | ------ |
-| `ballotIdHex` | `string` |
+| `anchorDigest` | `string` |
 | `stamps` | readonly `unknown`[] |
 | `verifyAnchor` | (`stamp`: \&#123; `content`: \&#123; `hash`: `string`; \&#125;; \&#125;) => `number` \| `Promise`\&lt;`number` \| `null`\> \| `null` |
 

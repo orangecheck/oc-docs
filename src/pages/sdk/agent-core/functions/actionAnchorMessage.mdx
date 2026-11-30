@@ -1,0 +1,30 @@
+export const metadata = {
+    title: "Function: actionAnchorMessage()",
+    description: "Auto-generated API reference for Function: actionAnchorMessage(). Source: TypeScript types in oc-packages.",
+};
+
+[**@orangecheck/agent-core**](../README)
+
+***
+
+[@orangecheck/agent-core](../README) / actionAnchorMessage
+
+# Function: actionAnchorMessage()
+
+```ts
+function actionAnchorMessage(env: ActionEnvelope): string | null;
+```
+
+Defined in: [agent-core/src/canonical.ts:223](https://github.com/orangecheck/oc-packages/blob/main/agent-core/src/canonical.ts#L223)
+
+SPEC §5.6 for an action, from its signed fields, never its stated `id`.
+
+## Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `env` | [`ActionEnvelope`](../interfaces/ActionEnvelope) |
+
+## Returns
+
+`string` \| `null`

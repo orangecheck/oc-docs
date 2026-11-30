@@ -19,9 +19,11 @@ function ballotStampContent(ballot: Ballot): {
 };
 ```
 
-Defined in: [vote-core/src/anchor.ts:39](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/anchor.ts#L39)
+Defined in: [vote-core/src/anchor.ts:59](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/anchor.ts#L59)
 
-The `content` an OC Stamp over `ballot` carries (SPEC §4.6): the bytes `ballot_id` hashes.
+The `content` an OC Stamp over `ballot` carries (SPEC §4.6): the signed
+ballot's canonical bytes, its signature in canonical text. Throws on a
+ballot that is not signed yet, whose stamp would anchor nothing.
 
 ## Parameters
 
@@ -41,6 +43,6 @@ The `content` an OC Stamp over `ballot` carries (SPEC §4.6): the bytes `ballot_
 
 | Name | Type | Defined in |
 | ------ | ------ | ------ |
-| `hash` | `string` | [vote-core/src/anchor.ts:39](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/anchor.ts#L39) |
-| `length` | `number` | [vote-core/src/anchor.ts:39](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/anchor.ts#L39) |
-| `mime` | `string` | [vote-core/src/anchor.ts:39](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/anchor.ts#L39) |
+| `hash` | `string` | [vote-core/src/anchor.ts:59](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/anchor.ts#L59) |
+| `length` | `number` | [vote-core/src/anchor.ts:59](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/anchor.ts#L59) |
+| `mime` | `string` | [vote-core/src/anchor.ts:59](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/anchor.ts#L59) |

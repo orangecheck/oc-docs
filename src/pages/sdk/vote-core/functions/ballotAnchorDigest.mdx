@@ -1,0 +1,33 @@
+export const metadata = {
+    title: "Function: ballotAnchorDigest()",
+    description: "Auto-generated API reference for Function: ballotAnchorDigest(). Source: TypeScript types in oc-packages.",
+};
+
+[**@orangecheck/vote-core**](../README)
+
+***
+
+[@orangecheck/vote-core](../README) / ballotAnchorDigest
+
+# Function: ballotAnchorDigest()
+
+```ts
+function ballotAnchorDigest(ballot: Ballot): string | null;
+```
+
+Defined in: [vote-core/src/anchor.ts:47](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/anchor.ts#L47)
+
+`anchor_digest` (SPEC §7.4): the SHA-256 of the ballot's canonical bytes with
+its signature in canonical text, so every base64 text of one signature has
+one digest. Null when `sig.value` does not decode. Compute it only for a copy
+whose signature verified: a stamp over any other copy anchors nothing.
+
+## Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `ballot` | [`Ballot`](../interfaces/Ballot) |
+
+## Returns
+
+`string` \| `null`

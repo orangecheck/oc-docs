@@ -1,0 +1,21 @@
+export const metadata = {
+    title: "Interface: KeyHolderLive",
+    description: "Auto-generated API reference for Interface: KeyHolderLive. Source: TypeScript types in oc-packages.",
+};
+
+[**@orangecheck/lock-device**](../README)
+
+***
+
+[@orangecheck/lock-device](../README) / KeyHolderLive
+
+# Interface: KeyHolderLive
+
+Defined in: [live.ts:72](https://github.com/orangecheck/oc-packages/blob/main/lock-device/src/live.ts#L72)
+
+## Properties
+
+| Property | Type | Description | Defined in |
+| ------ | ------ | ------ | ------ |
+| &lt;a id="property-keyholder">&lt;/a> `keyHolder` | \| [`KeyHolderCheck`](../type-aliases/KeyHolderCheck) \| \&#123; `reason`: `string`; `status`: `"refused"`; \&#125; | `refused`: no bind is live, and a sender reports `E_KEY_HOLDER_REFUSED`. `unread`: no bind is live yet, and a sender reports `E_KEY_HOLDER_UNREAD`, never a refusal. `unchecked` (no judge) or `accepted`: liveDevices decides. | [live.ts:80](https://github.com/orangecheck/oc-packages/blob/main/lock-device/src/live.ts#L80) |
+| &lt;a id="property-live">&lt;/a> `live` | [`ParsedDeviceEvent`](ParsedDeviceEvent)[] | The binds a sender may seal to. | [live.ts:74](https://github.com/orangecheck/oc-packages/blob/main/lock-device/src/live.ts#L74) |

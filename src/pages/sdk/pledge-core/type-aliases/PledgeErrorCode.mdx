@@ -17,6 +17,7 @@ type PledgeErrorCode =
   | "E_PLEDGE_MALFORMED"
   | "E_PLEDGE_BAD_ID"
   | "E_PLEDGE_BAD_SIG"
+  | "E_PLEDGE_KEY_HOLDER_REFUSED"
   | "E_RESOLUTION_UNKNOWN"
   | "E_RESOLUTION_NONDETERMINISTIC"
   | "E_BOND_NOT_FOUND"
@@ -29,12 +30,14 @@ type PledgeErrorCode =
   | "E_OUTCOME_BAD_SIG"
   | "E_OUTCOME_EVIDENCE_MISMATCH"
   | "E_OUTCOME_RESOLVER_UNAUTHORIZED"
+  | "E_OUTCOME_KEY_HOLDER_REFUSED"
   | "E_ABANDONMENT_MALFORMED"
   | "E_ABANDONMENT_BAD_ID"
   | "E_ABANDONMENT_BAD_SIG"
+  | "E_ABANDONMENT_KEY_HOLDER_REFUSED"
   | "E_DELEGATION_NOT_FOUND"
   | "E_DELEGATION_SCOPE_VIOLATED"
   | "E_DELEGATION_EXPIRED";
 ```
 
-Defined in: [pledge-core/src/types.ts:423](https://github.com/orangecheck/oc-packages/blob/main/pledge-core/src/types.ts#L423)
+Defined in: [pledge-core/src/types.ts:452](https://github.com/orangecheck/oc-packages/blob/main/pledge-core/src/types.ts#L452)

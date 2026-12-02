@@ -11,14 +11,15 @@ export const metadata = {
 
 # Interface: VerifyAbandonmentInput
 
-Defined in: [pledge-core/src/types.ts:404](https://github.com/orangecheck/oc-packages/blob/main/pledge-core/src/types.ts#L404)
+Defined in: [pledge-core/src/types.ts:425](https://github.com/orangecheck/oc-packages/blob/main/pledge-core/src/types.ts#L425)
 
 ## Properties
 
 | Property | Type | Description | Defined in |
 | ------ | ------ | ------ | ------ |
-| &lt;a id="property-envelope">&lt;/a> `envelope` | [`AbandonmentEnvelope`](AbandonmentEnvelope) | - | [pledge-core/src/types.ts:405](https://github.com/orangecheck/oc-packages/blob/main/pledge-core/src/types.ts#L405) |
-| &lt;a id="property-pledge">&lt;/a> `pledge?` | [`PledgeCanonicalInput`](PledgeCanonicalInput) | The pledge this abandonment refers to. Supply it and SPEC §5.3 is enforced: `pledge_id` names it, `sig.pubkey` is its swearer, and `abandoned_at >= sworn_at`. Omit it and you MUST say so with `skipPledgeBinding`. | [pledge-core/src/types.ts:412](https://github.com/orangecheck/oc-packages/blob/main/pledge-core/src/types.ts#L412) |
-| &lt;a id="property-skippledgebinding">&lt;/a> `skipPledgeBinding?` | `boolean` | Verify the envelope WITHOUT binding it to a pledge. The result then says only that someone signed this abandonment, not that the swearer abandoned the pledge; callers MUST NOT classify a pledge with it. | [pledge-core/src/types.ts:418](https://github.com/orangecheck/oc-packages/blob/main/pledge-core/src/types.ts#L418) |
-| &lt;a id="property-skipsignatureverification">&lt;/a> `skipSignatureVerification?` | `boolean` | - | [pledge-core/src/types.ts:420](https://github.com/orangecheck/oc-packages/blob/main/pledge-core/src/types.ts#L420) |
-| &lt;a id="property-verifybip322">&lt;/a> `verifyBip322?` | [`VerifyBip322`](../type-aliases/VerifyBip322) | - | [pledge-core/src/types.ts:419](https://github.com/orangecheck/oc-packages/blob/main/pledge-core/src/types.ts#L419) |
+| &lt;a id="property-envelope">&lt;/a> `envelope` | [`AbandonmentEnvelope`](AbandonmentEnvelope) | - | [pledge-core/src/types.ts:426](https://github.com/orangecheck/oc-packages/blob/main/pledge-core/src/types.ts#L426) |
+| &lt;a id="property-keyholder">&lt;/a> `keyHolder?` | [`KeyHolderJudge`](../type-aliases/KeyHolderJudge) | Optional (3.9.0, SPEC §9.1 step 7): judge the abandonment for its signer, the swearer, with no evidence. A refusal is `E_ABANDONMENT_KEY_HOLDER_REFUSED`: ignore it for classification. Unread is `keyHolder: { status: 'unread' }`: keep it, and the state is unchecked. | [pledge-core/src/types.ts:449](https://github.com/orangecheck/oc-packages/blob/main/pledge-core/src/types.ts#L449) |
+| &lt;a id="property-pledge">&lt;/a> `pledge?` | [`PledgeCanonicalInput`](PledgeCanonicalInput) | The pledge this abandonment refers to. Supply it and SPEC §5.3 is enforced: `pledge_id` names it, `sig.pubkey` is its swearer, and `abandoned_at >= sworn_at`. Omit it and you MUST say so with `skipPledgeBinding`. | [pledge-core/src/types.ts:433](https://github.com/orangecheck/oc-packages/blob/main/pledge-core/src/types.ts#L433) |
+| &lt;a id="property-skippledgebinding">&lt;/a> `skipPledgeBinding?` | `boolean` | Verify the envelope WITHOUT binding it to a pledge. The result then says only that someone signed this abandonment, not that the swearer abandoned the pledge; callers MUST NOT classify a pledge with it. | [pledge-core/src/types.ts:439](https://github.com/orangecheck/oc-packages/blob/main/pledge-core/src/types.ts#L439) |
+| &lt;a id="property-skipsignatureverification">&lt;/a> `skipSignatureVerification?` | `boolean` | - | [pledge-core/src/types.ts:441](https://github.com/orangecheck/oc-packages/blob/main/pledge-core/src/types.ts#L441) |
+| &lt;a id="property-verifybip322">&lt;/a> `verifyBip322?` | [`VerifyBip322`](../type-aliases/VerifyBip322) | - | [pledge-core/src/types.ts:440](https://github.com/orangecheck/oc-packages/blob/main/pledge-core/src/types.ts#L440) |

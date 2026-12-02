@@ -542,7 +542,7 @@ you describe your sign-in, in your words, and keep these facts:
 - **Limits.** 1,000 new accounts a day per app, and 20 apps per account.
 - **Your user id** is 1 to 256 characters, counted in UTF-16 code units.
 - **No redirects.** These endpoints never redirect, so the SDKs treat a redirect
-  as an error: the key goes to ochk.io and nowhere else.
+  as an error: the key goes to the host the call names and nowhere else.
 - **Two hosts.** `connectProvision`, `connectClaimLink` and `connectDelete` post
   to `https://ochk.io`, and so do Python's `connect_*`. Their `origin` option
   takes one other value, `https://oc-www-test.vercel.app`, orangecheck's

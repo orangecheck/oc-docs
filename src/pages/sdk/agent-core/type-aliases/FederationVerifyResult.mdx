@@ -17,6 +17,7 @@ type FederationVerifyResult =
   canonicalMessage: string;
   flags?: RevocationFlag[];
   id: string;
+  keyHolder?: KeyHolderCheck;
   ok: true;
 } & RevocationsRead
   | {
@@ -26,4 +27,26 @@ type FederationVerifyResult =
 };
 ```
 
-Defined in: [agent-core/src/federation.ts:109](https://github.com/orangecheck/oc-packages/blob/main/agent-core/src/federation.ts#L109)
+Defined in: [agent-core/src/federation.ts:110](https://github.com/orangecheck/oc-packages/blob/main/agent-core/src/federation.ts#L110)
+
+## Union Members
+
+\&#123;
+  `canonicalMessage`: `string`;
+  `flags?`: [`RevocationFlag`](RevocationFlag)[];
+  `id`: `string`;
+  `keyHolder?`: [`KeyHolderCheck`](KeyHolderCheck);
+  `ok`: `true`;
+\&#125; & [`RevocationsRead`](../interfaces/RevocationsRead)
+
+***
+
+### Type Literal
+
+```ts
+{
+  code: AgentErrorCode;
+  message: string;
+  ok: false;
+}
+```

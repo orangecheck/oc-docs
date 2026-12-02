@@ -13,8 +13,8 @@ export const metadata = {
 
 ```ts
 type VerifyActionResult = 
-  | VerifyOk<ActionEnvelope> & VerifyActionOkExtra & RevocationsRead
+  | VerifyOk<ActionEnvelope> & VerifyActionOkExtra & RevocationsRead & KeyHolderRead
   | VerifyErr;
 ```
 
-Defined in: [agent-core/src/types.ts:330](https://github.com/orangecheck/oc-packages/blob/main/agent-core/src/types.ts#L330)
+Defined in: [agent-core/src/types.ts:341](https://github.com/orangecheck/oc-packages/blob/main/agent-core/src/types.ts#L341)

@@ -13,8 +13,8 @@ export const metadata = {
 
 ```ts
 type VerifySubdelegationResult = 
-  | VerifyOk<SubdelegationEnvelope>
+  | VerifyOk<SubdelegationEnvelope> & KeyHolderRead
   | VerifyErr;
 ```
 
-Defined in: [agent-core/src/types.ts:297](https://github.com/orangecheck/oc-packages/blob/main/agent-core/src/types.ts#L297)
+Defined in: [agent-core/src/types.ts:308](https://github.com/orangecheck/oc-packages/blob/main/agent-core/src/types.ts#L308)

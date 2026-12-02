@@ -17,7 +17,7 @@ function createReplayGuard(maxSkewMs?: number): {
 };
 ```
 
-Defined in: [agent-core/src/verify.ts:735](https://github.com/orangecheck/oc-packages/blob/main/agent-core/src/verify.ts#L735)
+Defined in: [agent-core/src/verify.ts:828](https://github.com/orangecheck/oc-packages/blob/main/agent-core/src/verify.ts#L828)
 
 Remembers the ids of accepted actions, so one signed action is acted on
 once. An action passes the freshness bound for `maxSkewMs` either side of
@@ -41,4 +41,4 @@ shared store. Two identical calls signed in the same second share an id.
 
 | Name | Type | Defined in |
 | ------ | ------ | ------ |
-| `firstUse()` | (`action`: `Pick`\&lt;[`ActionEnvelope`](../interfaces/ActionEnvelope), `"id"` \| `"signed_at"`\>, `now?`: `Date`) => `boolean` | [agent-core/src/verify.ts:736](https://github.com/orangecheck/oc-packages/blob/main/agent-core/src/verify.ts#L736) |
+| `firstUse()` | (`action`: `Pick`\&lt;[`ActionEnvelope`](../interfaces/ActionEnvelope), `"id"` \| `"signed_at"`\>, `now?`: `Date`) => `boolean` | [agent-core/src/verify.ts:829](https://github.com/orangecheck/oc-packages/blob/main/agent-core/src/verify.ts#L829) |

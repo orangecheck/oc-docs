@@ -11,7 +11,7 @@ export const metadata = {
 
 # Interface: TalliedResult
 
-Defined in: [vote-core/src/types.ts:115](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/types.ts#L115)
+Defined in: [vote-core/src/types.ts:117](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/types.ts#L117)
 
 Fields every tally result carries (SPEC §8).
 
@@ -23,11 +23,12 @@ Fields every tally result carries (SPEC §8).
 
 | Property | Type | Description | Inherited from | Defined in |
 | ------ | ------ | ------ | ------ | ------ |
-| &lt;a id="property-basis">&lt;/a> `basis` | `"anchored"` \| `"voter_clocks"` | What decided whether a ballot was in time: its anchor, or the voter's own `created_at`. | [`TallyResultHead`](TallyResultHead).[`basis`](TallyResultHead#property-basis) | [vote-core/src/types.ts:110](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/types.ts#L110) |
-| &lt;a id="property-close_height">&lt;/a> `close_height?` | `number` \| `null` | `H_close` for an anchored poll, null until a block's median_time_past passes the deadline; absent otherwise. | [`TallyResultHead`](TallyResultHead).[`close_height`](TallyResultHead#property-close_height) | [vote-core/src/types.ts:112](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/types.ts#L112) |
-| &lt;a id="property-counted">&lt;/a> `counted` | `string`[] | Ascending `ballot_id` of the ballot that stood for each voter, withdrawals and zero weights included. | - | [vote-core/src/types.ts:122](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/types.ts#L122) |
-| &lt;a id="property-snapshot_block">&lt;/a> `snapshot_block` | `number` | - | - | [vote-core/src/types.ts:118](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/types.ts#L118) |
-| &lt;a id="property-state">&lt;/a> `state` | `"tallied"` \| `"provisional"` | `provisional` until an anchored poll's tip reaches `H_close + G + 6` (SPEC §4.6, §8). | - | [vote-core/src/types.ts:117](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/types.ts#L117) |
-| &lt;a id="property-tallies">&lt;/a> `tallies` | `Record`\&lt;`string`, `number`\> | - | - | [vote-core/src/types.ts:120](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/types.ts#L120) |
-| &lt;a id="property-turnout">&lt;/a> `turnout` | [`TallyTurnout`](TallyTurnout) | - | - | [vote-core/src/types.ts:119](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/types.ts#L119) |
-| &lt;a id="property-unanchored">&lt;/a> `unanchored?` | `number` | Provisional tallies only: how many counted ballots have no anchor at or below `H_close + G` yet. | - | [vote-core/src/types.ts:124](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/types.ts#L124) |
+| &lt;a id="property-basis">&lt;/a> `basis` | `"anchored"` \| `"voter_clocks"` | What decided whether a ballot was in time: its anchor, or the voter's own `created_at`. | [`TallyResultHead`](TallyResultHead).[`basis`](TallyResultHead#property-basis) | [vote-core/src/types.ts:112](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/types.ts#L112) |
+| &lt;a id="property-close_height">&lt;/a> `close_height?` | `number` \| `null` | `H_close` for an anchored poll, null until a block's median_time_past passes the deadline; absent otherwise. | [`TallyResultHead`](TallyResultHead).[`close_height`](TallyResultHead#property-close_height) | [vote-core/src/types.ts:114](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/types.ts#L114) |
+| &lt;a id="property-counted">&lt;/a> `counted` | `string`[] | Ascending `ballot_id` of the ballot that stood for each voter, withdrawals and zero weights included. | - | [vote-core/src/types.ts:124](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/types.ts#L124) |
+| &lt;a id="property-snapshot_block">&lt;/a> `snapshot_block` | `number` | - | - | [vote-core/src/types.ts:120](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/types.ts#L120) |
+| &lt;a id="property-state">&lt;/a> `state` | `"tallied"` \| `"provisional"` | `provisional` until an anchored poll's tip reaches `H_close + G + 6` (SPEC §4.6, §8). | - | [vote-core/src/types.ts:119](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/types.ts#L119) |
+| &lt;a id="property-tallies">&lt;/a> `tallies` | `Record`\&lt;`string`, `number`\> | - | - | [vote-core/src/types.ts:122](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/types.ts#L122) |
+| &lt;a id="property-turnout">&lt;/a> `turnout` | [`TallyTurnout`](TallyTurnout) | - | - | [vote-core/src/types.ts:121](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/types.ts#L121) |
+| &lt;a id="property-unanchored">&lt;/a> `unanchored?` | `number` | Provisional tallies only: how many counted ballots have no anchor at or below `H_close + G` yet. | - | [vote-core/src/types.ts:126](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/types.ts#L126) |
+| &lt;a id="property-unread">&lt;/a> `unread?` | \&#123; `reason`: `"key_holder_unread"`; `voter`: `string`; \&#125;[] | With a key-holder judge only (SPEC §8 step 5a): the voters left out because their pending ballots could change their option, ascending. `tallies` are then the settled figures, not final counts: never show them as final. Absent when there are none. | - | [vote-core/src/types.ts:133](https://github.com/orangecheck/oc-packages/blob/main/vote-core/src/types.ts#L133) |

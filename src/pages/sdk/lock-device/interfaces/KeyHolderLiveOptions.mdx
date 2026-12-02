@@ -1,0 +1,26 @@
+export const metadata = {
+    title: "Interface: KeyHolderLiveOptions",
+    description: "Auto-generated API reference for Interface: KeyHolderLiveOptions. Source: TypeScript types in oc-packages.",
+};
+
+[**@orangecheck/lock-device**](../README)
+
+***
+
+[@orangecheck/lock-device](../README) / KeyHolderLiveOptions
+
+# Interface: KeyHolderLiveOptions
+
+Defined in: [live.ts:67](https://github.com/orangecheck/oc-packages/blob/main/lock-device/src/live.ts#L67)
+
+## Extends
+
+- [`LiveOptions`](LiveOptions)
+
+## Properties
+
+| Property | Type | Description | Inherited from | Defined in |
+| ------ | ------ | ------ | ------ | ------ |
+| &lt;a id="property-keyholder">&lt;/a> `keyHolder?` | [`KeyHolderJudge`](../type-aliases/KeyHolderJudge) | Judges the address's key holder, as @orangecheck/keys `keyHolderJudge(...).judge` does. Without one the step is skipped. | - | [live.ts:69](https://github.com/orangecheck/oc-packages/blob/main/lock-device/src/live.ts#L69) |
+| &lt;a id="property-maxskewms">&lt;/a> `maxSkewMs?` | `number` | Default DEFAULT_BIND_SKEW_MS. | [`LiveOptions`](LiveOptions).[`maxSkewMs`](LiveOptions#property-maxskewms) | [live.ts:22](https://github.com/orangecheck/oc-packages/blob/main/lock-device/src/live.ts#L22) |
+| &lt;a id="property-now">&lt;/a> `now?` | `Date` | The reader's clock. Default: the current time. | [`LiveOptions`](LiveOptions).[`now`](LiveOptions#property-now) | [live.ts:20](https://github.com/orangecheck/oc-packages/blob/main/lock-device/src/live.ts#L20) |

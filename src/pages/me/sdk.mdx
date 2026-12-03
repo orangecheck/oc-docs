@@ -889,9 +889,11 @@ What an ended token reaches, and when:
 
 [`revokeToken`](/sdk/me-client/server/functions/revokeToken) (me-client 0.41.0
 or later) and `revoke_token` (`orangecheck` 3.2.0 or later) make that call. A
-call that can't be valid throws before anything is sent; an outage or a refusal
-is a result, never a throw, so it can't break a sign-out. `revoked` is 0 when
-ochk.io could not read the token as its own, as when it has expired already.
+call that can't be valid is refused before anything is sent: `revokeToken`'s
+promise rejects with a `TypeError` (me-client 0.68.0; earlier versions throw
+it), and `revoke_token` raises `ValueError`. An outage or a refusal is a result,
+never an error, so it can't break a sign-out. `revoked` is 0 when ochk.io could
+not read the token as its own, as when it has expired already.
 
 ```ts
 import { revokeToken } from '@orangecheck/me-client/server';

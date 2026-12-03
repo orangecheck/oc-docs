@@ -75,10 +75,12 @@ user always resolves to the same `did:oc` (`is_new` tells you whether this call
 created it). A call makes no record of when your user signed in.
 
 **It never blocks your sign-in.** A refusal or an outage is a result,
-`{ ok: false, reason, status }`, never a throw, and a call gives up after five
+`{ ok: false, reason, status }`, never an error, and a call gives up after five
 seconds (`timeoutMs` in Node, `timeout` in Python, at most 30). Only a mistake
-in the call itself throws, before anything is sent: an option it does not read,
-a missing key or user id, or `consent: false`.
+in the call itself is an error, before anything is sent: an option it does not
+read, a missing key or user id, or `consent: false`. In Node the promise rejects
+with a `TypeError` (me-client 0.68.0; earlier versions throw it). In Python the
+call raises `ValueError`, or `TypeError` for an argument it does not take.
 
 **Without an SDK**, it is one request:
 
@@ -406,8 +408,9 @@ these. Every other answer pauses deleting, with nothing deleted.
 **Pause, with nothing deleted,** on everything else:
 
 - `{ ok: false, reason: 'unavailable' }` (an outage, a timeout, or `status: 0`
-  when nothing came back), `{ ok: false, reason: 'rate_limited' }`, or it threw:
-  tell them to try again in a few minutes. Nothing to fix.
+  when nothing came back), `{ ok: false, reason: 'rate_limited' }`, or the call
+  rejected (in Python, raised): tell them to try again in a few minutes. Nothing
+  to fix.
 - No key to call it with, `{ ok: false, reason: 'invalid_api_key' }`,
   `{ ok: false, reason: 'bad_request' }`, or any `result` or `reason` your code
   does not know, a later SDK's included: tell them deleting is paused on your
@@ -415,8 +418,8 @@ these. Every other answer pauses deleting, with nothing deleted.
   or an SDK newer than your code, not the person.
 
 Every refusal also carries `status`, ochk.io's HTTP status. `connectDelete`
-throws only for a mistake in your call, so check the key yourself before you
-call it, as below.
+rejects only for a mistake in your call, and Python's `connect_delete` raises
+only for one, so check the key yourself before you call it, as below.
 
 ```ts
 import type { ConnectDeleteResult } from '@orangecheck/me-client/server';
@@ -552,8 +555,8 @@ you describe your sign-in, in your words, and keep these facts:
   stack, use a Connect key from a test-stack project, and claim links open at
   `https://oc-app-test.vercel.app`. The option needs me-client 0.67.0 or
   orangecheck 3.24.0.
-- **Unknown options are refused** before anything is sent: me-client throws, and
-  Python raises `TypeError`.
+- **Unknown options are refused** before anything is sent: me-client's promise
+  rejects with a `TypeError`, and Python raises `TypeError`.
 - **The key is shown once.** Save it when you register the app. Lost it?
   **Replace** it on your project's **Sign-in** page at ochk.app; the old key
   stops working immediately.

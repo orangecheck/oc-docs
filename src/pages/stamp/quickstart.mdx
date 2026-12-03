@@ -87,7 +87,7 @@ console.log(JSON.stringify(anchored, null, 2));
 milliseconds are kept) or as a string already in the spec's form,
 `YYYY-MM-DDTHH:MM:SSZ` or `YYYY-MM-DDTHH:MM:SS.sssZ`, which is used exactly as
 given. The id covers `signed_at` as written, so `stamp()` never rounds it:
-anything else throws `E_MALFORMED`.
+anything else rejects with `E_MALFORMED`.
 
 `submitToCalendars` sends the id to the three default calendars and needs two of
 them to answer, as the spec recommends. Pass `minSuccesses: 1` to accept one.

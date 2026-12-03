@@ -48,9 +48,9 @@ function tally(opts: {
 }): Promise<TallyResult>;
 ```
 
-`tally` throws unless it gets `verify`, `verifyBip322` or an explicit
+`tally` rejects unless it gets `verify`, `verifyBip322` or an explicit
 `skipSignatures`, so it never counts unverified ballots by accident. It also
-throws on a clock-dated `"deadline"` poll without `snapshotBlock`: resolve the
+rejects on a clock-dated `"deadline"` poll without `snapshotBlock`: resolve the
 block with `resolvePollSnapshot(poll, mempoolBlockTimeSource())` (or your own
 node) and pass `snapshotBlock: snap.height`. An anchored poll needs `tipHeight`,
 `closeHeight` (from `resolveCloseBlock(poll.deadline, source)`) and

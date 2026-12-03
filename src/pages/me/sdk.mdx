@@ -207,10 +207,10 @@ const checked = await checkOcToken(token, {
 
 `withOcAuth` and the other wrappers take the same `issuer`. An issuer with a
 path, such as `http://localhost:4000/stand-in`, worked with auth-core 2.33 and
-earlier. It throws from auth-core 2.34.0 (in `checkOcToken`, and in
-`checkOcSession` and the wrappers on a request with a token) and from me-client
-0.64.0 (as soon as a wrapper is made, and on every `checkOcSession` call, signed
-out or not). A stand-in that lived at a path moves its keys to
+earlier. From auth-core 2.34.0 it is refused: `checkOcToken` rejects, and so do
+`checkOcSession` and the wrappers on a request with a token. From me-client
+0.64.0 a wrapper throws as soon as it is made, and every `checkOcSession` call
+rejects, signed out or not. A stand-in that lived at a path moves its keys to
 `/.well-known/jwks.json` at its origin's root and signs `iss` as that origin. To
 test sign-in alone, give them `revocation: false` too: the list of ended
 sessions is on me.ochk.io, which has never seen these tokens. Leave out
@@ -1122,9 +1122,9 @@ export default async function exchange(
 ```
 
 It takes only the session object `verifyOcToken`, `checkOcToken` or
-`getOcSession` returned, and throws for claims read back from your own store. In
-Python, `check_sign_in_rule(session, policy=POLICY)` (`orangecheck` 3.3.0) does
-the same for the `Session` that `verify_session` returned and answers a
+`getOcSession` returned, and rejects for claims read back from your own store.
+In Python, `check_sign_in_rule(session, policy=POLICY)` (`orangecheck` 3.3.0)
+does the same for the `Session` that `verify_session` returned and answers a
 `SessionCheck`. Then spend the token once and don't store it:
 
 - The exchange is a write. Ask the list of ended sessions about the whole token,
@@ -1494,7 +1494,7 @@ carries it until `clearBearerToken()`.
 Paying your users is optional. An event earns only inside your project's
 [pay periods](/me/paying-users) (always, in promos, or never); outside them the
 call succeeds with `earned: false` and no event is recorded or charged. A
-refusal throws a `MeClientError` carrying its HTTP status and code:
+refusal rejects with a `MeClientError` carrying its HTTP status and code:
 [when an event is refused](/me/api#when-an-event-is-refused) lists them and says
 which to retry with the same `idempotencyKey`.
 
@@ -1636,8 +1636,8 @@ console.log(scopes.email); // "user@example.com" · or undefined
 ```
 
 `accountId` and `signingSecret` go together: one without the other, or an
-`accountId` that is not a `did:oc`, throws before any request. With neither, the
-call reads the session its request carries, which only ochk.app's own pages
+`accountId` that is not a `did:oc`, rejects before any request. With neither,
+the call reads the session its request carries, which only ochk.app's own pages
 have, so from a browser on your site it answers `401`.
 
 ### `oc.scope.request`

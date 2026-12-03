@@ -62,7 +62,7 @@ to sign. The wallet signs the **pledge id as a hex string** (SPEC §3.5): the id
 commits to every field, and a hex string is something a wallet can show the user
 before they approve it.
 
-It throws a `PledgeError` with code `E_PLEDGE_MALFORMED`, and a message naming
+It rejects with a `PledgeError`, code `E_PLEDGE_MALFORMED` and a message naming
 the rule, for input no verifier could evaluate: a query outside its mechanism's
 grammar, a time-typed `resolves_at` after `expires_at`, a `counterparty_signs`
 pledge with no counterparty. It does not look the bond up — that needs chain

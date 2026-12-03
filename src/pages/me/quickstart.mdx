@@ -509,10 +509,10 @@ default), **Always**, or **Promos**, each a named stretch with a start and an
 end. Outside a pay period an event earns nothing, costs nothing and leaves no
 record, so on a live project sending events from code that runs all the time is
 safe. A test project is stricter: it records events only for you, its owner. An
-event for anyone else throws `MeClientError` with `status` 403 and `errorCode`
-`earner_not_project_owner`, paying or not, and records nothing, so try events
-signed in as yourself, or catch that error, until you go live. Details:
-[Paying your users](/me/paying-users).
+event for anyone else rejects with a `MeClientError` carrying `status` 403 and
+`errorCode` `earner_not_project_owner`, paying or not, and records nothing, so
+try events signed in as yourself, or catch that error, until you go live.
+Details: [Paying your users](/me/paying-users).
 
 ### 2 · what each event earns
 

@@ -411,8 +411,8 @@ escrow. A preview event spends nobody's allowance.
 ### When an event is refused
 
 `oc.event.fire`, `oc.event.fireBatch` and `oc.payment.authorize` resolve only
-with a `2xx` answer, the ones above. Any other answer throws a `MeClientError`
-(me-client 0.63.0):
+with a `2xx` answer, the ones above. Any other answer rejects with a
+`MeClientError` (me-client 0.63.0):
 
 | Field               | Holds                                                                                                                                                            |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -423,13 +423,13 @@ with a `2xx` answer, the ones above. Any other answer throws a `MeClientError`
 | `isRateLimited`     | `status === 429`.                                                                                                                                                |
 
 The error carries nothing else from the answer: not a cap's `limit`, not
-`escrow_depleted`'s `available_sats`. Two things throw without a `status`. A
-mistake the SDK catches before it sends throws a plain `Error`, such as no
+`escrow_depleted`'s `available_sats`. Two things reject without a `status`. A
+mistake the SDK catches before it sends rejects with a plain `Error`, such as no
 `project_key` or `subtype`, `accountId` without `signingSecret`, or more than
-100 events in a batch. A request that got no answer throws `fetch`'s
+100 events in a batch. A request that got no answer rejects with `fetch`'s
 `TypeError`.
 
-`fireBatch` throws only when the whole batch is refused, for example
+`fireBatch` rejects only when the whole batch is refused, for example
 `401 user_not_authenticated` or a `429`. An event refused inside a batch comes
 back in the `200`, as a `rejected` result with its `code`.
 

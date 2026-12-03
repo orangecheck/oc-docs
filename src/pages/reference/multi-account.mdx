@@ -203,7 +203,7 @@ and ended nothing, and the provider has read the session again, so the page
 shows the account still signed in. `signOut` resolves the same way either way
 and can't tell you.
 
-`switchAccount` throws when it did not switch. When the refusal was
+`switchAccount` rejects when it did not switch. When the refusal was
 `several_sessions`, it reads the session again first and its message is a
 sentence for the person. Any other refusal's message names the reason for
 developers, so show your own words, as above.

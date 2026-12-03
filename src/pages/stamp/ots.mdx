@@ -52,9 +52,9 @@ Defaults to three independently-operated calendars:
 
 Clients SHOULD submit to at least two independent calendars. Submitting to a
 single calendar is a single point of failure for upgrade liveness. So
-`submitToCalendars` needs two calendars to answer by default and throws if fewer
-do; pass `minSuccesses: 1` to accept one. The proof keeps the receipt of every
-calendar that answered, and `calendars` lists them.
+`submitToCalendars` needs two calendars to answer by default and rejects if
+fewer do; pass `minSuccesses: 1` to accept one. The proof keeps the receipt of
+every calendar that answered, and `calendars` lists them.
 
 The digest goes as the raw 32-byte body of `POST /digest` with no `Content-Type`
 header: a browser sends a CORS preflight for any other type, and the public

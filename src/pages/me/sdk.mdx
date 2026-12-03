@@ -235,8 +235,9 @@ with. These are every call me-client 0.64.0 makes:
 For a test to see a revoked token end, your stand-in's list holds that token's
 key in `tokens`, as ochk.io's does. `issuer` and `meOrigin` (and `OC_ME_ORIGIN`)
 are each one origin with no path: https, or http on `localhost`, `127.0.0.1` or
-`[::1]`. Anything else throws where the options are read, before any request is
-sent.
+`[::1]`. Anything else is refused where the options are read, before any request
+is sent: a wrapper throws as it is made, and every other call rejects its
+promise (`revokeToken` from me-client 0.68.0; earlier versions throw).
 
 ### a Bitcoin wallet in the popup
 
@@ -891,9 +892,10 @@ What an ended token reaches, and when:
 or later) and `revoke_token` (`orangecheck` 3.2.0 or later) make that call. A
 call that can't be valid is refused before anything is sent: `revokeToken`'s
 promise rejects with a `TypeError` (me-client 0.68.0; earlier versions throw
-it), and `revoke_token` raises `ValueError`. An outage or a refusal is a result,
-never an error, so it can't break a sign-out. `revoked` is 0 when ochk.io could
-not read the token as its own, as when it has expired already.
+it), and `revoke_token` raises `ValueError`, or `TypeError` for an argument it
+does not take. An outage or a refusal is a result, never an error, so it can't
+break a sign-out. `revoked` is 0 when ochk.io could not read the token as its
+own, as when it has expired already.
 
 ```ts
 import { revokeToken } from '@orangecheck/me-client/server';

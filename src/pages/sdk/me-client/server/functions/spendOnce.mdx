@@ -23,7 +23,7 @@ Defined in: [me-client/src/tokens.ts:63](https://github.com/orangecheck/oc-packa
 Spend a verified token's `jti` so it starts one session: true the first time,
 false for a repeat or a token that has expired (`exp`, in seconds, at or
 before now). Call it after verifying the token and before starting your own
-session; on false, refuse the sign-in. A store that fails throws, so the
+session; on false, refuse the sign-in. A store that fails rejects, so the
 sign-in fails closed.
 
 ## Parameters

@@ -1,0 +1,42 @@
+export const metadata = {
+    title: "Function: verifyKeyReproofClaim()",
+    description: "Auto-generated API reference for Function: verifyKeyReproofClaim(). Source: TypeScript types in oc-packages.",
+};
+
+[**@orangecheck/auth-core**](../README)
+
+***
+
+[@orangecheck/auth-core](../README) / verifyKeyReproofClaim
+
+# Function: verifyKeyReproofClaim()
+
+```ts
+function verifyKeyReproofClaim(payload: SessionPayload, opts: {
+  max_age_secs: number;
+}): boolean;
+```
+
+Defined in: [index.ts:389](https://github.com/orangecheck/oc-packages/blob/main/auth-core/src/index.ts#L389)
+
+Whether a session holds a fresh `key_reproof_at` that a gate may count: the
+account's own key re-proved it within `max_age_secs`, on a session whose
+sign-in named more than a passkey. The passkey that opens the key cannot
+vouch for itself either. A session that states no `amr`, or one that does not
+read ([readSignInFacts](readSignInFacts)), is refused: no token minted before `amr`
+existed can carry this claim. False for a value that is missing, not a finite
+number or ahead of now, and for a window that is not positive. Only a gate
+that opts in reads it; [verifySudoClaim](verifySudoClaim), [verifyStepUpClaim](verifyStepUpClaim)
+and [reproofFresh](reproofFresh) never take it.
+
+## Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `payload` | [`SessionPayload`](../interfaces/SessionPayload) |
+| `opts` | \&#123; `max_age_secs`: `number`; \&#125; |
+| `opts.max_age_secs` | `number` |
+
+## Returns
+
+`boolean`

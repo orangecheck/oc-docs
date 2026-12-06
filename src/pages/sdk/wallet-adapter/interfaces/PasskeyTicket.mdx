@@ -1,0 +1,32 @@
+export const metadata = {
+    title: "Interface: PasskeyTicket",
+    description: "Auto-generated API reference for Interface: PasskeyTicket. Source: TypeScript types in oc-packages.",
+};
+
+[**@orangecheck/wallet-adapter**](../README)
+
+***
+
+[@orangecheck/wallet-adapter](../README) / PasskeyTicket
+
+# Interface: PasskeyTicket
+
+Defined in: [wallet-adapter/src/types.ts:70](https://github.com/orangecheck/oc-packages/blob/main/wallet-adapter/src/types.ts#L70)
+
+A sign ticket ochk.io gave this page (`POST /api/auth/keys/sign/ticket`,
+with the person's session), and where its key page is. The adapter opens
+that page in a window on the person's click, and the page signs the message
+with the account's identity key once the person unlocks it with their
+passkey. One ticket serves one attempt: after any answer, ask for a new one.
+
+## Properties
+
+| Property | Type | Description | Defined in |
+| ------ | ------ | ------ | ------ |
+| &lt;a id="property-address">&lt;/a> `address` | `string` | - | [wallet-adapter/src/types.ts:78](https://github.com/orangecheck/oc-packages/blob/main/wallet-adapter/src/types.ts#L78) |
+| &lt;a id="property-did_oc">&lt;/a> `did_oc` | `string` | The account and identity address the ticket names. | [wallet-adapter/src/types.ts:77](https://github.com/orangecheck/oc-packages/blob/main/wallet-adapter/src/types.ts#L77) |
+| &lt;a id="property-keysorigin">&lt;/a> `keysOrigin` | `string` | The key page's origin for this site, e.g. `https://keys.ochk.app`. | [wallet-adapter/src/types.ts:72](https://github.com/orangecheck/oc-packages/blob/main/wallet-adapter/src/types.ts#L72) |
+| &lt;a id="property-onstep">&lt;/a> `onStep?` | (`step`: `"ready"` \| `"unlock"` \| `"signing"`) => `void` | The window's progress, to show beside the button. | [wallet-adapter/src/types.ts:80](https://github.com/orangecheck/oc-packages/blob/main/wallet-adapter/src/types.ts#L80) |
+| &lt;a id="property-purpose">&lt;/a> `purpose` | `"device_bind"` \| `"device_revoke"` | What the ticket was asked for. The message must be that kind of text. | [wallet-adapter/src/types.ts:74](https://github.com/orangecheck/oc-packages/blob/main/wallet-adapter/src/types.ts#L74) |
+| &lt;a id="property-theme">&lt;/a> `theme?` | () => `"light"` \| `"dark"` \| `null` | The page's theme, for the key page to match. | [wallet-adapter/src/types.ts:82](https://github.com/orangecheck/oc-packages/blob/main/wallet-adapter/src/types.ts#L82) |
+| &lt;a id="property-ticket">&lt;/a> `ticket` | `string` | - | [wallet-adapter/src/types.ts:75](https://github.com/orangecheck/oc-packages/blob/main/wallet-adapter/src/types.ts#L75) |

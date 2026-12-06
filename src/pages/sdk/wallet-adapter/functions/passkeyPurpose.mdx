@@ -1,0 +1,30 @@
+export const metadata = {
+    title: "Function: passkeyPurpose()",
+    description: "Auto-generated API reference for Function: passkeyPurpose(). Source: TypeScript types in oc-packages.",
+};
+
+[**@orangecheck/wallet-adapter**](../README)
+
+***
+
+[@orangecheck/wallet-adapter](../README) / passkeyPurpose
+
+# Function: passkeyPurpose()
+
+```ts
+function passkeyPurpose(message: string): "device_bind" | "device_revoke" | null;
+```
+
+Defined in: [wallet-adapter/src/passkey.ts:29](https://github.com/orangecheck/oc-packages/blob/main/wallet-adapter/src/passkey.ts#L29)
+
+Which ticket purpose `message` needs, or null when the key page signs no such text.
+
+## Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `message` | `string` |
+
+## Returns
+
+`"device_bind"` \| `"device_revoke"` \| `null`

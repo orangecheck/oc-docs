@@ -11,10 +11,11 @@ export const metadata = {
 
 # Class: TrimmedSignatureError
 
-Defined in: [wallet-adapter/src/failure.ts:42](https://github.com/orangecheck/oc-packages/blob/main/wallet-adapter/src/failure.ts#L42)
+Defined in: [wallet-adapter/src/failure.ts:45](https://github.com/orangecheck/oc-packages/blob/main/wallet-adapter/src/failure.ts#L45)
 
 The wallet signed the message without its last line break, as Sparrow and Electrum's GUI do
-when they trim it, and only an auth challenge verifies that way.
+when they trim it, and this message needs it. An auth challenge, an attestation, a bond, an
+OC Lock device bind or revocation and a passkey binding verify that way; no other message does.
 
 ## Extends
 
@@ -28,7 +29,7 @@ when they trim it, and only an auth challenge verifies that way.
 new TrimmedSignatureError(message?: string): TrimmedSignatureError;
 ```
 
-Defined in: [wallet-adapter/src/failure.ts:44](https://github.com/orangecheck/oc-packages/blob/main/wallet-adapter/src/failure.ts#L44)
+Defined in: [wallet-adapter/src/failure.ts:47](https://github.com/orangecheck/oc-packages/blob/main/wallet-adapter/src/failure.ts#L47)
 
 #### Parameters
 
@@ -50,7 +51,7 @@ Error.constructor
 
 | Property | Modifier | Type | Inherited from | Defined in |
 | ------ | ------ | ------ | ------ | ------ |
-| &lt;a id="property-code">&lt;/a> `code` | `readonly` | `"E_TRIMMED_SIGNATURE"` | - | [wallet-adapter/src/failure.ts:43](https://github.com/orangecheck/oc-packages/blob/main/wallet-adapter/src/failure.ts#L43) |
+| &lt;a id="property-code">&lt;/a> `code` | `readonly` | `"E_TRIMMED_SIGNATURE"` | - | [wallet-adapter/src/failure.ts:46](https://github.com/orangecheck/oc-packages/blob/main/wallet-adapter/src/failure.ts#L46) |
 | &lt;a id="property-message">&lt;/a> `message` | `public` | `string` | `Error.message` | node\_modules/typescript/lib/lib.es5.d.ts:1077 |
 | &lt;a id="property-name">&lt;/a> `name` | `public` | `string` | `Error.name` | node\_modules/typescript/lib/lib.es5.d.ts:1076 |
 | &lt;a id="property-stack">&lt;/a> `stack?` | `public` | `string` | `Error.stack` | node\_modules/typescript/lib/lib.es5.d.ts:1078 |

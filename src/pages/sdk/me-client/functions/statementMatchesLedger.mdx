@@ -1,0 +1,49 @@
+export const metadata = {
+    title: "Function: statementMatchesLedger()",
+    description: "Auto-generated API reference for Function: statementMatchesLedger(). Source: TypeScript types in oc-packages.",
+};
+
+[**@orangecheck/me-client**](../README)
+
+***
+
+[@orangecheck/me-client](../README) / statementMatchesLedger
+
+# Function: statementMatchesLedger()
+
+```ts
+function statementMatchesLedger(statement: BalanceStatement, ledgerExport: LedgerExportLike): Promise<
+  | {
+  ok: true;
+}
+  | {
+  mismatches: string[];
+  ok: false;
+}>;
+```
+
+Defined in: [me-client/src/balance.ts:303](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/balance.ts#L303)
+
+Whether a verified statement and a ledger export say the same thing: the
+export's body hashes to `ledger_sha256`; the account, every account merged
+into it, the time (to the second) and the five figures agree; and when the
+ledger judged vesting at a block, the statement names that block. Check the
+export's own rows with `scripts/recompute.mjs`.
+
+## Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `statement` | [`BalanceStatement`](../type-aliases/BalanceStatement) |
+| `ledgerExport` | [`LedgerExportLike`](../interfaces/LedgerExportLike) |
+
+## Returns
+
+`Promise`\&lt;
+  \| \&#123;
+  `ok`: `true`;
+\&#125;
+  \| \&#123;
+  `mismatches`: `string`[];
+  `ok`: `false`;
+\&#125;\>

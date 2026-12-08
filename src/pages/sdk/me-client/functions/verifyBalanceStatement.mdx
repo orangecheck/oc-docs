@@ -1,0 +1,39 @@
+export const metadata = {
+    title: "Function: verifyBalanceStatement()",
+    description: "Auto-generated API reference for Function: verifyBalanceStatement(). Source: TypeScript types in oc-packages.",
+};
+
+[**@orangecheck/me-client**](../README)
+
+***
+
+[@orangecheck/me-client](../README) / verifyBalanceStatement
+
+# Function: verifyBalanceStatement()
+
+```ts
+function verifyBalanceStatement(wrapped: unknown, jwks: 
+  | {
+  keys: OcEnvelopePublicJwk[];
+}
+| OcEnvelopePublicJwk[]): Promise<BalanceStatementResult>;
+```
+
+Defined in: [me-client/src/balance.ts:226](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/balance.ts#L226)
+
+Verify a wrapped balance statement against envelope keys you hold. Pure
+and offline: it fetches nothing. Checks in order and stops at the first
+failure: shape (`malformed`), canonical form (`not_canonical`), id and
+digest (`id_mismatch`), the kid among your keys (`unknown_kid`), and the
+Ed25519 signature (`bad_signature`). Never throws.
+
+## Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `wrapped` | `unknown` |
+| `jwks` | \| \&#123; `keys`: `OcEnvelopePublicJwk`[]; \&#125; \| `OcEnvelopePublicJwk`[] |
+
+## Returns
+
+`Promise`\&lt;[`BalanceStatementResult`](../type-aliases/BalanceStatementResult)\>

@@ -1,0 +1,39 @@
+export const metadata = {
+    title: "Variable: balance",
+    description: "Auto-generated API reference for Variable: balance. Source: TypeScript types in oc-packages.",
+};
+
+[**@orangecheck/me-client**](../README)
+
+***
+
+[@orangecheck/me-client](../README) / balance
+
+# Variable: balance
+
+```ts
+const balance: {
+  statementMatchesLedger: (statement: BalanceStatement, ledgerExport: LedgerExportLike) => Promise<
+     | {
+     ok: true;
+   }
+     | {
+     mismatches: string[];
+     ok: false;
+  }>;
+  verifyBalanceStatement: (wrapped: unknown, jwks: 
+     | {
+     keys: OcEnvelopePublicJwk[];
+   }
+    | OcEnvelopePublicJwk[]) => Promise<BalanceStatementResult>;
+};
+```
+
+Defined in: [me-client/src/balance.ts:277](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/balance.ts#L277)
+
+## Type Declaration
+
+| Name | Type | Defined in |
+| ------ | ------ | ------ |
+| &lt;a id="property-statementmatchesledger">&lt;/a> `statementMatchesLedger()` | (`statement`: [`BalanceStatement`](../interfaces/BalanceStatement), `ledgerExport`: [`LedgerExportLike`](../interfaces/LedgerExportLike)) => `Promise`\&lt; \| \&#123; `ok`: `true`; \&#125; \| \&#123; `mismatches`: `string`[]; `ok`: `false`; \&#125;\> | [me-client/src/balance.ts:277](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/balance.ts#L277) |
+| &lt;a id="property-verifybalancestatement">&lt;/a> `verifyBalanceStatement()` | (`wrapped`: `unknown`, `jwks`: \| \&#123; `keys`: `OcEnvelopePublicJwk`[]; \&#125; \| `OcEnvelopePublicJwk`[]) => `Promise`\&lt;[`BalanceStatementResult`](../type-aliases/BalanceStatementResult)\> | [me-client/src/balance.ts:277](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/balance.ts#L277) |

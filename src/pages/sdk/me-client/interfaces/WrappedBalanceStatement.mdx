@@ -1,0 +1,31 @@
+export const metadata = {
+    title: "Interface: WrappedBalanceStatement",
+    description: "Auto-generated API reference for Interface: WrappedBalanceStatement. Source: TypeScript types in oc-packages.",
+};
+
+[**@orangecheck/me-client**](../README)
+
+***
+
+[@orangecheck/me-client](../README) / WrappedBalanceStatement
+
+# Interface: WrappedBalanceStatement
+
+Defined in: [me-client/src/balance.ts:79](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/balance.ts#L79)
+
+What `GET /api/me/balance/statement` answers as `statement`.
+
+## Properties
+
+| Property | Type | Defined in |
+| ------ | ------ | ------ |
+| &lt;a id="property-canonical_b64">&lt;/a> `canonical_b64` | `string` | [me-client/src/balance.ts:83](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/balance.ts#L83) |
+| &lt;a id="property-canonical_hex">&lt;/a> `canonical_hex?` | `string` | [me-client/src/balance.ts:84](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/balance.ts#L84) |
+| &lt;a id="property-digest_sha256">&lt;/a> `digest_sha256` | `string` | [me-client/src/balance.ts:82](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/balance.ts#L82) |
+| &lt;a id="property-id">&lt;/a> `id` | `string` | [me-client/src/balance.ts:80](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/balance.ts#L80) |
+| &lt;a id="property-id_scheme">&lt;/a> `id_scheme` | `"sha256"` | [me-client/src/balance.ts:81](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/balance.ts#L81) |
+| &lt;a id="property-signature">&lt;/a> `signature` | \&#123; `alg`: `"EdDSA"`; `kid`: `string`; `sig_b64?`: `string`; `sig_hex`: `string`; \&#125; | [me-client/src/balance.ts:85](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/balance.ts#L85) |
+| `signature.alg` | `"EdDSA"` | [me-client/src/balance.ts:85](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/balance.ts#L85) |
+| `signature.kid` | `string` | [me-client/src/balance.ts:85](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/balance.ts#L85) |
+| `signature.sig_b64?` | `string` | [me-client/src/balance.ts:85](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/balance.ts#L85) |
+| `signature.sig_hex` | `string` | [me-client/src/balance.ts:85](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/balance.ts#L85) |

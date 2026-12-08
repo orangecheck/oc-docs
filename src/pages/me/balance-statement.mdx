@@ -124,8 +124,10 @@ key. It stops at the first failure and names it:
 | `bad_signature` | does not carry a valid signature by that key                           |
 
 `statementMatchesLedger(statement, ledger)` hashes the export's body against
-`ledger_sha256` and compares the account and the five figures. It answers
-`{ ok: true }` or `{ ok: false, mismatches }`, naming each one that differs.
+`ledger_sha256` and compares the account, every account merged into it, the time
+to the second and the five figures. When the ledger judged vesting at a block,
+the statement must name that block. It answers `{ ok: true }` or
+`{ ok: false, mismatches }`, naming each one that differs.
 
 Without the library, by hand:
 
@@ -137,8 +139,13 @@ Without the library, by hand:
    `JSON.stringify`: you must get the same bytes back.
 4. With the export: SHA-256 of `JSON.stringify(ledger.body)` must equal
    `ledger_sha256`, and the figures must equal `ledger.body.ledger`'s
-   (`vested_sats` is its `vested_balance_sats`).
+   (`vested_sats` is its `vested_balance_sats`). `did_ocs` is
+   `ledger.body.identity.did_ocs` sorted, and `as_of` is
+   `ledger.body.generated_at` cut to whole seconds. When
+   `ledger.body.vesting.chain_tip` is set, `as_of_height` and `as_of_block` are
+   its `height` and `hash`.
 
 The package ships `test-vectors/balance-statement.json`, made by me.ochk.io's
-own signer with a key used for nothing else: three statements that verify and
-one for each refusal.
+own signer with a key used for nothing else: four statements that verify (two
+with their ledger, one of them holding earnings not yet vested) and at least one
+for each refusal.

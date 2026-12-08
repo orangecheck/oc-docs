@@ -557,6 +557,11 @@ export const DOCS_NAV: DocsSection[] = [
                 blurb: 'Every me.ochk.io endpoint · auth, rate limits, response shapes.',
             },
             {
+                href: '/me/balance-statement',
+                label: 'Balance statement',
+                blurb: "A signed copy of the balance orangecheck's ledger records for you. Anyone can check it offline.",
+            },
+            {
                 href: '/me/glossary',
                 label: 'Glossary',
                 blurb: 'The words the product uses — account, backing, receipt, balance — and their API names.',

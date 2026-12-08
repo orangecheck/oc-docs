@@ -1,0 +1,144 @@
+export const metadata = {
+    title: 'ochk.app · Balance statement',
+    description:
+        "A signed copy of the balance orangecheck's ledger records for your account at a named Bitcoin block. Anyone can check it offline. It is not a claim on funds and not a proof of reserves.",
+};
+
+# ochk.app · Balance statement
+
+While orangecheck holds what you earn, your balance should be something you can
+keep, not only a number on a page. A balance statement is orangecheck's signed
+record of what its ledger shows for your account at a named Bitcoin block.
+Anyone can check the signature offline, without asking orangecheck.
+
+On [ochk.app/me/balance](https://ochk.app/me/balance), **Keep a signed copy**
+saves `ochk-balance-<date>.json`: the statement, the key that signed it, and the
+ledger export made in the same call.
+
+**What it says, and what it does not.** Its words are fixed: "The balance
+orangecheck's ledger records for this account." It is not a statement of what
+orangecheck owes, not a proof that orangecheck holds the sats, and not a payout
+instruction. It moves nothing. Nothing about it is stored, anchored or
+published: you keep it, and orangecheck can make a new one at any time.
+
+## Get one
+
+Signed in, with your session as a cookie or as `Authorization: Bearer`:
+
+```sh
+curl -s -H "Authorization: Bearer $TOKEN" \
+  'https://me.ochk.io/api/me/balance/statement?with=ledger' > ochk-balance.json
+```
+
+| Answer | Meaning                                                                                                                                          |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `200`  | `{ ok, statement, key, jwks_url }`, and `ledger` with `?with=ledger`.                                                                            |
+| `401`  | Not signed in. A statement only ever covers the signed-in account.                                                                               |
+| `429`  | More than six in a minute for one account.                                                                                                       |
+| `503`  | `ledger_incomplete` (the ledger could not be read in full) or `chain_unread` (no block could be read). Retry after `Retry-After`. Never a guess. |
+
+- `statement` is the signed record, wrapped as every me.ochk.io record is
+  ([verify a record offline](/me/api#verify-a-record-offline)): `id`,
+  `id_scheme: 'sha256'`, `digest_sha256`, `canonical_b64`, `canonical_hex` and
+  `signature { alg, kid, sig_hex, sig_b64 }`.
+- `key` is the public key that signed it, so a saved copy checks with no fetch
+  once you trust that key.
+- `jwks_url` is `https://me.ochk.io/.well-known/oc-envelope-jwks.json`. It lists
+  the current key first, then every key orangecheck has retired, so a statement
+  signed before a rotation still checks.
+
+## The record, `oc-me-balance` v1
+
+The signed bytes are `JSON.stringify` of an object with exactly these fields in
+this order. They are not RFC 8785.
+
+| Field                         | Value                                                                                   |
+| ----------------------------- | --------------------------------------------------------------------------------------- |
+| `v`                           | `1`                                                                                     |
+| `kind`                        | `'oc-me-balance'`                                                                       |
+| `did_oc`                      | the account                                                                             |
+| `did_ocs`                     | every account id merged into it, sorted; `did_oc` is among them                         |
+| `as_of`                       | when it was made, ISO 8601 UTC to the second                                            |
+| `as_of_height`, `as_of_block` | the block it names (below)                                                              |
+| `balance_sats`                | everything earned and not yet paid out or sent                                          |
+| `vested_sats`                 | the part no longer waiting for a release date                                           |
+| `maturing_sats`               | the part still waiting                                                                  |
+| `pending_distributions_sats`  | payouts on their way                                                                    |
+| `distributable_sats`          | ready to cash out                                                                       |
+| `ledger_sha256`               | SHA-256 of the ledger export's `JSON.stringify(body)`, the export made in the same call |
+| `held_by`                     | `'orangecheck'`                                                                         |
+| `statement`                   | `"The balance orangecheck's ledger records for this account."`                          |
+
+Every figure is a whole number of sats, never negative, and
+`distributable_sats ≤ vested_sats ≤ balance_sats`. The id is the SHA-256 of the
+bytes.
+
+**The block.** When any of your earnings waits for a release date, the ledger
+judges what has vested against the Bitcoin tip it read, and the statement names
+that block. If that read failed, you get `chain_unread` rather than a block the
+figures were not judged at. Otherwise no figure depends on a height, and the
+block only dates the statement.
+
+**What is counted.** The same rows as your balance on ochk.app: billed events
+from live projects, less what was sent and paid out. A test project's events and
+a test fire are never counted.
+
+## Check it
+
+With [`@orangecheck/me-client`](/sdk/me-client/README) 0.69.0 or later, offline:
+
+```ts
+import { readFileSync } from 'node:fs';
+
+import {
+    statementMatchesLedger,
+    verifyBalanceStatement,
+} from '@orangecheck/me-client';
+
+const saved = JSON.parse(readFileSync('ochk-balance.json', 'utf8'));
+const res = await fetch('https://me.ochk.io/.well-known/oc-envelope-jwks.json');
+const keys = await res.json();
+
+const result = await verifyBalanceStatement(saved.statement, keys);
+if (!result.ok) throw new Error(`not a valid statement: ${result.reason}`);
+console.log(
+    result.statement.balance_sats,
+    'sats at block',
+    result.statement.as_of_height
+);
+
+// The export saved beside it must agree, figure by figure.
+console.log(await statementMatchesLedger(result.statement, saved.ledger));
+```
+
+`verifyBalanceStatement(statement, keys)` fetches nothing and never throws. It
+takes a key set or a list of keys, so `[saved.key]` works once you trust that
+key. It stops at the first failure and names it:
+
+| `reason`        | The statement                                                          |
+| --------------- | ---------------------------------------------------------------------- |
+| `malformed`     | is not a wrapped `oc-me-balance` v1, or a field breaks the rules above |
+| `not_canonical` | holds the right fields, but not as the bytes orangecheck signs         |
+| `id_mismatch`   | has an `id` or `digest_sha256` that is not the SHA-256 of its bytes    |
+| `unknown_kid`   | was signed by a key not among those given                              |
+| `bad_signature` | does not carry a valid signature by that key                           |
+
+`statementMatchesLedger(statement, ledger)` hashes the export's body against
+`ledger_sha256` and compares the account and the five figures. It answers
+`{ ok: true }` or `{ ok: false, mismatches }`, naming each one that differs.
+
+Without the library, by hand:
+
+1. Base64-decode `canonical_b64`. Its SHA-256 must equal `digest_sha256` and
+   `id`.
+2. `signature.sig_hex` is an Ed25519 signature over those bytes. Check it with
+   the key whose `kid` is `signature.kid`.
+3. Parse the bytes. Re-encode the fields in the order above with
+   `JSON.stringify`: you must get the same bytes back.
+4. With the export: SHA-256 of `JSON.stringify(ledger.body)` must equal
+   `ledger_sha256`, and the figures must equal `ledger.body.ledger`'s
+   (`vested_sats` is its `vested_balance_sats`).
+
+The package ships `test-vectors/balance-statement.json`, made by me.ochk.io's
+own signer with a key used for nothing else: three statements that verify and
+one for each refusal.

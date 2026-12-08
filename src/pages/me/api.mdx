@@ -178,13 +178,14 @@ writes alike; a public read answers as it would signed out, without the parts
 that are the person's own. The person is still signed in: ask again after
 `Retry-After`. A session that has ended answers `401` as before.
 
-| Method | Path                    | Purpose                                              |
-| ------ | ----------------------- | ---------------------------------------------------- |
-| `GET`  | `/api/auth/me`          | crypto-only identity lookup; 401 otherwise           |
-| `GET`  | `/api/me/balance`       | sat balance + last-7d aggregate + by-class breakdown |
-| `GET`  | `/api/me/notifications` | notifications feed                                   |
-| `POST` | `/api/me/notifications` | mark read (`{ id }`, or `{ mark_all: true }`)        |
-| `GET`  | `/api/me/export`        | GDPR-style account dump · downloadable JSON          |
+| Method | Path                        | Purpose                                                                                                                         |
+| ------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`  | `/api/auth/me`              | crypto-only identity lookup; 401 otherwise                                                                                      |
+| `GET`  | `/api/me/balance`           | sat balance + last-7d aggregate + by-class breakdown                                                                            |
+| `GET`  | `/api/me/balance/statement` | the signed balance statement; `?with=ledger` adds the ledger export · six a minute ([balance statement](/me/balance-statement)) |
+| `GET`  | `/api/me/notifications`     | notifications feed                                                                                                              |
+| `POST` | `/api/me/notifications`     | mark read (`{ id }`, or `{ mark_all: true }`)                                                                                   |
+| `GET`  | `/api/me/export`            | GDPR-style account dump · downloadable JSON                                                                                     |
 
 ## Authenticated · sessions (Per session)
 

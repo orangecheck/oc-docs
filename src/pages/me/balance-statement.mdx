@@ -30,12 +30,12 @@ curl -s -H "Authorization: Bearer $TOKEN" \
   'https://me.ochk.io/api/me/balance/statement?with=ledger' > ochk-balance.json
 ```
 
-| Answer | Meaning                                                                                                                                          |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `200`  | `{ ok, statement, key, jwks_url }`, and `ledger` with `?with=ledger`.                                                                            |
-| `401`  | Not signed in. A statement only ever covers the signed-in account.                                                                               |
-| `429`  | More than six in a minute for one account.                                                                                                       |
-| `503`  | `ledger_incomplete` (the ledger could not be read in full) or `chain_unread` (no block could be read). Retry after `Retry-After`. Never a guess. |
+| Answer | Meaning                                                                                                                                                                                                        |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `200`  | `{ ok, statement, key, jwks_url }`, and `ledger` with `?with=ledger`.                                                                                                                                          |
+| `401`  | Not signed in. A statement only ever covers the signed-in account.                                                                                                                                             |
+| `429`  | More than six in a minute for one account.                                                                                                                                                                     |
+| `503`  | `ledger_incomplete` (the ledger could not be read in full), `chain_unread` (no block could be read) or `key_unread` (who holds your identity key could not be read). Retry after `Retry-After`. Never a guess. |
 
 - `statement` is the signed record, wrapped as every me.ochk.io record is
   ([verify a record offline](/me/api#verify-a-record-offline)): `id`,
@@ -47,17 +47,18 @@ curl -s -H "Authorization: Bearer $TOKEN" \
   the current key first, then every key orangecheck has retired, so a statement
   signed before a rotation still checks.
 
-## The record, `oc-me-balance` v1
+## The record, `oc-me-balance` v2
 
 The signed bytes are `JSON.stringify` of an object with exactly these fields in
 this order. They are not RFC 8785.
 
 | Field                         | Value                                                                                   |
 | ----------------------------- | --------------------------------------------------------------------------------------- |
-| `v`                           | `1`                                                                                     |
+| `v`                           | `2`                                                                                     |
 | `kind`                        | `'oc-me-balance'`                                                                       |
 | `did_oc`                      | the account                                                                             |
 | `did_ocs`                     | every account id merged into it, sorted; `did_oc` is among them                         |
+| `identity_key`                | the account's own identity key (below), or `null` when it has none                      |
 | `as_of`                       | when it was made, ISO 8601 UTC to the second                                            |
 | `as_of_height`, `as_of_block` | the block it names (below)                                                              |
 | `balance_sats`                | everything earned and not yet paid out or sent                                          |
@@ -73,6 +74,27 @@ Every figure is a whole number of sats, never negative, and
 `distributable_sats ≤ vested_sats ≤ balance_sats`. The id is the SHA-256 of the
 bytes.
 
+**The key.** `identity_key` is
+`{ address, key_holder, binding_id, takeover_id }`, in that order, read from
+ochk.io when the statement is made:
+
+- `key_holder` is `'orangecheck'` until you take the key over on ochk.app, then
+  `'user'`.
+- `binding_id` is the id of the key's public binding record. Find it on the
+  relays: it names the same did:oc and address.
+- `takeover_id` is `null` while orangecheck holds the key, and the id of your
+  takeover record after.
+- `address` is the key's Bitcoin address. It is `null` only while orangecheck
+  holds the key and its binding has not been published yet.
+
+`identity_key` is `null` when the account has no key of its own: one that signs
+in with its own wallet, one whose key was retired, or one that never got a key.
+If ochk.io cannot say, you get `key_unread`, never a statement that guesses.
+Neither the key nor the statement is a claim on funds.
+
+Statements made before the key was added are v1: the same fields without
+`identity_key`, and `v` is `1`. They still verify.
+
 **The block.** When any of your earnings waits for a release date, the ledger
 judges what has vested against the Bitcoin tip it read, and the statement names
 that block. If that read failed, you get `chain_unread` rather than a block the
@@ -85,7 +107,8 @@ a test fire are never counted.
 
 ## Check it
 
-With [`@orangecheck/me-client`](/sdk/me-client/README) 0.69.0 or later, offline:
+With [`@orangecheck/me-client`](/sdk/me-client/README) 0.70.0 or later, offline
+(0.69.0 reads v1 only):
 
 ```ts
 import { readFileSync } from 'node:fs';
@@ -115,13 +138,13 @@ console.log(await statementMatchesLedger(result.statement, saved.ledger));
 takes a key set or a list of keys, so `[saved.key]` works once you trust that
 key. It stops at the first failure and names it:
 
-| `reason`        | The statement                                                          |
-| --------------- | ---------------------------------------------------------------------- |
-| `malformed`     | is not a wrapped `oc-me-balance` v1, or a field breaks the rules above |
-| `not_canonical` | holds the right fields, but not as the bytes orangecheck signs         |
-| `id_mismatch`   | has an `id` or `digest_sha256` that is not the SHA-256 of its bytes    |
-| `unknown_kid`   | was signed by a key not among those given                              |
-| `bad_signature` | does not carry a valid signature by that key                           |
+| `reason`        | The statement                                                                |
+| --------------- | ---------------------------------------------------------------------------- |
+| `malformed`     | is not a wrapped `oc-me-balance` v1 or v2, or a field breaks the rules above |
+| `not_canonical` | holds the right fields, but not as the bytes orangecheck signs               |
+| `id_mismatch`   | has an `id` or `digest_sha256` that is not the SHA-256 of its bytes          |
+| `unknown_kid`   | was signed by a key not among those given                                    |
+| `bad_signature` | does not carry a valid signature by that key                                 |
 
 `statementMatchesLedger(statement, ledger)` hashes the export's body against
 `ledger_sha256` and compares the account, every account merged into it, the time
@@ -136,7 +159,8 @@ Without the library, by hand:
 2. `signature.sig_hex` is an Ed25519 signature over those bytes. Check it with
    the key whose `kid` is `signature.kid`.
 3. Parse the bytes. Re-encode the fields in the order above with
-   `JSON.stringify`: you must get the same bytes back.
+   `JSON.stringify`, the key's four in theirs (v1 has no `identity_key`): you
+   must get the same bytes back.
 4. With the export: SHA-256 of `JSON.stringify(ledger.body)` must equal
    `ledger_sha256`, and the figures must equal `ledger.body.ledger`'s
    (`vested_sats` is its `vested_balance_sats`). `did_ocs` is
@@ -145,7 +169,9 @@ Without the library, by hand:
    `ledger.body.vesting.chain_tip` is set, `as_of_height` and `as_of_block` are
    its `height` and `hash`.
 
-The package ships `test-vectors/balance-statement.json`, made by me.ochk.io's
-own signer with a key used for nothing else: four statements that verify (two
+The package ships `test-vectors/balance-statement.json` (v1) and
+`test-vectors/balance-statement-v2.json`, made by me.ochk.io's own signer with a
+key used for nothing else. The v1 file holds four statements that verify (two
 with their ledger, one of them holding earnings not yet vested) and at least one
-for each refusal.
+for each refusal. The v2 file holds one statement per key state (held, held and
+not yet published, taken over, none) and one bad statement per rule for the key.

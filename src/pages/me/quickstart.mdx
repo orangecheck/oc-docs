@@ -215,7 +215,7 @@ import { setCookie } from 'hono/cookie';
 const app = new Hono();
 
 app.post('/api/auth/session', async (c) => {
-    const body: { token?: unknown } = await c.req.json().catch(() => ({}));
+    const body = (await c.req.json().catch(() => ({}))) as { token?: unknown };
     const token = String(body.token ?? '');
     const checked = await checkOcToken(token, {
         audience: 'https://yourapp.example',

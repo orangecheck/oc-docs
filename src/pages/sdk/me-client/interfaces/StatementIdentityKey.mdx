@@ -1,0 +1,25 @@
+export const metadata = {
+    title: "Interface: StatementIdentityKey",
+    description: "Auto-generated API reference for Interface: StatementIdentityKey. Source: TypeScript types in oc-packages.",
+};
+
+[**@orangecheck/me-client**](../README)
+
+***
+
+[@orangecheck/me-client](../README) / StatementIdentityKey
+
+# Interface: StatementIdentityKey
+
+Defined in: [me-client/src/balance.ts:67](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/balance.ts#L67)
+
+The account's own identity key as a v2 statement names it.
+
+## Properties
+
+| Property | Type | Description | Defined in |
+| ------ | ------ | ------ | ------ |
+| &lt;a id="property-address">&lt;/a> `address` | `string` \| `null` | Null only while orangecheck holds the key and its binding has not read back. | [me-client/src/balance.ts:69](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/balance.ts#L69) |
+| &lt;a id="property-binding_id">&lt;/a> `binding_id` | `string` | The binding record's id: find it on the relays; it names the same did:oc and address. | [me-client/src/balance.ts:72](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/balance.ts#L72) |
+| &lt;a id="property-key_holder">&lt;/a> `key_holder` | `"orangecheck"` \| `"user"` | - | [me-client/src/balance.ts:70](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/balance.ts#L70) |
+| &lt;a id="property-takeover_id">&lt;/a> `takeover_id` | `string` \| `null` | Null while orangecheck holds the key; the takeover record's id once the holder has it. | [me-client/src/balance.ts:74](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/balance.ts#L74) |

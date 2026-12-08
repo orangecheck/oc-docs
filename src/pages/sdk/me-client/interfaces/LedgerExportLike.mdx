@@ -1,0 +1,22 @@
+export const metadata = {
+    title: "Interface: LedgerExportLike",
+    description: "Auto-generated API reference for Interface: LedgerExportLike. Source: TypeScript types in oc-packages.",
+};
+
+[**@orangecheck/me-client**](../README)
+
+***
+
+[@orangecheck/me-client](../README) / LedgerExportLike
+
+# Interface: LedgerExportLike
+
+Defined in: [me-client/src/balance.ts:280](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/balance.ts#L280)
+
+The ledger export a statement names: the `GET /api/me/ledger/export` file, or `?with=ledger`.
+
+## Properties
+
+| Property | Type | Defined in |
+| ------ | ------ | ------ |
+| &lt;a id="property-body">&lt;/a> `body` | \&#123; `generated_at?`: `string`; `identity`: \&#123; `did_oc`: `string`; `did_ocs?`: `string`[]; \&#125;; `ledger`: \&#123; `balance_sats`: `number`; `distributable_sats`: `number`; `maturing_sats`: `number`; `pending_distributions_sats`: `number`; `vested_balance_sats`: `number`; \&#125;; `vesting?`: \&#123; `chain_tip?`: \| \&#123; `hash`: `string` \| `null`; `height`: `number`; \&#125; \| `null`; \&#125;; \&#125; & `Record`\&lt;`string`, `unknown`\> | [me-client/src/balance.ts:281](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/balance.ts#L281) |

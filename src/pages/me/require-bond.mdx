@@ -126,8 +126,9 @@ your own tests:
 - Leave `OC_PROJECT_KEY` and `OC_SIGNING_SECRET` unset in these tests, or pass
   `revocation: false`. With them set, `withOcAuth` also reads your project's
   list of ended sessions at `meOrigin`.
-- Pass that origin as `issuer` to `checkOcToken` or `withOcAuth`, in tests only.
-  Both take https, or http on localhost, 127.0.0.1 or [::1], and nothing else.
+- Pass the stand-in's origin as `issuer` to `checkOcToken` or `withOcAuth`, in
+  tests only. Both take https, or http on localhost, 127.0.0.1 or [::1], and
+  nothing else.
 - Put an `oc_bond` claim in the tokens it signs. Its shape is in the `bond`
   vectors in `me-client/test-vectors/integrator.json` in `oc-packages`, the ones
   me-client is tested against.

@@ -118,7 +118,9 @@ test-coin bond. To test your rule without a real coin, stand in for ochk.io in
 your own tests:
 
 - Run a stand-in issuer on `http://127.0.0.1:<port>`. It serves its own key set
-  at `/.well-known/jwks.json` and signs tokens with `iss` set to that origin.
+  at `/.well-known/jwks.json` and signs EdDSA tokens with a `kid` from that set,
+  `iss` set to that origin and `aud` set to the `audience` you pass (section 2).
+  A token without them is refused.
 - Pass that origin as `issuer` to `checkOcToken` or `withOcAuth`, in tests only.
   Both take https, or http on localhost, 127.0.0.1 or [::1], and nothing else.
 - Put an `oc_bond` claim in the tokens it signs. Its shape is in the `bond`

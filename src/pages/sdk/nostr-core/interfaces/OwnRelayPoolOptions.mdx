@@ -1,0 +1,28 @@
+export const metadata = {
+    title: "Interface: OwnRelayPoolOptions",
+    description: "Auto-generated API reference for Interface: OwnRelayPoolOptions. Source: TypeScript types in oc-packages.",
+};
+
+[**@orangecheck/nostr-core**](../README)
+
+***
+
+[@orangecheck/nostr-core](../README) / OwnRelayPoolOptions
+
+# Interface: OwnRelayPoolOptions
+
+Defined in: [index.ts:447](https://github.com/orangecheck/oc-packages/blob/main/nostr-core/src/index.ts#L447)
+
+## Extends
+
+- `Partial`\&lt;`Omit`\&lt;[`RelayPoolOptions`](RelayPoolOptions), `"enabled"`\>\>
+
+## Properties
+
+| Property | Type | Description | Inherited from | Defined in |
+| ------ | ------ | ------ | ------ | ------ |
+| &lt;a id="property-backoffms">&lt;/a> `backoffMs?` | `number` | After a relay refuses the handshake, calls skip it this long ("relay_unavailable"). | [`RelayPoolOptions`](RelayPoolOptions).[`backoffMs`](RelayPoolOptions#property-backoffms) | [index.ts:402](https://github.com/orangecheck/oc-packages/blob/main/nostr-core/src/index.ts#L402) |
+| &lt;a id="property-idlems">&lt;/a> `idleMs?` | `number` | A pooled socket with nothing on it closes after this long. | [`RelayPoolOptions`](RelayPoolOptions).[`idleMs`](RelayPoolOptions#property-idlems) | [index.ts:404](https://github.com/orangecheck/oc-packages/blob/main/nostr-core/src/index.ts#L404) |
+| &lt;a id="property-maxsubscriptions">&lt;/a> `maxSubscriptions?` | `number` | Subscriptions open at once on one relay; further queries wait their turn. | [`RelayPoolOptions`](RelayPoolOptions).[`maxSubscriptions`](RelayPoolOptions#property-maxsubscriptions) | [index.ts:395](https://github.com/orangecheck/oc-packages/blob/main/nostr-core/src/index.ts#L395) |
+| &lt;a id="property-overflow">&lt;/a> `overflow?` | `"queue"` \| `"direct"` | A query that finds a relay's subscriptions all taken: `queue` waits for a slot within its own deadline, as the page's pool does; `direct` gets a socket of its own at once, so no query waits on another's. | - | [index.ts:453](https://github.com/orangecheck/oc-packages/blob/main/nostr-core/src/index.ts#L453) |
+| &lt;a id="property-redialms">&lt;/a> `redialMs?` | `number` | After a refused handshake, dial once more after this long, but only when the earliest waiting call's deadline leaves room for it. 0 turns it off. | [`RelayPoolOptions`](RelayPoolOptions).[`redialMs`](RelayPoolOptions#property-redialms) | [index.ts:400](https://github.com/orangecheck/oc-packages/blob/main/nostr-core/src/index.ts#L400) |

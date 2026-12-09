@@ -93,6 +93,11 @@ export const DOCS_NAV: DocsSection[] = [
                 blurb: "Give Claude Code, Cursor or any MCP client these docs, your stack's steps and the checks before launch.",
             },
             {
+                href: '/integration/command-line-access',
+                label: 'Command-line access',
+                blurb: 'What a terminal signed in with orangecheck-mcp or oc may do, how long it lasts, and how to revoke it.',
+            },
+            {
                 href: '/integration/reference',
                 label: 'Run the whole funnel',
                 blurb: 'Open example sites in Node and Python: your own login, Connect, claiming and sign in with orangecheck.',

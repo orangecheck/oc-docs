@@ -1,0 +1,100 @@
+export const metadata = {
+    title: 'Command-line access',
+    description:
+        'What signing in the orangecheck MCP server or oc from a terminal lets it do with your account, how long a sign-in lasts, where it is kept and how to end it.',
+};
+
+# Command-line access
+
+`npx -y @orangecheck/mcp login` and `oc login` sign a terminal in to your
+orangecheck account, so
+[your coding agent](/integration/mcp#manage-your-projects) or
+[`oc`](/sdk/cli#oc-login--sign-this-machine-in) can read your projects and set
+up your test projects. Every sign-in is listed on
+[ochk.app, under Account](https://ochk.app/me/account#command-line), where
+Revoke ends it.
+
+## How a terminal signs in
+
+1. The command opens `https://ochk.io/cli/authorize` in your browser and prints
+   a short code. With `--no-browser` it prints the address instead.
+2. ochk.io has you confirm it is you, unless you did in the last five minutes.
+3. The page says what the terminal will be able to do, what it calls itself and
+   when the sign-in ends, and shows a code. Approve only if your terminal shows
+   the same code.
+4. The browser hands the sign-in back to the command, on `127.0.0.1` on your
+   machine. Only the command that started it can redeem it: it proves that with
+   a secret the browser never sees (PKCE).
+
+The two tools share one sign-in on a machine. Signing in with either ends the
+other's.
+
+## What a sign-in may do
+
+| You run         | It may                                                                               |
+| --------------- | ------------------------------------------------------------------------------------ |
+| `login`         | Read your projects and their recent events, and read your balance and notifications. |
+| `login --write` | Also create test projects and change them, and send test events.                     |
+
+Reading a project includes its settings, its webhooks and their failed
+deliveries, but never a signing secret, and a failed delivery comes without its
+signature.
+
+Changing a test project covers its name and settings, its domain while the
+domain is not verified, cancelling an open domain move, a new domain token, who
+can sign in, its sign-in methods, its prices and events, re-checking its domain,
+redelivering a failed webhook delivery and sending a test event. On a live
+project a sign-in only re-checks the domain and sends test events.
+
+No sign-in from a terminal can take a project live, delete one, move a verified
+domain, read or rotate a signing secret, add a webhook or a key, hand a project
+over or accept one, or move any money. It can't export or delete your account,
+change your passkeys or ways in, or end your other sessions either. Those need
+you on ochk.app.
+
+## Going live shows what a terminal changed
+
+When you take a test project live on ochk.app, it first lists every change a
+command-line sign-in made to the project: when, which sign-in, which field, and
+from what to what. You read the list before the project goes live. "Mark read
+and clear" empties it without going live.
+
+The list holds 100 changes. Past that, the terminal's changes to that project
+are refused until you clear the list or take the project live.
+
+## How long it lasts
+
+- The command holds a token that lasts five minutes, and renews it while you use
+  it.
+- A sign-in ends 30 days after it was last used, or 90 days after you signed in,
+  whichever comes first. Then sign in again.
+- An account holds at most ten sign-ins at once. Revoke one to add another.
+
+## Where it is kept
+
+In the system keychain: the macOS Keychain, or libsecret (`secret-tool`) on
+Linux. Where there is none, in a file only your user can read, under
+`~/.config/orangecheck/` (`$XDG_CONFIG_HOME/orangecheck/` when that is set, and
+`%APPDATA%\orangecheck\` on Windows). The command says when it uses the file.
+Anything that runs as you can read it.
+
+## Ending a sign-in
+
+- `npx -y @orangecheck/mcp logout` or `oc logout` ends it at ochk.io and removes
+  it from the machine.
+- Revoke on [ochk.app](https://ochk.app/me/account#command-line). It stops
+  working within five minutes, usually within one.
+- Signing out everywhere ends every command-line sign-in, and so do removing a
+  way in or a passkey, moving one of your identities to another account, ending
+  your other sessions from chat, and a passkey that looks copied.
+- A sign-in whose renewal is used twice ends. That happens when a copy of it
+  renewed somewhere else, or when an answer was lost on the way; sign in again.
+
+## If a token is stolen
+
+The token a terminal holds is good for at most five minutes after you revoke the
+sign-in. With it, someone can read what `login` reads and, with `--write`,
+change your test projects. The renewal token works the same way until you revoke
+the sign-in, or until your own terminal renews and the reuse ends it. Neither
+reaches a secret, money, going live, deleting, or anything on a live project
+that your users would notice.

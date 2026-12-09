@@ -561,6 +561,12 @@ you describe your sign-in, in your words, and keep these facts:
 - **The key is shown once.** Save it when you register the app. Lost it?
   **Replace** it on your project's **Sign-in** page at ochk.app; the old key
   stops working immediately.
+- **Creating the app and replacing its key ask you to confirm it's you.** Both
+  hand out a key, so ochk.app asks you to confirm it's you before it shows one.
+- **Connect has no test mode.** Every call to `https://ochk.io` makes a real
+  orangecheck account that stays until you delete it, whether your project is in
+  test or live mode. The project's mode decides only its events and payments. To
+  try Connect without real accounts, use the test stack (above).
 - **Optional `email` and `email_verified`.** Pass the user's email, and
   `email_verified: true` only when you verified it, to let them claim by signing
   in with it (above). We keep only a keyed hash of the address, never the

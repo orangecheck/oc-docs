@@ -197,7 +197,9 @@ accept one, or move any money. Those stay on ochk.app.
 `OC_ISSUER` and `OC_API`, or `--issuer` and `--api` on `login`, `status` and
 `logout`, point the sign-in and the project calls somewhere other than
 `https://ochk.io` and `https://me.ochk.io`. `login --no-browser` prints the
-address instead of opening it.
+address instead of opening it. A sign-in is kept for the API it was made for:
+pointed at another, `status` and `sign_in_status` say so, no project tool is
+listed, and nothing is sent there until you sign in again with that `--api`.
 
 ## What it reaches
 
@@ -215,7 +217,9 @@ address instead of opening it.
 
 Signed in, it also reaches `https://ochk.io/api/auth/cli/…` to sign in, renew
 and sign out, and `https://me.ochk.io/api/me/…` for your projects and balance,
-with the sign-in's token as a Bearer header and nowhere else.
+with the sign-in's token as a Bearer header and nowhere else. The token goes
+only to the API the sign-in was made for, and no request that carries it follows
+a redirect.
 
 Each request says `User-Agent: orangecheck-mcp/<version>`. Nothing else leaves
 your machine: no telemetry, and signed out, no account and no key.

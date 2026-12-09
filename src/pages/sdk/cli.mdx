@@ -133,7 +133,9 @@ none, and is shared with `npx -y @orangecheck/mcp login`: signing in with either
 ends the other's. [Command-line access](/integration/command-line-access) says
 what it may do, how long it lasts and how to revoke it. `OC_ISSUER` and
 `OC_API` (or `--issuer` and `--api`) point it somewhere other than
-`https://ochk.io` and `https://me.ochk.io`.
+`https://ochk.io` and `https://me.ochk.io`. A sign-in is kept for the API it was
+made for: pointed at another, `oc status` says so and `oc me test-fire` sends
+nothing until you sign in again with that `--api`.
 
 `OC_BEARER_TOKEN` and `--token` still work in 0.8 for `oc me test-fire` with an
 ochk.app token, and say they are going; 0.9 removes them. A token for any other

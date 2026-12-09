@@ -701,7 +701,9 @@
             "tests": [
                 "src/components/docs/DocsFrame.test.tsx",
                 "src/__tests__/backing-copy.test.ts",
-                "src/__tests__/llms.test.ts"
+                "src/__tests__/federation-state-copy.test.ts",
+                "src/__tests__/llms.test.ts",
+                "src/__tests__/project-key-copy.test.ts"
             ]
         },
         {
@@ -974,7 +976,7 @@
             "entry": "src/pages/sdk/index.mdx",
             "reach": "https://ochk.io/docs/sdk",
             "area": "sdk",
-            "tests": ["src/__tests__/llms.test.ts"]
+            "tests": ["src/__tests__/internal-links.test.ts", "src/__tests__/llms.test.ts"]
         },
         {
             "id": "page:/sdk/<package>/<page>",

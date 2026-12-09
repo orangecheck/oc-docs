@@ -557,6 +557,14 @@
             "tests": ["src/__tests__/llms.test.ts", "src/__tests__/sign-in-button-sri.test.ts"]
         },
         {
+            "id": "page:/integration/command-line-access",
+            "kind": "page",
+            "entry": "src/pages/integration/command-line-access.mdx",
+            "reach": "https://ochk.io/docs/integration/command-line-access",
+            "area": "integration",
+            "tests": []
+        },
+        {
             "id": "page:/integration/mcp",
             "kind": "page",
             "entry": "src/pages/integration/mcp.mdx",

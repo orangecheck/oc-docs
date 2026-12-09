@@ -1,7 +1,7 @@
 export const metadata = {
     title: '@orangecheck/cli',
     description:
-        'oc shell — check / verify / discover / challenge, plus ochk.app integrator commands (API at me.ochk.io), from your terminal or a shell script.',
+        'oc shell — check / verify / discover / challenge, plus ochk.app integrator commands (API at me.ochk.io) and oc login, from your terminal or a shell script.',
 };
 
 # `@orangecheck/cli`
@@ -115,7 +115,29 @@ Helpers for integrators of ochk.app (API at me.ochk.io).
 | `oc me subtypes`                           | List the billable event subtypes, with what fires each one and a price hint.                      |
 | `oc me init --archetype <id> --project-key <pk> --domain <domain> --name <name>` | Write a price config from an archetype to `oc-config.json` (`--out <path>` to change). Archetypes: `saas-paywall`, `marketplace`, `content-platform`, `gaming`, `agent-only`. |
 | `oc me validate-config [file]`             | Check a price config file, or stdin. Exit code 1 when it has errors.                              |
-| `oc me test-fire <project_key> <subtype>`  | POST one billable event for your own project to `https://me.ochk.io/api/integrator/event`, to test your webhook handler. Needs your own session token as a bearer token (`OC_BEARER_TOKEN` or `--token`). It sends no `X-OC-Signature`, so a project in live mode refuses it. Also takes `--action-label`, `--payment-amount-sats` and `--origin`. |
+| `oc me test-fire <project_key> [subtype]`  | One test event under your project, and its webhooks called, to test your webhook handler: `POST https://me.ochk.io/api/me/projects/<project_key>/test-fire` with the sign-in from `oc login --write` as a Bearer token. It is ochk.app's "Send a test event", with the same limits, and moves no money. |
+
+### `oc login` — sign this machine in
+
+```bash
+oc login             # read your projects and balance
+oc login --write     # also create test projects, change them and send test events
+oc status            # what the sign-in may do; exit 1 when signed out
+oc logout            # ends the sign-in at ochk.io and removes it here
+```
+
+`login` opens ochk.io, where you confirm it is you and approve the code the
+terminal prints (`--no-browser` prints the address instead). The sign-in is kept
+in the system keychain, or in a file only your user can read where there is
+none, and is shared with `npx -y @orangecheck/mcp login`: signing in with either
+ends the other's. [Command-line access](/integration/command-line-access) says
+what it may do, how long it lasts and how to revoke it. `OC_ISSUER` and
+`OC_API` (or `--issuer` and `--api`) point it somewhere other than
+`https://ochk.io` and `https://me.ochk.io`.
+
+`OC_BEARER_TOKEN` and `--token` still work in 0.8 for `oc me test-fire` with an
+ochk.app token, and say they are going; 0.9 removes them. A token for any other
+site is named as not used.
 
 ## Scripting patterns
 

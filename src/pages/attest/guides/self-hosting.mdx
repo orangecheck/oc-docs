@@ -37,8 +37,9 @@ coins from an Esplora API.
   primary and fallback. For full sovereignty, run your own Bitcoin node with
   [Blockstream Esplora](https://github.com/Blockstream/esplora) on top.
 - Access to **Nostr relays** for attestation discovery. The SDK's defaults are
-  `wss://relay.damus.io`, `wss://nos.lol`, `wss://nostr.oxtr.dev` and
-  `wss://relay.ochk.io`; override them to pin specific relays.
+  `@orangecheck/nostr-core`'s `DEFAULT_RELAYS`: `wss://nos.lol`,
+  `wss://relay.primal.net`, `wss://nostr.mom`, `wss://nostr-01.yakihonne.com`
+  and `wss://relay.ochk.io`; override them to pin specific relays.
 
 ## Pointing the SDK at your own relays + explorer
 
@@ -120,9 +121,8 @@ cannot run `check()` on its own.
 
 The verdict logic is the same code: attest.ochk.io's `/api/check` calls this
 `check()`. Given the same relays and chain state, your answer matches the hosted
-one. attest.ochk.io reads `wss://nos.lol`, `wss://relay.primal.net`,
-`wss://nostr.oxtr.dev` and `wss://relay.ochk.io`; pass those as `relays` to see
-what it sees.
+one. attest.ochk.io reads the same five, `@orangecheck/nostr-core`'s
+`DEFAULT_RELAYS`; pass those as `relays` to see what it sees.
 
 ## Further
 

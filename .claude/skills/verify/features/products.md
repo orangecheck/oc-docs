@@ -9,7 +9,8 @@ two charters.
 
 - me: ochk.app and the me.ochk.io API: quickstart, SDK (`@orangecheck/me-client`),
   API, webhooks, custody, federation, operator pages (charter, runbook, in-browser
-  operator, test stack), paying users, drops, require-bond, glossary, integrations.
+  operator, test stack), paying users, balance statement, drops, require-bond, glossary,
+  integrations.
   The operator test stack page (`/me/operator/test-stack`) gives an invited operator
   the test addresses, the mutinynet Esplora and the kit commands in order.
 - vault, cosign, connect: each product's guide pages.

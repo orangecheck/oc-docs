@@ -53,7 +53,7 @@ describe('internal links: sections', () => {
                 '[a](/guide#real-section) [b](/guide#missing)',
                 '[c](#home) [d](#nowhere)',
                 '[e](/sdk/pkg/interfaces/Thing#property-now) [f](/sdk/pkg/interfaces/Thing#property-gone)',
-                '[g](/page#from-tsx) [h](/old#anything)',
+                '[g](/page#from-tsx) [h](/old#anything) [i](/guide/#slash-missing)',
                 '',
             ].join('\n'),
             'src/pages/guide.mdx': '# Guide\n\n## Real section\n',
@@ -70,7 +70,8 @@ describe('internal links: sections', () => {
         });
         const { code, out } = run();
         expect(code).toBe(1);
-        expect(out).toContain('7 sections checked · 3 broken');
+        expect(out).toContain('8 sections checked · 4 broken');
+        expect(out).toContain('/guide/#slash-missing');
         expect(out).toContain('/guide#missing');
         expect(out).toContain('  #nowhere  ');
         expect(out).toContain('Thing#property-gone');
@@ -95,11 +96,11 @@ describe('internal links: sections', () => {
         expect(code).toBe(0);
     });
 
-    it('stops when next.config.ts changes the plugins that set ids', () => {
-        site({
-            'next.config.ts': CONFIG.replace('rehypeSlug, ', 'rehypeSlug, rehypeAutolink, '),
-            'src/pages/index.mdx': '# Home\n',
-        });
+    it.each([
+        ['rehype', CONFIG.replace('rehypeSlug, ', 'rehypeSlug, rehypeAutolink, ')],
+        ['remark', CONFIG.replace("[['remark-gfm']]", "[['remark-gfm'], ['remark-math']]")],
+    ])('stops when next.config.ts changes the %s plugins that set ids', (_, config) => {
+        site({ 'next.config.ts': config, 'src/pages/index.mdx': '# Home\n' });
         const { code, out } = run();
         expect(code).toBe(1);
         expect(out).toContain('no longer has');

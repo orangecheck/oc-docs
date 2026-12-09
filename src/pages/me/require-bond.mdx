@@ -109,3 +109,25 @@ so they share one nullifier.
 
 Requires `@orangecheck/me-client` ≥ 0.27.3. `back_url` and the snake_case `need`
 arrive in 0.28.0.
+
+## 4. Test it
+
+ochk.io reads bonds from Bitcoin mainnet only, on the
+[test stack](/me/operator/test-stack#a-site-on-the-test-stack) too. There is no
+test-coin bond. To test your rule without a real coin, stand in for ochk.io in
+your own tests:
+
+- Run a stand-in issuer on `http://127.0.0.1:<port>`. It serves its own key set
+  at `/.well-known/jwks.json` and signs tokens with `iss` set to that origin.
+- Pass that origin as `issuer` to `checkOcToken` or `withOcAuth`, in tests only.
+  Both take https, or http on localhost, 127.0.0.1 or [::1], and nothing else.
+- Put an `oc_bond` claim in the tokens it signs. Its shape is in the `bond`
+  vectors in `me-client/test-vectors/integrator.json` in `oc-packages`, the ones
+  me-client is tested against.
+- Set the floor with `requireBond` in the test, or serve the answer from section
+  1 at your stand-in and pass its origin as `meOrigin`.
+
+Cover a coin below the floor, one exactly at it, an account with no coin, a
+`checked_at` older than your `maxAgeSecs`, and two accounts with one nullifier.
+Before you rely on the rule, check it once in production with a real backed
+account.

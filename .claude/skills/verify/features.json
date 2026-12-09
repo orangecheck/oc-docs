@@ -705,6 +705,14 @@
             "tests": ["src/components/docs/DocsFrame.test.tsx"]
         },
         {
+            "id": "page:/me/balance-statement",
+            "kind": "page",
+            "entry": "src/pages/me/balance-statement.mdx",
+            "reach": "https://ochk.io/docs/me/balance-statement",
+            "area": "me",
+            "tests": []
+        },
+        {
             "id": "page:/me/custody",
             "kind": "page",
             "entry": "src/pages/me/custody.mdx",

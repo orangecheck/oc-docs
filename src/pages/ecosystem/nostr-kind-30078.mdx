@@ -174,7 +174,7 @@ Any Nostr client or relay library works. With
 ```ts
 import { Relay } from 'nostr-tools/relay';
 
-const relay = await Relay.connect('wss://relay.damus.io');
+const relay = await Relay.connect('wss://nos.lol');
 
 // Every filter below uses `#t` or `#d`. Relays index single-letter tags only.
 
@@ -278,8 +278,8 @@ has no network by design: fetch with any client and pass the envelopes in.
 
 - `wss://nos.lol`
 - `wss://relay.primal.net`
-- `wss://relay.damus.io`
-- `wss://nostr.oxtr.dev`
+- `wss://nostr.mom`
+- `wss://nostr-01.yakihonne.com`
 - `wss://relay.ochk.io`
 
 Override with `relays: [...]` on any SDK call. For production deployments you

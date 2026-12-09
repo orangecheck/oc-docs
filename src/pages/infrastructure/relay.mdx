@@ -83,8 +83,8 @@ family kind and a family `d` tag**. On top of them:
   Nostr-published envelopes (offline-verifiable forever).
 - **It does not replace public relays.** `@orangecheck/nostr-core`'s
   `DEFAULT_RELAYS` ships with five entries — four public (`nos.lol`,
-  `relay.primal.net`, `relay.damus.io`, `nostr.oxtr.dev`) plus relay.ochk.io. A
-  build-time TypeScript invariant in the package fails the build if a future
+  `relay.primal.net`, `nostr.mom`, `nostr-01.yakihonne.com`) plus relay.ochk.io.
+  A build-time TypeScript invariant in the package fails the build if a future
   engineer reduces the set to relay.ochk.io alone.
 
 ## Where it sits in the stack
@@ -100,8 +100,8 @@ family kind and a family `d` tag**. On top of them:
        │                                       │
        │  wss://nos.lol            (public)    │
        │  wss://relay.primal.net   (public)    │
-       │  wss://relay.damus.io     (public)    │
-       │  wss://nostr.oxtr.dev     (public)    │
+       │  wss://nostr.mom          (public)    │
+       │  wss://nostr-01.yakihonne.com (public)│
        │  wss://relay.ochk.io      (OC-curated)│
        └───────────────────────────────────────┘
 ```

@@ -118,9 +118,11 @@ test-coin bond. To test your rule without a real coin, stand in for ochk.io in
 your own tests:
 
 - Run a stand-in issuer on `http://127.0.0.1:<port>`. It serves its own key set
-  at `/.well-known/jwks.json` and signs EdDSA tokens with a `kid` from that set,
-  `iss` set to that origin, `aud` set to the one `audience` you pass (section 2)
-  and `rh` set to any non-empty string. A token without all four is refused.
+  at `/.well-known/jwks.json` and signs tokens with every claim listed under
+  [the token](/me/sdk#a-stand-in-sign-in-window): EdDSA with a `kid` from that
+  set, `iss` set to that origin, `aud` set to the one `audience` you pass
+  (section 2), and `sub`, `did_oc`, `jti`, `rh`, `iat` and `exp`. A token
+  without `rh` is refused (`no_session_handle`).
 - Leave `OC_PROJECT_KEY` and `OC_SIGNING_SECRET` unset in these tests, or pass
   `revocation: false`. With them set, `withOcAuth` also reads your project's
   list of ended sessions at `meOrigin`.

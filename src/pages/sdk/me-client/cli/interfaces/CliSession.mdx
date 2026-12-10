@@ -1,0 +1,118 @@
+export const metadata = {
+    title: "Interface: CliSession",
+    description: "Auto-generated API reference for Interface: CliSession. Source: TypeScript types in oc-packages.",
+};
+
+[**@orangecheck/me-client/cli**](../README)
+
+***
+
+[@orangecheck/me-client/cli](../README) / CliSession
+
+# Interface: CliSession
+
+Defined in: [me-client/src/cli.ts:800](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L800)
+
+## Properties
+
+| Property | Modifier | Type | Defined in |
+| ------ | ------ | ------ | ------ |
+| &lt;a id="property-api">&lt;/a> `api` | `readonly` | `string` | [me-client/src/cli.ts:802](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L802) |
+| &lt;a id="property-issuer">&lt;/a> `issuer` | `readonly` | `string` | [me-client/src/cli.ts:801](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L801) |
+
+## Methods
+
+### accessToken()
+
+```ts
+accessToken(): Promise<string>;
+```
+
+Defined in: [me-client/src/cli.ts:808](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L808)
+
+An access token with a minute or more left, refreshed if needed. Refused with `sign_in_again` when the sign-in kept here was made for another API.
+
+#### Returns
+
+`Promise`\&lt;`string`\>
+
+***
+
+### fetch()
+
+```ts
+fetch(path: string, init?: CliRequestInit): Promise<Response>;
+```
+
+Defined in: [me-client/src/cli.ts:810](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L810)
+
+Call the API at `path` (starting `/api/`) with the access token. A 401 refreshes once and tries again, except `identity_reproof_required`, which only ochk.app can satisfy and is returned as it came.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `path` | `string` |
+| `init?` | [`CliRequestInit`](CliRequestInit) |
+
+#### Returns
+
+`Promise`\&lt;`Response`\>
+
+***
+
+### signIn()
+
+```ts
+signIn(o: CliSignInOptions): Promise<CliStatus>;
+```
+
+Defined in: [me-client/src/cli.ts:804](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L804)
+
+Sign in through the browser, replacing (and ending) any sign-in kept here.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `o` | [`CliSignInOptions`](CliSignInOptions) |
+
+#### Returns
+
+`Promise`\&lt;[`CliStatus`](CliStatus)\>
+
+***
+
+### signOut()
+
+```ts
+signOut(): Promise<{
+  revoked: boolean;
+}>;
+```
+
+Defined in: [me-client/src/cli.ts:812](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L812)
+
+End the grant at ochk.io and forget it here. `revoked` is false when ochk.io could not be told.
+
+#### Returns
+
+`Promise`\&lt;\&#123;
+  `revoked`: `boolean`;
+\&#125;\>
+
+***
+
+### status()
+
+```ts
+status(): Promise<CliStatus>;
+```
+
+Defined in: [me-client/src/cli.ts:806](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L806)
+
+What is kept here, without refreshing.
+
+#### Returns
+
+`Promise`\&lt;[`CliStatus`](CliStatus)\>

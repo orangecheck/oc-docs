@@ -1,0 +1,26 @@
+export const metadata = {
+    title: "Interface: CliSessionOptions",
+    description: "Auto-generated API reference for Interface: CliSessionOptions. Source: TypeScript types in oc-packages.",
+};
+
+[**@orangecheck/me-client/cli**](../README)
+
+***
+
+[@orangecheck/me-client/cli](../README) / CliSessionOptions
+
+# Interface: CliSessionOptions
+
+Defined in: [me-client/src/cli.ts:743](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L743)
+
+## Properties
+
+| Property | Type | Description | Defined in |
+| ------ | ------ | ------ | ------ |
+| &lt;a id="property-api">&lt;/a> `api?` | `string` | Where the project routes answer. Default https://me.ochk.io. | [me-client/src/cli.ts:747](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L747) |
+| &lt;a id="property-configdir">&lt;/a> `configDir?` | `string` | The folder for the file and the lock. Default ~/.config/orangecheck (%APPDATA%\orangecheck on Windows). | [me-client/src/cli.ts:751](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L751) |
+| &lt;a id="property-fetch">&lt;/a> `fetch?` | (`input`: `RequestInfo` \| `URL`, `init?`: `RequestInit`) => `Promise`\&lt;`Response`\> | For tests. | [me-client/src/cli.ts:753](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L753) |
+| &lt;a id="property-issuer">&lt;/a> `issuer?` | `string` | Where sign-in happens. Default https://ochk.io. | [me-client/src/cli.ts:745](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L745) |
+| &lt;a id="property-lock">&lt;/a> `lock?` | [`LockOptions`](LockOptions) | For tests: the lock's timings. | [me-client/src/cli.ts:757](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L757) |
+| &lt;a id="property-runcommand">&lt;/a> `runCommand?` | [`CommandRunner`](../type-aliases/CommandRunner) | For tests: runs `security` or `secret-tool`. | [me-client/src/cli.ts:755](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L755) |
+| &lt;a id="property-store">&lt;/a> `store?` | [`CliStoreChoice`](../type-aliases/CliStoreChoice) | Where to keep the sign-in: the keychain with the file as fallback (default), or one of them. `keychain` refuses where there is none, Windows included. | [me-client/src/cli.ts:749](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L749) |

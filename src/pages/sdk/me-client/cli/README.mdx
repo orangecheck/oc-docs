@@ -1,0 +1,69 @@
+export const metadata = {
+    title: "@orangecheck/me-client/cli",
+    description: "Auto-generated API reference for @orangecheck/me-client/cli. Source: TypeScript types in oc-packages.",
+};
+
+**@orangecheck/me-client/cli**
+
+***
+
+# @orangecheck/me-client/cli
+
+`@orangecheck/me-client/cli`: command-line sign-in to orangecheck, for Node only.
+
+`@orangecheck/mcp` and `@orangecheck/cli` use it to sign a person in through the system
+browser and call me.ochk.io's project routes as them. The flow is OAuth 2.0 for native apps
+(RFC 8252) with PKCE (RFC 7636, S256 only):
+
+  1. Listen on 127.0.0.1, make a verifier and a state, and print the short code.
+  2. Open ochk.io's approval page. The person signs in, checks that the page shows the
+     same code, and approves.
+  3. The page sends the browser back to the listener with a one-time code, which is
+     exchanged for a five-minute access token and a refresh token.
+  4. The refresh token changes on every use, and a refresh token used twice ends the
+     grant. Refreshes are single-flight within a process, and across processes on one
+     machine by a lock file next to the store: the holder reads the store again and
+     refreshes only if no one else already did.
+
+The tokens are kept in the OS keychain (macOS Keychain, or libsecret on Linux) and, where
+there is none, in a file only you can read, with a warning. One store shared across machines
+is not supported. Nothing here logs or prints a token.
+
+## Classes
+
+- [CliAuthError](classes/CliAuthError)
+
+## Interfaces
+
+- [CliRequestInit](interfaces/CliRequestInit)
+- [CliSession](interfaces/CliSession)
+- [CliSessionOptions](interfaces/CliSessionOptions)
+- [CliSignInOptions](interfaces/CliSignInOptions)
+- [CliStatus](interfaces/CliStatus)
+- [LockOptions](interfaces/LockOptions)
+
+## Type Aliases
+
+- [CliAuthReason](type-aliases/CliAuthReason)
+- [CliScope](type-aliases/CliScope)
+- [CliStoreChoice](type-aliases/CliStoreChoice)
+- [CommandRunner](type-aliases/CommandRunner)
+
+## Variables
+
+- [CLI\_CLIENT\_ID](variables/CLI_CLIENT_ID)
+- [CLI\_SCOPE\_WORDS](variables/CLI_SCOPE_WORDS)
+- [CLI\_SCOPES](variables/CLI_SCOPES)
+- [DEFAULT\_API](variables/DEFAULT_API)
+- [DEFAULT\_ISSUER](variables/DEFAULT_ISSUER)
+- [REPROOF\_REQUIRED](variables/REPROOF_REQUIRED)
+
+## Functions
+
+- [cliLoginScopes](functions/cliLoginScopes)
+- [cliScopeWords](functions/cliScopeWords)
+- [cliSession](functions/cliSession)
+- [cliShortCode](functions/cliShortCode)
+- [newPkce](functions/newPkce)
+- [openInBrowser](functions/openInBrowser)
+- [pkceChallenge](functions/pkceChallenge)

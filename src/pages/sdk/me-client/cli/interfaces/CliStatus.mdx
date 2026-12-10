@@ -1,0 +1,29 @@
+export const metadata = {
+    title: "Interface: CliStatus",
+    description: "Auto-generated API reference for Interface: CliStatus. Source: TypeScript types in oc-packages.",
+};
+
+[**@orangecheck/me-client/cli**](../README)
+
+***
+
+[@orangecheck/me-client/cli](../README) / CliStatus
+
+# Interface: CliStatus
+
+Defined in: [me-client/src/cli.ts:776](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L776)
+
+## Properties
+
+| Property | Type | Description | Defined in |
+| ------ | ------ | ------ | ------ |
+| &lt;a id="property-accessexpiresat">&lt;/a> `accessExpiresAt?` | `number` | When the current access token ends, in ms since the epoch. A refresh replaces it. | [me-client/src/cli.ts:786](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L786) |
+| &lt;a id="property-api">&lt;/a> `api` | `string` | - | [me-client/src/cli.ts:779](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L779) |
+| &lt;a id="property-issuer">&lt;/a> `issuer` | `string` | - | [me-client/src/cli.ts:778](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L778) |
+| &lt;a id="property-label">&lt;/a> `label?` | `string` | - | [me-client/src/cli.ts:783](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L783) |
+| &lt;a id="property-madefor">&lt;/a> `madeFor?` | `string` | The API the kept sign-in was made for. When it is not `api`, this session sends its token nowhere. | [me-client/src/cli.ts:781](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L781) |
+| &lt;a id="property-scopes">&lt;/a> `scopes` | [`CliScope`](../type-aliases/CliScope)[] | - | [me-client/src/cli.ts:782](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L782) |
+| &lt;a id="property-signedin">&lt;/a> `signedIn` | `boolean` | - | [me-client/src/cli.ts:777](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L777) |
+| &lt;a id="property-signedinat">&lt;/a> `signedInAt?` | `number` | - | [me-client/src/cli.ts:784](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L784) |
+| &lt;a id="property-storedin">&lt;/a> `storedIn?` | `"keychain"` \| `"file"` | Where the sign-in is kept. | [me-client/src/cli.ts:788](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L788) |
+| &lt;a id="property-warning">&lt;/a> `warning?` | `string` | Set when the sign-in is in a file because there is no keychain. | [me-client/src/cli.ts:790](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L790) |

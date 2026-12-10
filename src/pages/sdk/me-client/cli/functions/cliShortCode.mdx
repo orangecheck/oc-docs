@@ -1,0 +1,32 @@
+export const metadata = {
+    title: "Function: cliShortCode()",
+    description: "Auto-generated API reference for Function: cliShortCode(). Source: TypeScript types in oc-packages.",
+};
+
+[**@orangecheck/me-client/cli**](../README)
+
+***
+
+[@orangecheck/me-client/cli](../README) / cliShortCode
+
+# Function: cliShortCode()
+
+```ts
+function cliShortCode(challenge: string): string;
+```
+
+Defined in: [me-client/src/cli.ts:109](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L109)
+
+The code the terminal and ochk.io's approval page both show, as `XXXX-XXXX`: the first eight
+Crockford base32 characters of SHA-256("oc-cli-confirm/v1|" + challenge). Each side derives it
+from the challenge, so a link someone else started shows a code your terminal does not.
+
+## Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `challenge` | `string` |
+
+## Returns
+
+`string`

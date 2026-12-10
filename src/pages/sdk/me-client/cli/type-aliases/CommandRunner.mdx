@@ -1,0 +1,40 @@
+export const metadata = {
+    title: "Type Alias: CommandRunner",
+    description: "Auto-generated API reference for Type Alias: CommandRunner. Source: TypeScript types in oc-packages.",
+};
+
+[**@orangecheck/me-client/cli**](../README)
+
+***
+
+[@orangecheck/me-client/cli](../README) / CommandRunner
+
+# Type Alias: CommandRunner
+
+```ts
+type CommandRunner = (cmd: string, args: string[], stdin?: string) => Promise<{
+  code: number;
+  stderr: string;
+  stdout: string;
+}>;
+```
+
+Defined in: [me-client/src/cli.ts:211](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/cli.ts#L211)
+
+Runs a program with no shell and returns its exit code and output. The secret only ever travels on stdin.
+
+## Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `cmd` | `string` |
+| `args` | `string`[] |
+| `stdin?` | `string` |
+
+## Returns
+
+`Promise`\&lt;\&#123;
+  `code`: `number`;
+  `stderr`: `string`;
+  `stdout`: `string`;
+\&#125;\>

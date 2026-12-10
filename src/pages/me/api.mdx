@@ -261,11 +261,12 @@ answers `403 earner_not_member`.
 
 Outside the project's [pay periods](/me/paying-users) both answer `200` with
 `earned: false` (`not_paying` per event in a batch) and record no event. Paying
-users is optional. An event that pays nobody answers `200` with `earned: false`,
-`reason: not_billed` and the event: a test project's event, however it was
-billed, or one in preview from a project with no preview credit yet. A test
-project's event never earns. A live project's event billed from its preview
-credit answers as the live event would.
+users is optional. An event that pays nobody, other than a preview, answers
+`200` with `earned: false`, `reason: not_billed` and the event: a test project's
+event, however it was billed, or one in preview from a project with no preview
+credit yet. A test project's event never earns. A live project's event billed
+from its preview credit is a preview: it answers as its live event would
+(`escrow_mode: simulation`).
 
 A test project records events for the account that owns it and nobody else, so
 you can try your integration on yourself. An event or batch naming anyone else,

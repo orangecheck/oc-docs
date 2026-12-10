@@ -1493,8 +1493,9 @@ carries it until `clearBearerToken()`.
 
 Paying your users is optional. An event earns only inside your project's
 [pay periods](/me/paying-users) (always, in promos, or never); outside them the
-call succeeds with `earned: false` and no event is recorded or charged. A
-refusal rejects with a `MeClientError` carrying its HTTP status and code:
+call succeeds with `earned: false` and no event is recorded or charged. A test
+project's event never earns, however it was billed. A refusal rejects with a
+`MeClientError` carrying its HTTP status and code:
 [when an event is refused](/me/api#when-an-event-is-refused) lists them and says
 which to retry with the same `idempotencyKey`.
 
@@ -1514,7 +1515,7 @@ const stamp = await oc.event.fire({
 if (stamp.earned) {
     // stamp.event.id, .gross_fee_sats, .user_earned_sats, .verify_url
 } else if (stamp.reason === 'not_billed') {
-    // recorded and charged nothing, so it paid nobody: stamp.event, stamp.detail
+    // recorded, and it paid nobody (a test project's, or charged nothing): stamp.event, stamp.detail
 } else {
     // stamp.reason === 'not_paying'; stamp.next_pay_period, or null
 }
@@ -1529,9 +1530,9 @@ const paid = await oc.event.fire({
 });
 ```
 
-| Function              | Signature                                        | Note                                                                                                                                                                                                     |
-| --------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `oc.event.fire(opts)` | `(FireEventOptions) => Promise<FireEventResult>` | `{ earned: true, event }` with the recorded event, `{ earned: false, reason: 'not_billed', event }` for one recorded and charged nothing, or `{ earned: false, reason: 'not_paying', next_pay_period }`. |
+| Function              | Signature                                        | Note                                                                                                                                                                                                                                                           |
+| --------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `oc.event.fire(opts)` | `(FireEventOptions) => Promise<FireEventResult>` | `{ earned: true, event }` with the recorded event, `{ earned: false, reason: 'not_billed', event }` for one that paid nobody (a test project's, however it was billed, or one charged nothing), or `{ earned: false, reason: 'not_paying', next_pay_period }`. |
 
 ## `oc.config.validate` · check a price config locally
 

@@ -261,10 +261,11 @@ answers `403 earner_not_member`.
 
 Outside the project's [pay periods](/me/paying-users) both answer `200` with
 `earned: false` (`not_paying` per event in a batch) and record no event. Paying
-users is optional. An event recorded and charged nothing answers `200` with
-`earned: false`, `reason: not_billed` and the event: a test project's event
-while orangecheck is live, or one in preview from a project with no preview
-credit yet.
+users is optional. An event that pays nobody answers `200` with `earned: false`,
+`reason: not_billed` and the event: a test project's event, however it was
+billed, or one in preview from a project with no preview credit yet. A test
+project's event never earns. A live project's event billed from its preview
+credit answers as the live event would.
 
 A test project records events for the account that owns it and nobody else, so
 you can try your integration on yourself. An event or batch naming anyone else,
@@ -362,8 +363,8 @@ Without the SDK, the header is
 
 | Status | `error` / `reason`                                       | Meaning                                                                                                            |
 | ------ | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| 200    | `earned: true`                                           | Recorded and charged. `event` is the receipt; `event.sub` is the person's pairwise id for your project             |
-| 200    | `earned: false`, `reason: not_billed`                    | Recorded and charged nothing: a test project's event while orangecheck is live, or a preview with no credit yet    |
+| 200    | `earned: true`                                           | Pays the person; a preview answers as it would live. `event` is the receipt; `event.sub` is their pairwise id      |
+| 200    | `earned: false`, `reason: not_billed`                    | Pays nobody: a test project's event, however it was billed, or a preview with no credit yet                        |
 | 200    | `earned: false`, `reason: not_paying`                    | Outside your pay periods: no event recorded or charged                                                             |
 | 400    | `invalid_user_address`                                   | `user_address` is not a `did:oc`                                                                                   |
 | 400    | `project_key_required`, `subtype_required`               | A required field is missing                                                                                        |

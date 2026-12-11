@@ -40,6 +40,11 @@ creation, and answers **Off** unless you say otherwise.
 4. **Your balance still decides.** While a period runs, each event takes its fee
    from the balance you fund. A balance that cannot cover an event's fee stops
    it as before (`402 escrow_depleted`), so fund it before a promo starts.
+5. **A live project starts paying once settlement opens.** It opens for every
+   app at once. Until then, on a live project, a change that adds a period or
+   moves an end later (or drops it) answers `422 settlement_not_open`. Ending a
+   period or removing one that has not started never waits for settlement, and a
+   test project can schedule periods at any time.
 
 ## What the event API answers
 

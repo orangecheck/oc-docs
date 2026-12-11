@@ -37,22 +37,27 @@ import { SignInWithOrangecheck } from '@orangecheck/me-client/react';
 
 import '@orangecheck/me-client/button.css';
 
-declare function keepSession(token: string): Promise<void>;
-
 export function SignIn(): ReactElement {
     return (
         <SignInWithOrangecheck
             className="btn btn-outline"
-            onSignedIn={({ token }) => keepSession(token)}
+            onSignedIn={async ({ token }) => {
+                const r = await fetch('/api/auth/session', {
+                    method: 'POST',
+                    headers: { Authorization: `Bearer ${token}` },
+                });
+                if (r.ok) location.assign('/dashboard');
+            }}
         />
     );
 }
 ```
 
-`keepSession` posts the token to your server, which verifies it with
-[`withOcAuth`](/me/sdk) and keeps it in an httpOnly cookie. Import `button.css`
-once; it is optional and has zero specificity, so every rule of yours wins over
-it. Without it the button is yours with the mark in it.
+The token goes to your own server in the `Authorization` header, and your
+session route reads it only from there, checks it and keeps it in an httpOnly
+cookie ([the session route](/me/quickstart#2--add-the-sign-in-button)). Import
+`button.css` once; it is optional and has zero specificity, so every rule of
+yours wins over it. Without it the button is yours with the mark in it.
 
 | Prop              | Type                                               | Default                    |                                                                                                                            |
 | ----------------- | -------------------------------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -131,8 +136,7 @@ enhanceSignInButton(button, {
     onSignedIn: async ({ token }) => {
         const r = await fetch('/api/auth/session', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ token }),
+            headers: { Authorization: `Bearer ${token}` },
         });
         if (r.ok) location.assign('/dashboard');
     },
@@ -409,7 +413,7 @@ import type { ReactElement } from 'react';
 
 import { SignInWithOrangecheck } from '@orangecheck/me-client/react';
 
-declare function keepSession(token: string): Promise<void>;
+declare function keepSession(token: string): Promise<void>; // sends the token to your session route, as above
 
 export function Connexion(): ReactElement {
     return (

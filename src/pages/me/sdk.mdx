@@ -72,8 +72,7 @@ button.addEventListener('click', async () => {
     if (!result) return; // closed, blocked, aborted, or failed
     const r = await fetch('/api/auth/session', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: result.token }),
+        headers: { Authorization: `Bearer ${result.token}` },
     });
     if (r.ok) location.assign('/dashboard');
 });
@@ -305,22 +304,34 @@ extension the button reads **Sign in with wallet** instead.
 
 ## the session cookie
 
-Post the token to a route of your own that verifies it and keeps it in an
-httpOnly cookie. Every route after that reads the cookie, so no script keeps the
-token and nothing sends a Bearer header.
+Send the token once to a route of your own, in the `Authorization` header, and
+have that route read it only from there, verify it and keep it in an httpOnly
+cookie. Every route after that reads the cookie, so no script keeps the token.
+Another site can't send that header to your route: a request from another origin
+that carries it needs a CORS grant you never give.
 
 ```ts
 // Next.js Pages · pages/api/auth/session.ts
 import type { NextApiRequest, NextApiResponse } from 'next';
 
-import { checkOcToken } from '@orangecheck/me-client/server';
+import { checkOcToken, revokeToken } from '@orangecheck/me-client/server';
 
 export default async function session(
     req: NextApiRequest,
     res: NextApiResponse
 ) {
+    if (req.method === 'DELETE') {
+        // Sign-out: end the token at orangecheck too, then clear the cookie.
+        const token = req.cookies.oc_session;
+        if (token) await revokeToken(token);
+        res.setHeader(
+            'Set-Cookie',
+            'oc_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0'
+        );
+        return res.status(204).end();
+    }
     if (req.method !== 'POST') return res.status(405).end();
-    const token = String(req.body?.token ?? '');
+    const token = (req.headers.authorization ?? '').replace(/^Bearer\s+/i, '');
     const checked = await checkOcToken(token, {
         audience: 'https://yourapp.example',
     });
@@ -350,8 +361,8 @@ import { checkOcToken } from '@orangecheck/me-client/server';
 import { NextResponse } from 'next/server';
 
 export async function POST(req: Request) {
-    const body: { token?: unknown } = await req.json().catch(() => ({}));
-    const token = String(body.token ?? '');
+    const auth = req.headers.get('authorization') ?? '';
+    const token = auth.replace(/^Bearer\s+/i, '');
     const checked = await checkOcToken(token, {
         audience: 'https://yourapp.example',
     });
@@ -381,36 +392,35 @@ export async function POST(req: Request) {
 ```
 
 Express and Hono versions are in the
-[quickstart](/me/quickstart#2--add-the-sign-in-popup).
+[quickstart](/me/quickstart#2--add-the-sign-in-button). Sign-out is a `DELETE`
+to the same route, as in the Pages version: it ends the token with
+[`revokeToken`](#ending-a-session) and clears the cookie.
 
 **Python** ([`orangecheck`](/sdk/python) 3.0.0 or later), in FastAPI:
 
 ```python
-# FastAPI · the route your page posts the token to
+# FastAPI · the route your page sends the token to
 import time
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Header
 from fastapi.responses import JSONResponse
 from orangecheck import InvalidSession, verify_session
-from pydantic import BaseModel
 
 app = FastAPI()
 
 
-class SignIn(BaseModel):
-    token: str = ""
-
-
 @app.post("/api/auth/session")
-def session(body: SignIn):  # def, not async def: verify_session may fetch ochk.io's keys
+def session(authorization: str = Header(default="")):  # def: verify_session may fetch keys
+    scheme, _, token = authorization.partition(" ")
+    token = token.strip() if scheme.lower() == "bearer" else ""
     try:
-        s = verify_session(body.token, "https://yourapp.example")
+        s = verify_session(token, "https://yourapp.example")
     except InvalidSession as err:
         # ochk.io's keys can't be read right now: the page can try again.
         status = 503 if err.reason == "key_set_unavailable" else 401
         return JSONResponse({"ok": False, "reason": err.reason}, status_code=status)
     res = JSONResponse({"ok": True})
-    res.set_cookie("oc_session", body.token, max_age=s.exp - int(time.time()),
+    res.set_cookie("oc_session", token, max_age=s.exp - int(time.time()),
                    httponly=True, secure=True, samesite="lax", path="/")
     return res
 ```
@@ -939,7 +949,7 @@ project key and signing secret (from
 there:
 
 ```sh
-OC_PROJECT_KEY=pk_live_…
+OC_PROJECT_KEY=pk_test_…
 OC_SIGNING_SECRET=…
 ```
 
@@ -1097,7 +1107,8 @@ export default async function exchange(
     req: NextApiRequest,
     res: NextApiResponse
 ) {
-    const checked = await checkOcToken(String(req.body?.token ?? ''), {
+    const auth = req.headers.authorization ?? '';
+    const checked = await checkOcToken(auth.replace(/^Bearer\s+/i, ''), {
         audience: 'https://yourapp.example',
     });
     if (checked.status === 'unavailable')
@@ -1653,7 +1664,7 @@ leaves the person on ochk.app.
 import { oc } from '@orangecheck/me-client';
 
 oc.scope.request(['email', 'bitcoin_address'], {
-    project_key: 'pk_live_yourapp',
+    project_key: 'pk_test_yourapp',
     return_to: window.location.href,
 });
 // ↑ this navigates · the line after never runs

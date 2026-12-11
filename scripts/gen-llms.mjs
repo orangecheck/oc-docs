@@ -277,9 +277,15 @@ export function toMarkdown(src, { route, file, root }) {
                     } else replace(node, text);
                     return;
                 }
+                const kids = node.children ?? [];
+                // An empty <a id> keeps an old heading's link working; it has no text.
+                if (name === 'a' && kids.length === 0) {
+                    if (node.type === 'mdxJsxFlowElement') removeBlock(node);
+                    else edits.push([start(node), end(node), '']);
+                    return;
+                }
                 // Anything else is a wrapper: keep what it wraps.
                 unknown.push(name);
-                const kids = node.children ?? [];
                 if (kids.length === 0) {
                     if (node.type === 'mdxJsxFlowElement') removeBlock(node);
                     else edits.push([start(node), end(node), '']);

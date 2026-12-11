@@ -42,7 +42,10 @@ import { withOcAuth } from '@orangecheck/me-client/server';
 export default withOcAuth(
     async (req, res) => {
         if (!req.ocSession) return res.status(401).json({ ok: false });
-        res.status(200).json({ ok: true, did_oc: req.ocSession.did_oc });
+        res.status(200).json({
+            ok: true,
+            account: { id: req.ocSession.sub, did_oc: req.ocSession.did_oc },
+        });
     },
     {
         audience: 'https://yourapp.example',

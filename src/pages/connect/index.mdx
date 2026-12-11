@@ -337,8 +337,8 @@ email claim has the code. Then:
 - **Keep the `did_oc` you hold, and note the claim beside it.** Provision's
   answer does not change when the account is claimed (`{ ok, did_oc, is_new }`
   says nothing of claims), so you learn of it from the `connect.claimed` notice,
-  or when a claim link answers `409 already_claimed`. Where you offered the
-  claim, say the account is now the person's, at ochk.app.
+  or when a request for a claim link answers `409 already_claimed`. Where you
+  offered the claim, say the account is now the person's, at ochk.app.
 - **This `did_oc` never signs in.** The claimed account is joined to the
   person's own, so when they sign in to your site with orangecheck, the token
   carries their own `did_oc`, and its `merged_rh` leaves this account out. To

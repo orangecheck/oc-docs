@@ -37,8 +37,9 @@ server's environment as `OC_PROJECT_KEY`. Real people sign in through a
 test-mode project with the popup, and through [Connect](/connect), just as
 through a live one; [native sign-in](/integration/native-sign-in) signs in only
 you until the project is live. Going live is for paying and native sign-in, so a
-project that signs people in with the popup or Connect can stay in test mode.
-Sign-in itself never needs your domain verified. You verify it for two things:
+project that signs people in with the popup or Connect can stay in test mode. A
+project that pays nobody goes live once its domain is verified. Sign-in itself
+never needs your domain verified. You verify it for two things:
 
 - **Refusing sessions people ended everywhere.** The list of ended sessions is
   served only for your verified domain's origins
@@ -54,7 +55,8 @@ Sign-in itself never needs your domain verified. You verify it for two things:
   list for it answers `403 dev_origin_not_declared` and every write from a
   signed-in session `503 revocations_unavailable`
   ([while you build](/me/sdk#when-someone-ends-every-session)).
-- **[Going live](#5--go-live) with paying.**
+- **[Going live](#5--go-live),** to pay people or to open native sign-in to
+  everyone.
 
 For a project that only signs people in, verifying changes nothing else: no
 events, no charges, and sign-in works the same before and after.
@@ -589,18 +591,20 @@ open. It records whether or not you are paying now. Nobody is paid.
 
 ### 5 · go live
 
-Live mode needs three things, and your project shows each one:
+Live mode needs your domain verified. A project that pays also needs its balance
+funded and settlement open. Your project shows each one:
 
 ```text
 ✓ domain verified
-✓ balance funded
-· settlement open
+✓ balance funded      (only when paying)
+· settlement open     (only when paying)
 ```
 
 Paying is in testing: settlement is not open for any project yet, so no real
-sats move. Until it opens, no event is signed or timestamped: orangecheck signs
-and timestamps only an event that paid, and never a test event. Your project's
-page shows when that changes.
+sats move. A project that pays nobody can go live now, and a live project starts
+paying people once settlement opens. Until it opens, no event is signed or
+timestamped: orangecheck signs and timestamps only an event that paid, and never
+a test event. Your project's page shows when that changes.
 
 To verify your domain, add either record, then check it from your project:
 

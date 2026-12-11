@@ -24,10 +24,12 @@ language.
 
 ## How it works
 
-1. Open your project at [ochk.app/me/projects](https://ochk.app/me/projects) and
-   turn on **Your own login** on its **Sign-in** page: you get an **API key**.
-   **orangecheck sign-in** is a separate switch beside it, so a project can
-   offer both (see [Both on one project](#both-on-one-project)).
+1. Open your project at [ochk.app/me/projects](https://ochk.app/me/projects),
+   turn on **Your own login** on its **Sign-in** page, and press **Create this
+   project's Connect app**. Confirm it's you, then save the **API key** it
+   shows: it is shown once. **orangecheck sign-in** is a separate switch beside
+   it, so a project can offer both (see
+   [Both on one project](#both-on-one-project)).
 2. Your user signs in however they already do. Nothing changes.
 3. Right after, your backend calls `connectProvision` (it posts to
    `https://ochk.io/api/connect/provision`) with your API key and your own id
@@ -51,9 +53,10 @@ if (r.ok) {
 }
 ```
 
-`OCHK_CONNECT_KEY` is the API key from your project's **Sign-in** page at
-ochk.app. `userId` is your own stable id for the user. That is everything — no
-token to forward, no provider to name, no keypair, no redirect.
+`OCHK_CONNECT_KEY` is the API key you saved in step 1. ochk.app shows it only
+once; if you lose it, replace it on the same page. `userId` is your own stable
+id for the user. That is everything — no token to forward, no provider to name,
+no keypair, no redirect.
 
 In Python:
 
@@ -141,11 +144,12 @@ The rules for the box:
   consent a person can't read isn't consent. It goes beside the English, never
   in its place, and the box stays unticked.
 - **The blurb promises a claim, so offer one.** Unless you send the person's
-  address with `email_verified: true`, nothing at ochk.app leads them to this
-  account: your [claim link](#paying-your-users-and-how-they-claim-it) is the
-  only way in. Put a claim action where they manage their account with you, and
-  mint the link when they press it, right after they prove it is them again (a
-  fresh sign-in, or a code you email them).
+  address marked verified (`emailVerified: true`), nothing at ochk.app leads
+  them to this account: your
+  [claim link](#paying-your-users-and-how-they-claim-it) is the only way in. Put
+  a claim action where they manage their account with you, and mint the link
+  when they press it, right after they prove it is them again (a fresh sign-in,
+  or a code you email them).
 
 A site that will pay its users asks first.
 
@@ -239,7 +243,22 @@ and `unavailable` for an outage, a timeout or an answer they can't read:
 - `429 daily_limit`: your app made 1,000 new accounts in the last 24 hours.
   Existing users still get their `did_oc`. Try a new one later, or write to us
   to raise it.
-- `429 rate_limited`, `401 invalid_api_key`, `403 app_suspended`: as named.
+- `429 rate_limited`: more than 60 calls a minute from one IP address, or more
+  than 300 a minute for one app.
+- `400 bad_request`: the body isn't one ochk.io takes, such as an `email` that
+  isn't an email address. Nothing is made, so the person has no account: call
+  again without `email`. The SDKs catch most mistakes before sending, but not
+  whether `email` is an address.
+- `401 missing_api_key`: no `Authorization: Bearer` key at all. The SDKs check
+  for a key before sending, and report this one as `invalid_api_key`.
+- `401 invalid_api_key`, `403 app_suspended`: as named.
+
+**Users you already have.** A backfill is for a site that provisions without
+asking; with an opt-in box, call only for the people who tick it. A backfill
+sends no `consent`, because nobody ticked a box in it. Make at most one call a
+second from one server, which stays under 60 a minute. On `429 rate_limited`,
+wait a minute and go on from the same user. On `429 daily_limit`, stop and go on
+the next day: an app makes at most 1,000 new accounts in 24 hours.
 
 The provisioned account is **orangecheck-issued**: the user holds no signing key
 of their own on this path, so orangecheck holds the account and anything that
@@ -275,12 +294,18 @@ their `did_oc` as `user_address`, signed with your project's secret. What they
 earn waits in that account. Nobody can sign in to it, so to see and cash it out
 the person claims it into an orangecheck account of their own, at ochk.app.
 
-Only an account whose person agreed can earn: one you provisioned with
-`consent: true`, or one they claimed. An event naming any other is refused with
-`403 connect_consent_required`, and no event is recorded or charged. me.ochk.io
-checks consent with ochk.io, at most once a month for an account that has it. If
-that check cannot be made, the event gets `503 connect_state_unavailable`, also
-with no event recorded, so retry it later.
+Only an account whose person agreed can earn, and a live project names only
+people who acted toward it. For a Connect account, that is a call with
+`consent: true` that reached ochk.io while your project was live. Only what
+happens while the project is live counts: a consent sent while it was in test,
+or a claim on its own, does not let the project name the account. An event
+naming an account the project can't name is refused with `403 earner_not_member`
+(in test mode, `403 earner_not_project_owner` for anyone but you). One it can
+name, whose person never agreed, is refused with `403 connect_consent_required`.
+None of these records or charges an event. me.ochk.io checks consent with
+ochk.io, at most once a month for an account that has it. If that check cannot
+be made, the event gets `503 connect_state_unavailable`, also with no event
+recorded, so retry it later.
 
 **A claim link.** When your signed-in user asks to claim, mint a link from your
 backend and send them to it:
@@ -306,21 +331,52 @@ never provisioned answers `404 unknown_user`; an account already claimed answers
 `401 invalid_api_key`, `403 app_suspended` and `400 bad_request`; the SDKs
 return anything else, an outage or a timeout as `unavailable`.
 
-**A verified email.** Pass `email_verified: true` with `email` when you checked
-the address yourself (a code or a link the user answered). Someone who signs in
-to ochk.app with that address, verified, is offered the claim on their account
-page, under your project's domain. That offer needs your domain verified and
-your Connect app linked to the project (both on the project's sign-in page),
-because an app's own name is whatever its maker typed. Without `email_verified`,
-an email proves nothing, because it could be anyone's, and only a claim link
-works.
+**A verified email.** Pass the address as `email` with `emailVerified: true` in
+Node (in Python `email=` and `email_verified=True`; over HTTP `email` and
+`"email_verified": true`) when you checked it yourself (a code or a link the
+user answered). me-client refuses `email_verified`, as it does any option it
+doesn't read, with a `TypeError`. Someone who signs in to ochk.app with that
+address, verified, is offered the claim on their account page, under your
+project's domain. That offer needs your domain verified and your Connect app
+linked to the project (both on the project's sign-in page), because an app's own
+name is whatever its maker typed. Without the flag, an email proves nothing,
+because it could be anyone's, and only a claim link works. With no verified
+address, leave `email` out: one without the flag offers nothing, and it
+withdraws an offer an earlier call made.
+
+```ts
+import { connectProvision } from '@orangecheck/me-client/server';
+
+declare const yourUser: { id: string; email: string }; // an address you checked
+const r = await connectProvision({
+    apiKey: process.env.OCHK_CONNECT_KEY!,
+    userId: yourUser.id,
+    email: yourUser.email,
+    emailVerified: true,
+});
+```
+
+```python
+import os
+
+from orangecheck import connect_provision
+
+user_id: str
+email: str  # an address you checked
+
+result = connect_provision(
+    os.environ["OCHK_CONNECT_KEY"], user_id, email=email, email_verified=True
+)
+```
 
 An address verified once may be someone else's today, so the offer names only
 the address, masked, until the person enters a code we email to it. Only then do
 they see your site and what the account holds. A call that names no email leaves
-the offer as it was. Send `email: null`, or the address without
-`email_verified: true`, when it is no longer this user's, and the offer is
-withdrawn.
+the offer as it was. When the address is no longer this user's, send it with
+`emailVerified: false` (`email_verified=False` in Python), or `"email": null`
+over HTTP, and the offer is withdrawn. Neither SDK sends null: me-client refuses
+`email: null` with a `TypeError`, and Python's `email=None` is the same as
+leaving it out.
 
 Either way, ochk.app shows the person what the account holds before anything
 changes. A link claim then asks for a passkey tap or an ochk.io confirmation; an
@@ -571,13 +627,16 @@ you describe your sign-in, in your words, and keep these facts:
 - **Connect has no test mode.** Each new user you provision on `https://ochk.io`
   gets a real orangecheck account, whether your project is in test or live mode.
   It stays until you delete it, and a claimed or earning account is handled as
-  described above. The mode does not change Connect. To try Connect without real
-  accounts, use the test stack (above).
-- **Optional `email` and `email_verified`.** Pass the user's email, and
-  `email_verified: true` only when you verified it, to let them claim by signing
-  in with it (above). We keep only a keyed hash of the address, never the
-  address. The base call needs neither. Leave `email` out and the last offer
-  stands; `email: null` takes it back.
+  described above. The mode does not change how accounts are made; it does
+  change who your project's events can name
+  ([above](#paying-your-users-and-how-they-claim-it)). To try Connect without
+  real accounts, use the test stack (above).
+- **Optional `email` and `emailVerified`** (`email_verified` in Python and over
+  HTTP). Pass the user's email, with the flag true only when you verified it, to
+  let them claim by signing in with it (above). We keep only a keyed hash of the
+  address, never the address. The base call needs neither. Leave `email` out and
+  the last offer stands; the address with the flag false takes it back, and so
+  does `email: null` over HTTP.
 - An integrator can only ever create and manage **its own** users' orangecheck
   accounts — a Connect key can never reach into anyone else's account.
 

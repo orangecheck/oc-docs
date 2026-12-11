@@ -1493,8 +1493,9 @@ accepts only from those sites. Integrators use `@orangecheck/me-client`.
 ## `oc.event.fire` · send an event
 
 How your app pays its users, one event at a time: `account_creation`,
-`session_creation`, `stamp_signing`, `payment_authorization`, or a key of your
-own. Each event is One-time, Per action or Per session, as the catalog
+`session_creation` and `payment_authorization`, which a new project has on, a
+built-in you turn on under **More events** on the **Paying** tab, or a key of
+your own. Each event is One-time, Per action or Per session, as the catalog
 (`EVENT_SUBTYPES`) says; what your user earns comes from your price config via
 `computeFees()`. The receipt is recorded under your `project_key` and shows on
 your project's **Receipts** tab at ochk.app.
@@ -1513,7 +1514,15 @@ call succeeds with `earned: false` and no event is recorded or charged. A test
 project's event never earns, however it was billed. A refusal rejects with a
 `MeClientError` carrying its HTTP status and code:
 [when an event is refused](/me/api#when-an-event-is-refused) lists them and says
-which to retry with the same `idempotencyKey`.
+which to retry with the same `idempotencyKey`. The three you meet first come
+before the pay-period check, so they reject even while paying is Off:
+
+- `403 earner_not_project_owner`: a test project records events only for you,
+  its owner. Try it on yourself, or go live.
+- `403 earner_not_member`: a live project names only people who acted toward it,
+  such as signing in on your verified domain. This person hasn't yet.
+- `422 event_not_enabled`: your project doesn't have this event. Turn it on, or
+  add it, on the **Paying** tab.
 
 ```ts
 // server-side only · the secret never reaches a browser
@@ -1521,19 +1530,18 @@ import { oc } from '@orangecheck/me-client';
 
 declare const user: { did_oc: string }; // your user row
 
-const stamp = await oc.event.fire({
+const made = await oc.event.fire({
     project_key: process.env.OC_PROJECT_KEY!,
-    subtype: 'stamp_signing',
-    action_label: 'review · march invoice',
+    subtype: 'account_creation',
     signingSecret: process.env.OC_SIGNING_SECRET,
     accountId: user.did_oc,
 });
-if (stamp.earned) {
-    // stamp.event.id, .gross_fee_sats, .user_earned_sats, .verify_url
-} else if (stamp.reason === 'not_billed') {
-    // recorded, and it paid nobody (a test project's, or charged nothing): stamp.event, stamp.detail
+if (made.earned) {
+    // made.event.id, .gross_fee_sats, .user_earned_sats, .verify_url
+} else if (made.reason === 'not_billed') {
+    // recorded, and it paid nobody (a test project's, or charged nothing): made.event, made.detail
 } else {
-    // stamp.reason === 'not_paying'; stamp.next_pay_period, or null
+    // made.reason === 'not_paying'; made.next_pay_period, or null
 }
 
 // An event priced as a share of a payment carries the payment amount:

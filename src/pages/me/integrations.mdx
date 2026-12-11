@@ -94,6 +94,10 @@ pay 125. Some starting points, for made-up apps:
 | a social app   | `session_creation` (Per session)     | 40 sats             | 50 sats             |
 | a creator site | `stamp_signing` (Per action)         | 80 sats             | 100 sats            |
 
+A new project has `account_creation`, `session_creation` and
+`payment_authorization` on. Turn on `stamp_signing`, or another built-in, under
+**More events** on the **Paying** tab.
+
 There's no "right" price; try numbers in the
 [sandbox](https://ochk.app/integrate/sandbox) first. The config schema is open:
 see [the SDK reference](/me/sdk#occonfigvalidate--check-a-price-config-locally)

@@ -337,7 +337,7 @@ export default async function session(
     if (req.method !== 'POST') return res.status(405).end();
     const token = (req.headers.authorization ?? '').replace(/^Bearer\s+/i, '');
     const checked = await checkOcToken(token, {
-        audience: 'https://yourapp.example',
+        audience: process.env.OC_AUDIENCE || 'https://yourapp.example',
     });
     // ochk.io's keys can't be read right now: the page can try again.
     if (checked.status === 'unavailable') {
@@ -368,7 +368,7 @@ export async function POST(req: Request) {
     const auth = req.headers.get('authorization') ?? '';
     const token = auth.replace(/^Bearer\s+/i, '');
     const checked = await checkOcToken(token, {
-        audience: 'https://yourapp.example',
+        audience: process.env.OC_AUDIENCE || 'https://yourapp.example',
     });
     if (checked.status === 'unavailable') {
         return NextResponse.json(
@@ -405,12 +405,14 @@ the person signed out of your site.
 
 ```python
 # FastAPI · the route your page sends the token to
+import os
 import time
 
 from fastapi import FastAPI, Header
 from fastapi.responses import JSONResponse
 from orangecheck import InvalidSession, verify_session
 
+AUDIENCE = os.environ.get("OC_AUDIENCE") or "https://yourapp.example"  # from config, never the request
 app = FastAPI()
 
 
@@ -419,7 +421,7 @@ def session(authorization: str = Header(default="")):  # def: verify_session may
     scheme, _, token = authorization.partition(" ")
     token = token.strip() if scheme.lower() == "bearer" else ""
     try:
-        s = verify_session(token, "https://yourapp.example")
+        s = verify_session(token, AUDIENCE)
     except InvalidSession as err:
         # ochk.io's keys can't be read right now: the page can try again.
         status = 503 if err.reason == "key_set_unavailable" else 401
@@ -453,7 +455,7 @@ export default withOcAuth(
         });
     },
     {
-        audience: 'https://yourapp.example',
+        audience: process.env.OC_AUDIENCE || 'https://yourapp.example',
         projectKey: process.env.OC_PROJECT_KEY!,
     }
 );
@@ -475,7 +477,7 @@ const headers = {
 
 export async function GET(req: Request) {
     const checked = await checkOcSession(req.headers, {
-        audience: 'https://yourapp.example',
+        audience: process.env.OC_AUDIENCE || 'https://yourapp.example',
         method: req.method,
     });
     if (checked.status === 'unavailable') {
@@ -510,7 +512,7 @@ import express from 'express';
 const app = express();
 app.use(
     ocAuthExpress({
-        audience: 'https://yourapp.example',
+        audience: process.env.OC_AUDIENCE || 'https://yourapp.example',
         projectKey: process.env.OC_PROJECT_KEY!,
     })
 );
@@ -533,7 +535,7 @@ const app = new Hono<OcHonoEnv>();
 app.use(
     '*',
     ocAuthHono({
-        audience: 'https://yourapp.example',
+        audience: process.env.OC_AUDIENCE || 'https://yourapp.example',
         projectKey: process.env.OC_PROJECT_KEY!,
     })
 );
@@ -569,13 +571,14 @@ import os
 
 from orangecheck import BondRequired, InvalidSession, RevocationList, SignInPolicy, verify_session
 
+AUDIENCE = os.environ.get("OC_AUDIENCE") or "https://your-site.example"  # from config, never the request
 POLICY = SignInPolicy(os.environ["OC_PROJECT_KEY"])  # one per process; reads your project's rule, held a minute
 REVOCATIONS = RevocationList(os.environ["OC_PROJECT_KEY"], os.environ["OC_SIGNING_SECRET"])  # one per process
 
 token: str  # the token your page posted
 
 try:
-    session = verify_session(token, audience="https://your-site.example", policy=POLICY,
+    session = verify_session(token, audience=AUDIENCE, policy=POLICY,
                              revocations=REVOCATIONS, method="POST")  # the request's method
 except BondRequired as err:  # before InvalidSession: it is one
     ...  # 403: err.need, err.have (the account's floors, or None), err.back_url
@@ -602,11 +605,12 @@ from typing import Optional
 
 from orangecheck import RevocationList, check_oc_session
 
+AUDIENCE = os.environ.get("OC_AUDIENCE") or "https://your-site.example"  # from config, never the request
 REVOCATIONS = RevocationList(os.environ["OC_PROJECT_KEY"], os.environ["OC_SIGNING_SECRET"])  # one per process
 
 bearer: Optional[str]  # the token the request brought, or None
 
-checked = check_oc_session(bearer, "https://your-site.example",
+checked = check_oc_session(bearer, AUDIENCE,
                            revocations=REVOCATIONS, method="POST")  # the request's method
 if checked.ok:
     session = checked.session  # signed in
@@ -776,12 +780,16 @@ The token carries no email address and no name.
 a token without `rh` and applies the retired-key rule above:
 
 ```python
+import os
+
 from orangecheck import InvalidSession, verify_session
+
+AUDIENCE = os.environ.get("OC_AUDIENCE") or "https://your-site.example"  # from config, never the request
 
 token: str  # the token your page posted
 
 try:
-    session = verify_session(token, audience="https://your-site.example")
+    session = verify_session(token, audience=AUDIENCE)
 except InvalidSession as err:
     print(err.reason)  # audience, expired, retired_key, signature, unknown_key, …
     raise
@@ -794,6 +802,7 @@ reads the key set itself:
 
 ```python
 import json
+import os
 import time
 import urllib.request
 from typing import Any
@@ -801,6 +810,7 @@ from typing import Any
 import jwt
 
 JWKS_URL = "https://ochk.io/.well-known/jwks.json"
+AUDIENCE = os.environ.get("OC_AUDIENCE") or "https://your-site.example"  # from config, never the request
 MAX_LIFETIME = 30 * 24 * 60 * 60  # the longest ochk.io signs any token for
 _jwks: dict[str, Any] = {"keys": {}, "at": float("-inf"), "tried": float("-inf")}
 
@@ -830,7 +840,7 @@ def verify(token: str) -> dict[str, Any]:
         token,
         jwt.PyJWK(entry, "EdDSA").key,
         algorithms=["EdDSA"],
-        audience="https://your-site.example",
+        audience=AUDIENCE,
         issuer="https://ochk.io",
         options={"require": ["exp", "iat", "iss", "aud", "sub", "jti"]},
     )
@@ -992,12 +1002,15 @@ two variables are unset is checked by its signature alone.
 `http://127.0.0.1:<port>` gets a token for that origin, and no domain proves it.
 On a test project, enter it as the development origin (your project's Sign-in
 page on ochk.app, under Local development), and set the same origin as your
-server's expected audience while you build. The list for that origin is then
-served to that project's key, with or without a verified domain. Every test
-project using that origin reads the same list; it names no one. "Sign out
-everywhere" on ochk.app then ends your local session as it would a live one. A
-live project has none, and going live clears it; any other project asking for a
-local origin gets `403 dev_origin_not_declared`.
+server's expected audience while you build: `OC_AUDIENCE=http://localhost:3000`,
+which every sample on this page reads, falling back to your domain. The list for
+that origin is then served to that project's key, with or without a verified
+domain. Every test project using that origin reads the same list; it names no
+one. "Sign out everywhere" on ochk.app then ends your local session as it would
+a live one. A live project has none, and going live clears it; any other project
+asking for a local origin gets `403 dev_origin_not_declared`. The audience
+always comes from your server's config, one value per environment, never from
+the request's `Origin` or `Host`, which whoever calls your server chooses.
 
 A token bound to your site without `rh` is refused, reason `no_session_handle`
 (me-client 0.40.0, `orangecheck` 3.0.0): nothing could end it. Every token from
@@ -1019,12 +1032,13 @@ import os
 
 from orangecheck import RevocationList, SessionEnded, verify_session
 
+AUDIENCE = os.environ.get("OC_AUDIENCE") or "https://your-site.example"  # from config, never the request
 REVOCATIONS = RevocationList(os.environ["OC_PROJECT_KEY"], os.environ["OC_SIGNING_SECRET"])
 
 token: str  # the request's sign-in token
 method: str  # the request's method: "GET", "POST", …
 
-session = verify_session(token, audience="https://your-site.example",
+session = verify_session(token, audience=AUDIENCE,
                          revocations=REVOCATIONS, method=method)
 # SessionEnded (an InvalidSession, reason "ended") when the person ended it.
 ```
@@ -1081,7 +1095,7 @@ export default withOcAuth(
         res.status(200).json({ ok: true });
     },
     {
-        audience: 'https://yourapp.example',
+        audience: process.env.OC_AUDIENCE || 'https://yourapp.example',
         projectKey: process.env.OC_PROJECT_KEY!,
         required: true,
     }
@@ -1114,7 +1128,7 @@ export default async function exchange(
 ) {
     const auth = req.headers.authorization ?? '';
     const checked = await checkOcToken(auth.replace(/^Bearer\s+/i, ''), {
-        audience: 'https://yourapp.example',
+        audience: process.env.OC_AUDIENCE || 'https://yourapp.example',
     });
     if (checked.status === 'unavailable')
         return res.status(503).json({ ok: false, reason: checked.reason });
@@ -1287,18 +1301,20 @@ raising. Call it at startup and then every ten seconds from a background thread:
 
 ```python
 import logging
+import os
 import threading
 import time
 
 from orangecheck import RevocationList, SignInPolicy, warm_session
 
+AUDIENCE = os.environ.get("OC_AUDIENCE") or "https://your-site.example"  # from config, never the request
 REVOCATIONS: RevocationList  # the ones you pass to verify_session
 POLICY: SignInPolicy
 
 
 def keep_warm() -> None:
     while True:
-        result = warm_session("https://your-site.example", revocations=REVOCATIONS, policy=POLICY)
+        result = warm_session(AUDIENCE, revocations=REVOCATIONS, policy=POLICY)
         if not result.ok:
             logging.warning("orangecheck warming: %s", "; ".join(result.failures()))
         time.sleep(10)
@@ -1394,7 +1410,7 @@ export const TEST_AUTH = 'https://oc-www-test.vercel.app';
 setOrigin(TEST_ME); // events, payments, scopes, sessions, federations
 
 export const ocAuth: WithOcAuthOptions = {
-    audience: 'https://staging.yourapp.example',
+    audience: process.env.OC_AUDIENCE || 'https://staging.yourapp.example',
     projectKey: process.env.OC_PROJECT_KEY!,
     issuer: TEST_AUTH, // the keys, and a token's iss
     meOrigin: TEST_ME, // the rule and the list of ended sessions

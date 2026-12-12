@@ -13,9 +13,10 @@ one-time code back. Your server trades the code for the same token the popup
 gives, bound to your site. Nothing secret is in the app.
 
 It works for live projects and test projects. A test project signs in its own
-developer and nobody else. To sign in everyone, go live: a project that pays
-nobody goes live once its domain is verified. It needs `@orangecheck/me-client`
-0.50.0 or `orangecheck` 3.6.0 on your server.
+developer and nobody else. To sign in everyone, go live. Going live always needs
+a verified domain; a project that pays nobody needs nothing more. Your server
+needs `@orangecheck/me-client` 0.63.0 (with `@orangecheck/auth-core`) or
+`orangecheck` 3.19.0.
 
 ## How it works
 
@@ -82,12 +83,13 @@ signal code_received(code: String, code_verifier: String, redirect_uri: String)
 signal failed(reason: String)
 
 @export var project_key: String = ""
-## The site your server checks tokens for, one your project proves. Empty: its
-## verified domain, or a test project's development origin when it has none.
+## The site your server checks tokens for (its OC_AUDIENCE), one your project proves.
+## Empty: its verified domain, or a test project's development origin when it has none.
 @export var audience: String = ""
 @export var auth_host: String = "https://ochk.io"
 @export var timeout_seconds: float = 300.0
-## False to show the link yourself (a console, a QR code) instead of opening the browser.
+## False to show the link yourself (in a console, say) instead of opening the browser.
+## Open it on this device: the browser comes back to 127.0.0.1, which is this device alone.
 @export var open_browser: bool = true
 
 const CALLBACK_PATH: String = "/oc/callback"
@@ -278,13 +280,23 @@ or translate them. Nothing at orangecheck reads them. Keep what is around them:
 400 for another sign-in's answer, `Cache-Control: no-store`, and nothing from
 the request in the page.
 
-Then send the three values to your server and keep whatever session it gives
-back:
+Then send the three values to your server, keep the session it gives back, and
+tell the player when it gives none. The server below answers `200 { session }`,
+`401`, `403 { back_url }` or `503`:
 
 ```gdscript
 extends Node
 
+## Your server started a session: send it with the game's requests from now on.
+signal signed_in(session: String)
+## No session: what to tell the player, and a page to open for them ("" for none).
+signal sign_in_failed(text: String, link: String)
+
 @onready var http: HTTPRequest = $HTTPRequest
+
+
+func _ready() -> void:
+	var _connected: Error = http.request_completed.connect(_on_answer)
 
 
 func _on_code_received(code: String, code_verifier: String, redirect_uri: String) -> void:
@@ -297,6 +309,28 @@ func _on_code_received(code: String, code_verifier: String, redirect_uri: String
 		HTTPClient.METHOD_POST,
 		body
 	)
+
+
+func _on_answer(result: int, status: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	var fields: Dictionary = {}
+	var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
+	if parsed is Dictionary:
+		fields = parsed
+	# No answer at all counts as an outage.
+	var answered: int = status if result == HTTPRequest.RESULT_SUCCESS else 503
+	match answered:
+		200:
+			signed_in.emit(str(fields.get("session", "")))
+		403:
+			# Your project's rule: the account needs backing first, at back_url.
+			var back_url: String = str(fields.get("back_url", ""))
+			sign_in_failed.emit("Back your account to play, then sign in again.", back_url)
+		503:
+			# An outage at orangecheck or your server: the code may be spent, so start again.
+			sign_in_failed.emit("Signing in isn't working right now. Try again in a minute.", "")
+		_:
+			# 401: the code was spent, expired or refused, or the player ended their sessions.
+			sign_in_failed.emit("That sign-in didn't finish. Sign in again.", "")
 ```
 
 ## Any other engine
@@ -331,19 +365,36 @@ The same steps, in whatever your engine has:
 
 Set `OC_PROJECT_KEY` and `OC_SIGNING_SECRET` on your server, as for the popup.
 The project key comes from your config, never from the app's request: it decides
-whose sign-in rule and list of ended sessions apply.
+whose sign-in rule and list of ended sessions apply. So does the audience:
+`OC_AUDIENCE`, one value per environment, with your domain when it is unset. On
+your machine it is the test project's development origin, like
+`OC_AUDIENCE=http://localhost:3000`.
 
 ```ts
+import { randomBytes } from 'node:crypto';
+
+import { integratorRevocationCheck } from '@orangecheck/auth-core';
 import {
     exchangeNativeCode,
     MemoryJtiStore,
+    revokeToken,
     spendOnce,
 } from '@orangecheck/me-client/server';
 
-declare function startSession(didOc: string): Promise<string>;
+interface GameSession {
+    didOc: string;
+    rh: string;
+    aud: string;
+    iat: number;
+}
 
-// A store every server shares, in production: a unique row, or Redis SET NX.
+// Audience from config, never the request: OC_AUDIENCE=http://localhost:3000 locally.
+const AUDIENCE = process.env.OC_AUDIENCE || 'https://your-game.example';
+// Stores every server shares, in production: a unique row, or Redis SET NX.
 const spent = new MemoryJtiStore();
+const sessions = new Map<string, GameSession>();
+// One per process. It reads OC_PROJECT_KEY and OC_SIGNING_SECRET; null without them.
+const revocations = integratorRevocationCheck();
 
 export async function nativeSignIn(body: {
     code: string;
@@ -355,7 +406,7 @@ export async function nativeSignIn(body: {
             code: body.code,
             codeVerifier: body.code_verifier,
             redirectUri: body.redirect_uri,
-            audience: 'https://your-game.example',
+            audience: AUDIENCE,
         },
         { projectKey: process.env.OC_PROJECT_KEY }
     );
@@ -365,9 +416,31 @@ export async function nativeSignIn(body: {
             ? { status: 403, back_url: out.back_url }
             : { status: 401 };
     }
-    if (!(await spendOnce(out.session.jti, out.session.exp ?? 0, spent)))
-        return { status: 401 };
-    return { status: 200, session: await startSession(out.session.did_oc) };
+    const s = out.session;
+    if (!(await spendOnce(s.jti, s.exp ?? 0, spent))) return { status: 401 };
+    // Your own session: a random id, never the did, which is public.
+    const id = randomBytes(32).toString('base64url');
+    sessions.set(id, {
+        didOc: s.did_oc,
+        rh: s.rh ?? '',
+        aud: String(s.aud),
+        iat: s.iat ?? 0,
+    });
+    // You never keep the token, so end it now. Only its jti goes on your list.
+    await revokeToken(out.token);
+    return { status: 200, session: id };
+}
+
+// On each request. "revoked": end the session. "unverified": reads go on, writes answer 503.
+export async function sessionStatus(id: string) {
+    const s = sessions.get(id);
+    if (!s) return 'signed_out';
+    // rh, aud and iat only: the token's jti is on your list, so it would end every session.
+    const ended = revocations
+        ? await revocations.status({ rh: s.rh, aud: s.aud, iat: s.iat })
+        : 'unverified';
+    if (ended === 'revoked') sessions.delete(id);
+    return ended;
 }
 ```
 
@@ -375,11 +448,35 @@ export async function nativeSignIn(body: {
 
 ```python
 import os
+import secrets
+from dataclasses import dataclass
+from typing import Optional
 
-from orangecheck import MemoryJtiStore, NativeSignIn, RevocationList, exchange_native_code, spend_once
+from orangecheck import (
+    MemoryJtiStore,
+    NativeSignIn,
+    RevocationList,
+    exchange_native_code,
+    revoke_token,
+    spend_once,
+)
 
-spent = MemoryJtiStore()  # in production, a store every server shares
+# Audience from config, never the request: OC_AUDIENCE=http://localhost:3000 locally.
+AUDIENCE = os.environ.get("OC_AUDIENCE") or "https://your-game.example"
 revocations = RevocationList(os.environ["OC_PROJECT_KEY"], os.environ["OC_SIGNING_SECRET"])
+
+
+@dataclass
+class GameSession:
+    did_oc: str
+    rh: Optional[str]
+    aud: str
+    iat: Optional[int]
+
+
+# In production, stores every server shares.
+spent = MemoryJtiStore()
+sessions: dict[str, GameSession] = {}
 
 
 def native_sign_in(code: str, code_verifier: str, redirect_uri: str) -> tuple[int, str]:
@@ -387,7 +484,7 @@ def native_sign_in(code: str, code_verifier: str, redirect_uri: str) -> tuple[in
         code,
         code_verifier,
         redirect_uri,
-        "https://your-game.example",
+        AUDIENCE,
         project_key=os.environ["OC_PROJECT_KEY"],
         revocations=revocations,
     )
@@ -395,17 +492,40 @@ def native_sign_in(code: str, code_verifier: str, redirect_uri: str) -> tuple[in
         if got.status == "unavailable":
             return 503, ""
         return (403, got.back_url or "") if got.reason == "bond_required" else (401, "")
-    if not spend_once(got.session.jti, got.session.exp, spent):
+    s = got.session
+    if not spend_once(s.jti, s.exp, spent):
         return 401, ""
-    return 200, got.session.did_oc
+    # Your own session: a random id, never the did, which is public.
+    session_id = secrets.token_urlsafe(32)
+    # aud: the exchange checked the token was made for AUDIENCE.
+    sessions[session_id] = GameSession(did_oc=s.did_oc, rh=s.rh, aud=AUDIENCE, iat=s.iat)
+    # You never keep the token, so end it now. Only its jti goes on your list.
+    revoke_token(got.token)
+    return 200, session_id
+
+
+def session_status(session_id: str) -> str:
+    """On each request. "revoked": end the session. "unverified": reads go on, writes answer 503."""
+    s = sessions.get(session_id)
+    if s is None:
+        return "signed_out"
+    # rh, aud and iat only: the token's jti is on your list, so it would end every session.
+    ended = revocations.status(s.rh, s.aud, s.iat)
+    if ended == "revoked":
+        del sessions[session_id]
+    return ended
 ```
 
 ## What comes back
 
 Start a session only from `valid`. By then the helper has done everything your
 popup route does: verified the token for your site, checked it against the list
-of ended sessions, and applied your project's "who can sign in" rule. All that
-is left is to spend its `jti` once. Don't verify the token again by hand
+of ended sessions, and applied your project's "who can sign in" rule. What is
+left is yours: spend its `jti` once, start your own session, and end the token.
+The samples do each as
+[if your own session replaces the token](/me/sdk#if-your-own-session-replaces-the-token)
+says. The helper doesn't end the token itself: the samples call `revokeToken`
+(`revoke_token`) right after the exchange. Don't verify the token again by hand
 instead: a hand-rolled check skips the rule and the list.
 
 The token is the popup's: bound to your site, with `rh` for sign out everywhere,
@@ -435,11 +555,11 @@ no key header:
 }
 ```
 
-| ochk.io answers                                                               | The helper's result                                                      |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `200 { "ok": true, "token", "token_type": "orangecheck", "audience", "exp" }` | The token, then every check above.                                       |
-| `400 { "ok": false, "reason": "invalid_grant" }`                              | `invalid_grant`                                                          |
-| `400` with any other `reason` (`unsupported_grant_type`, `invalid_request`)   | `bad_request`                                                            |
-| `404`                                                                         | `not_offered`: native sign-in is off.                                    |
-| `429`                                                                         | `unavailable`, `rate_limited`: 30 a minute per address, 120 per project. |
-| Anything else: a 5xx, a 200 without a token, a timeout                        | `unavailable`, `auth_host_unavailable`.                                  |
+| ochk.io answers                                                               | The helper's result                                                                                                                            |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `200 { "ok": true, "token", "token_type": "orangecheck", "audience", "exp" }` | The token, then every check above.                                                                                                             |
+| `400 { "ok": false, "reason": "invalid_grant" }`                              | `invalid_grant`                                                                                                                                |
+| `400` with any other `reason` (`unsupported_grant_type`, `invalid_request`)   | `bad_request`                                                                                                                                  |
+| `404`                                                                         | `not_offered`: native sign-in is off.                                                                                                          |
+| `429`                                                                         | `unavailable`, `rate_limited`: 30 a minute from your server's address, 120 per project. The code isn't spent: send it again within its minute. |
+| Anything else: a 5xx, a 200 without a token, a timeout                        | `unavailable`, `auth_host_unavailable`.                                                                                                        |

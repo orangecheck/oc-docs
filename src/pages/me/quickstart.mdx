@@ -177,7 +177,7 @@ export default async function session(
     if (req.method !== 'POST') return res.status(405).end();
     const token = (req.headers.authorization ?? '').replace(/^Bearer\s+/i, '');
     const checked = await checkOcToken(token, {
-        audience: 'https://yourapp.example',
+        audience: process.env.OC_AUDIENCE || 'https://yourapp.example',
     });
     // ochk.io's keys can't be read right now: the page can try again.
     if (checked.status === 'unavailable') {
@@ -208,7 +208,7 @@ export async function POST(req: Request) {
     const auth = req.headers.get('authorization') ?? '';
     const token = auth.replace(/^Bearer\s+/i, '');
     const checked = await checkOcToken(token, {
-        audience: 'https://yourapp.example',
+        audience: process.env.OC_AUDIENCE || 'https://yourapp.example',
     });
     if (checked.status === 'unavailable') {
         return NextResponse.json(
@@ -245,7 +245,7 @@ const app = express();
 app.post('/api/auth/session', async (req, res) => {
     const token = (req.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
     const checked = await checkOcToken(token, {
-        audience: 'https://yourapp.example',
+        audience: process.env.OC_AUDIENCE || 'https://yourapp.example',
     });
     if (checked.status === 'unavailable') {
         return res.status(503).json({ ok: false, reason: checked.reason });
@@ -279,7 +279,7 @@ app.post('/api/auth/session', async (c) => {
         ''
     );
     const checked = await checkOcToken(token, {
-        audience: 'https://yourapp.example',
+        audience: process.env.OC_AUDIENCE || 'https://yourapp.example',
     });
     if (checked.status === 'unavailable') {
         return c.json({ ok: false, reason: checked.reason }, 503);
@@ -304,10 +304,15 @@ that carries an `Authorization` header needs a CORS grant you never give. A 503
 means ochk.io's keys could not be read, not a bad token, so the page can try
 again. A 401 with `reason: 'audience'` (me-client 0.63.0 or later) means the
 token is genuine but was made for another site: set `audience` to your site's
-origin exactly, `https://` and any port included. `checkOcToken` checks the
-token, not who can sign in (step 4): step 3 applies that on every request that
-reads the cookie. If your own session replaces the token, run the exchange
-inside the wrapper instead
+origin exactly, `https://` and any port included. Every sample here reads it
+from `OC_AUDIENCE`, your server's own setting, one value per environment, and
+falls back to your domain. Never take it from the request's `Origin` or `Host`:
+whoever calls the route chooses those. On localhost, set
+`OC_AUDIENCE=http://localhost:3000` (the address you open, port included) and
+name that address as your test project's development origin. `checkOcToken`
+checks the token, not who can sign in (step 4): step 3 applies that on every
+request that reads the cookie. If your own session replaces the token, run the
+exchange inside the wrapper instead
 ([if your own session replaces the token](/me/sdk#if-your-own-session-replaces-the-token)).
 A Python backend uses the `orangecheck` package:
 [a sign-in route in FastAPI](/sdk/python#sign-in-fastapi). A backend in another
@@ -358,7 +363,7 @@ export default withOcAuth(
         });
     },
     {
-        audience: 'https://yourapp.example',
+        audience: process.env.OC_AUDIENCE || 'https://yourapp.example',
         projectKey: process.env.OC_PROJECT_KEY!,
     }
 );
@@ -381,7 +386,7 @@ const headers = {
 
 export async function GET(req: Request) {
     const checked = await checkOcSession(req.headers, {
-        audience: 'https://yourapp.example',
+        audience: process.env.OC_AUDIENCE || 'https://yourapp.example',
         method: req.method,
     });
     if (checked.status === 'unavailable') {
@@ -416,7 +421,7 @@ import express from 'express';
 const app = express();
 app.use(
     ocAuthExpress({
-        audience: 'https://yourapp.example',
+        audience: process.env.OC_AUDIENCE || 'https://yourapp.example',
         projectKey: process.env.OC_PROJECT_KEY!,
     })
 );
@@ -442,7 +447,7 @@ const app = new Hono<OcHonoEnv>();
 app.use(
     '*',
     ocAuthHono({
-        audience: 'https://yourapp.example',
+        audience: process.env.OC_AUDIENCE || 'https://yourapp.example',
         projectKey: process.env.OC_PROJECT_KEY!,
     })
 );

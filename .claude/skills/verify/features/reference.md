@@ -14,7 +14,10 @@ references.
 - reference: error codes, examples, FAQ, glossary, multi-account.
 - integration (overview, the onboarding examples at `/integration/reference`, and
   sign-in from apps and games at `/integration/native-sign-in`: the Godot script,
-  the steps for any engine, and the server halves in Node and Python, and the
+  the steps for any engine, and the server halves in Node and Python, which start
+  a session of their own (a random id, never the did, with the token's `rh`, `aud`
+  and `iat`), end the token with `revokeToken` after the exchange, check the
+  session without its `jti`, and take the audience from `OC_AUDIENCE`, and the
   MCP server for coding agents at `/integration/mcp`, and what a terminal signed
   in with it or `oc` may do at `/integration/command-line-access`),
   infrastructure/relay.
@@ -40,6 +43,7 @@ for p in "" getting-started/quickstart ecosystem ecosystem/nostr-kind-30078 refe
   printf '%-28s ' "/$p"; curl -s -o /dev/null -w '%{http_code}\n' "$B${p:+/$p}"   # the home page is /docs, no slash
 done                                                                    # every one 200
 curl -s "$B/infrastructure/relay" | grep -c 'id="write-quorum-and-read-floor"'   # 1: the family's device-record relay rule
+curl -s "$B/integration/native-sign-in" | grep -oE 'randomBytes\(32\)|token_urlsafe\(32\)|revokeToken\(out.token\)|revoke_token\(got.token\)' | sort -u   # all four
 ```
 
 Proves it when: every page is 200 and the relay page carries the write quorum and

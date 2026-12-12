@@ -4,9 +4,12 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const ME = join(__dirname, '..', 'pages', 'me');
-const pages = readdirSync(ME, { recursive: true, encoding: 'utf8' }).filter((f) =>
-    f.endsWith('.mdx')
-);
+// The charter and the FAQ say it too, outside me/.
+const pages = [
+    ...readdirSync(ME, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.mdx')),
+    '../charter.mdx',
+    '../reference/faq.mdx',
+];
 const read = (f: string) =>
     readFileSync(join(ME, f), 'utf8').replace(/^> ?/gm, '').replace(/\s+/g, ' ');
 
@@ -65,5 +68,17 @@ describe('the reader pages use the plain words', () => {
     it('names the payout server as what holds your claim, on both pages', () => {
         for (const f of ['federation.mdx', 'custody.mdx'])
             expect(read(f)).toContain("orangecheck's payout server holds your claim on it");
+    });
+});
+
+// /api/federations gains a record when the bounded test starts, so no page counts its entries.
+describe('no page says how many entries /api/federations lists', () => {
+    const all = readdirSync(join(ME, '..'), { recursive: true, encoding: 'utf8' }).filter(
+        (f) => f.endsWith('.mdx') && !f.startsWith('sdk/')
+    );
+    it.each(all)('%s', (f) => {
+        expect(read(join('..', f))).not.toMatch(
+            /lists (?:one|two|three|four|\d+) (?:entries|federations)|(?:neither|both) with an invite/i
+        );
     });
 });

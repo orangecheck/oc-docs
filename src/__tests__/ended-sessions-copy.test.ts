@@ -22,7 +22,7 @@ const prose = (text: string) =>
         .map((para) => para.split(/\s+/).join(' ').trim());
 
 const CHECK_ONCE =
-    /\b(?:check|checks|checked|verify|verifies) (?:the|a|that)(?: [\w-]+){0,2} token once\b/i;
+    /\b(?:check|checks|checked|verify|verifies|verified) (?:the|a|that|each)(?: [\w.-]+){0,3} token (?:only )?once\b/i;
 const SDK_EXCHANGE = '/me/sdk#if-your-own-session-replaces-the-token';
 
 describe('pages that check a token once name the list of ended sessions', () => {

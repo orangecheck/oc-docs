@@ -747,6 +747,7 @@
             "tests": [
                 "src/__tests__/backing-copy.test.ts",
                 "src/components/docs/DocsFrame.test.tsx",
+                "src/__tests__/federation-independence-copy.test.ts",
                 "src/__tests__/federation-state-copy.test.ts",
                 "src/__tests__/integrator-traps-copy.test.ts",
                 "src/__tests__/llms.test.ts",
@@ -774,7 +775,7 @@
             "entry": "src/pages/me/balance-statement.mdx",
             "reach": "https://ochk.io/docs/me/balance-statement",
             "area": "me",
-            "tests": []
+            "tests": ["src/__tests__/federation-independence-copy.test.ts"]
         },
         {
             "id": "page:/me/custody",
@@ -782,7 +783,7 @@
             "entry": "src/pages/me/custody.mdx",
             "reach": "https://ochk.io/docs/me/custody",
             "area": "me",
-            "tests": []
+            "tests": ["src/__tests__/federation-independence-copy.test.ts"]
         },
         {
             "id": "page:/me/drops",
@@ -798,7 +799,7 @@
             "entry": "src/pages/me/federation.mdx",
             "reach": "https://ochk.io/docs/me/federation",
             "area": "me",
-            "tests": []
+            "tests": ["src/__tests__/federation-independence-copy.test.ts"]
         },
         {
             "id": "page:/me/glossary",

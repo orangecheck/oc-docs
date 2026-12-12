@@ -24,7 +24,8 @@ interface Link {
 }
 
 interface Excerpt {
-    reader: string;
+    /** Each one reads every pick; `mcp <version> guide` is that release's integration guide. */
+    readers: string[];
     page: string;
     section: string;
     picks: Pick[];
@@ -32,131 +33,54 @@ interface Excerpt {
 
 const LINKS: Link[] = [
     {
-        reader: 'me-client popup.ts and me.ochk.io /popup/signin (opener policy)',
+        reader: 'me-client popup.ts, me.ochk.io /popup/signin and mcp 0.2.0 check_setup',
         page: QS,
         id: '2--add-the-sign-in-popup',
         lands: '2--add-the-sign-in-button',
     },
     {
-        reader: 'mcp 0.2.0 check_setup, integrator briefs',
+        reader: 'mcp 0.2.0 check_setup',
         page: QS,
         id: '5--check-it-before-real-people-sign-in',
         lands: 'check-it-before-real-people-sign-in',
     },
-    { reader: 'mcp 0.2.0 project tools', page: QS, id: '1--create-a-project' },
-    { reader: 'mcp 0.2.0 project tools', page: QS, id: '1--when-you-pay' },
-    { reader: 'mcp 0.2.0 domain and docs tools', page: QS, id: '5--go-live' },
-    { reader: 'mcp 0.2.1 guide', page: QS, id: '2--add-the-sign-in-button' },
-    { reader: 'mcp 0.2.1 domain tool', page: QS, id: '5--verify-your-domain' },
+    { reader: 'mcp 0.2.0 check_setup', page: QS, id: '1--create-a-project' },
+    {
+        reader: 'mcp 0.2.0 and 0.2.1 check_setup and project tools',
+        page: QS,
+        id: '1--when-you-pay',
+    },
+    {
+        reader: 'mcp 0.2.0 and 0.2.1 check_setup',
+        page: QS,
+        id: '3--check-the-session-on-your-server',
+    },
+    { reader: 'mcp 0.2.0 domain tools and read_doc', page: QS, id: '5--go-live' },
+    { reader: 'mcp 0.2.1 check_setup', page: QS, id: '2--add-the-sign-in-button' },
+    { reader: 'mcp 0.2.1 check_setup and domain tools', page: QS, id: '5--verify-your-domain' },
     { reader: 'mcp 0.2.1 check_setup', page: QS, id: 'check-it-before-real-people-sign-in' },
+    {
+        reader: 'mcp 0.2.0 and 0.2.1 guide and check_setup',
+        page: 'me/integrations',
+        id: 'errors-and-edge-cases',
+    },
+    {
+        reader: 'mcp 0.2.0 and 0.2.1 check_setup',
+        page: 'me/sdk',
+        id: 'when-someone-ends-every-session',
+    },
+    { reader: 'me-client transport.ts', page: 'me/sdk', id: 'where-each-call-goes' },
+    {
+        reader: 'mcp 0.2.0 and 0.2.1 project tools',
+        page: 'integration/native-sign-in',
+        id: 'turn-it-on',
+    },
 ];
 
-const MCP = 'mcp 0.2.1 guide';
-const EXCERPTS: Excerpt[] = [
-    {
-        reader: MCP,
-        page: QS,
-        section: '1 · create a project',
-        picks: [
-            { code: 'name:    Your App' },
-            { text: 'A new project starts in test mode' },
-            { text: '`OC_SIGNING_SECRET`, the project' },
-            { text: 'Sign-in works before your domain is verified' },
-            { text: 'On `http://localhost` or `http://127.0.0.1`' },
-        ],
-    },
-    {
-        reader: MCP,
-        page: QS,
-        section: '2 · add the sign-in button',
-        picks: [
-            { code: 'npm install @orangecheck/me-client' },
-            { text: 'If your own session replaces the token after sign-in' },
-            { code: "import { SignInWithOrangecheck } from '@orangecheck/me-client/react'" },
-            { text: 'The button keeps your class' },
-            { text: 'inside a click handler, or the browser blocks the popup' },
-            { code: "import { signInWithOc } from '@orangecheck/me-client/popup'" },
-            { text: 'No bundler?' },
-            { text: 'never gets the token back' },
-            { text: 'Your server keeps the token in an httpOnly cookie' },
-            { code: 'pages/api/auth/session.ts' },
-            { code: 'app/api/auth/session/route.ts' },
-            { code: "req.get('authorization')" },
-            { code: "c.req.header('authorization')" },
-            { text: "Another site can't send a token to this route" },
-            { text: 'To sign someone out, send' },
-        ],
-    },
-    {
-        reader: MCP,
-        page: QS,
-        section: '3 · check the session on your server',
-        picks: [
-            { text: 'It needs both values from step 1' },
-            { code: 'pages/api/auth/me.ts' },
-            { code: 'app/api/auth/me/route.ts' },
-            { code: 'ocAuthExpress' },
-            { code: 'ocAuthHono' },
-            { text: '`audience` is the origin of the page that opened the popup' },
-        ],
-    },
-    { reader: MCP, page: QS, section: '4 · choose who can sign in', picks: [{ all: true }] },
-    {
-        reader: MCP,
-        page: QS,
-        section: '5 · verify your domain',
-        picks: [
-            { code: 'oc-verify=<token>' },
-            { text: 'The check reads the HTML your server sends' },
-            { text: 'Going live is for paying your users and for native sign-in' },
-        ],
-    },
-    {
-        reader: 'mcp 0.2.1 guide and check_setup',
-        page: QS,
-        section: 'check it before real people sign in',
-        picks: [{ all: true }, { text: '**Every site**' }],
-    },
-    {
-        reader: 'mcp 0.2.0 and 0.2.1 guide',
-        page: 'integration/sign-in-button',
-        section: 'React',
-        picks: [{ code: 'import type { ReactElement }' }],
-    },
-    {
-        reader: 'mcp 0.2.0 and 0.2.1 guide',
-        page: 'integration/sign-in-button',
-        section: 'From a CDN',
-        picks: [{ code: '<link' }],
-    },
-    {
-        reader: 'mcp 0.2.0 and 0.2.1 guide',
-        page: 'me/sdk',
-        section: 'checking the session on your server',
-        picks: [
-            { text: '`getOcSession(headers)` is the framework-agnostic primitive' },
-            { code: 'from orangecheck import BondRequired' },
-            { text: '`BondRequired` and `SessionEnded` are both' },
-            { code: 'check_oc_session(bearer' },
-            { text: 'The Python SDK has no framework wrapper' },
-        ],
-    },
-    {
-        reader: 'mcp 0.2.0 and 0.2.1 guide',
-        page: 'sdk/python',
-        section: 'Install',
-        picks: [{ code: 'pip install orangecheck' }],
-    },
-    {
-        reader: MCP,
-        page: 'sdk/python',
-        section: 'Sign-in (FastAPI)',
-        picks: [
-            { code: "@app.post('/api/auth/session')" },
-            { text: 'The first route checks the token alone' },
-        ],
-    },
-];
+// mcp's tests read this list too, so neither side can change a pick without the other.
+const EXCERPTS = JSON.parse(
+    readFileSync(join(__dirname, 'shipped-readers.json'), 'utf8')
+) as Excerpt[];
 
 // ── the .md copies, read as mcp's markdown.ts reads them ────────────────────
 
@@ -283,7 +207,26 @@ describe('links shipped code makes into the docs', () => {
 });
 
 describe('passages @orangecheck/mcp copies out of the .md copies', () => {
-    const rows = EXCERPTS.flatMap((e) => e.picks.map((pick) => ({ ...e, pick })));
+    const rows = EXCERPTS.flatMap((e) =>
+        e.picks.map((pick) => ({ ...e, reader: e.readers.join(', '), pick }))
+    );
+
+    it('lists each pick as one code, text or whole-section read', () => {
+        expect(EXCERPTS.length).toBeGreaterThan(0);
+        for (const e of EXCERPTS) {
+            expect(e.readers.length, e.section).toBeGreaterThan(0);
+            for (const p of e.picks) {
+                const entries = Object.entries(p);
+                expect(entries, JSON.stringify(p)).toHaveLength(1);
+                const [k, v] = entries[0]!;
+                const ok =
+                    k === 'all'
+                        ? v === true
+                        : (k === 'code' || k === 'text') && typeof v === 'string' && v !== '';
+                expect(ok, JSON.stringify(p)).toBe(true);
+            }
+        }
+    });
     it.each(rows)('$page "$section" has $pick ($reader)', ({ page, section: name, pick }) => {
         const copy = md.get(`${page}.md`);
         expect(copy, `no ${page}.md`).toBeDefined();

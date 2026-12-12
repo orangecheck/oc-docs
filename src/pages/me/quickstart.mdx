@@ -164,10 +164,14 @@ export default async function session(
     res: NextApiResponse
 ) {
     if (req.method === 'DELETE') {
-        // Sign-out: end the token at orangecheck too, then clear the cookie.
+        // Sign-out: clear the cookie, then end the token at orangecheck too.
         const token = req.cookies.oc_session;
-        if (token) await revokeToken(token);
         res.setHeader('Set-Cookie', `oc_session=; ${ATTRS}; Max-Age=0`);
+        try {
+            if (token) await revokeToken(token);
+        } catch {
+            // Signed out here either way; the token still expires on its own.
+        }
         return res.status(204).end();
     }
     if (req.method !== 'POST') return res.status(405).end();
@@ -312,15 +316,17 @@ language checks the token itself: see
 
 The token lasts as long as the person's ochk.io session, 30 days at most, and is
 never refreshed: when it expires, they sign in again. To sign someone out, send
-`fetch('/api/auth/session', { method: 'DELETE' })`. The route ends the token
-with [`revokeToken`](/me/sdk#ending-a-session), so orangecheck refuses it too,
-and clears the cookie, which is what signs them out of your site at once. On the
-App Router, Express or Hono it is the same: read the `oc_session` cookie, end
-that token, clear the cookie. Signing out of ochk.io does not sign them out of
-your site. Once your server has your project key and signing secret, its list of
-ended sessions carries each token ended at your origin and every session someone
-ended everywhere, and your server refuses either within about two minutes while
-it can read that list (see
+`fetch('/api/auth/session', { method: 'DELETE' })`. The route clears the cookie,
+which signs them out of your site, then ends the token with
+[`revokeToken`](/me/sdk#ending-a-session), so orangecheck refuses it too. The
+cookie clears at once even when ending the token fails, and a token orangecheck
+did not end stays valid until it expires, 30 days at most. On the App Router,
+Express or Hono it is the same: read the `oc_session` cookie, clear it, then end
+that token. Signing out of ochk.io does not sign them out of your site. Once
+your server has your project key and signing secret, its list of ended sessions
+carries each token ended at your origin and every session someone ended
+everywhere, and your server refuses either within about two minutes while it can
+read that list (see
 [when someone ends every session](/me/sdk#when-someone-ends-every-session)).
 
 `@orangecheck/auth-client` is for orangecheck's own sites; integrators use
@@ -483,10 +489,10 @@ That is sign-in. It costs nothing, in test mode or live.
 ### 5 · verify your domain
 
 Verify the domain you named in step 1. Until it is **verified**, the list of
-ended sessions isn't served for it, so once your server holds
-`OC_SIGNING_SECRET`, writes from signed-in people answer
-`503 revocations_unavailable` (step 1). Your project shows the token to use. To
-verify your domain, add either record, then check it from your project:
+ended sessions isn't served for it, so once your server holds both values from
+step 1, writes from signed-in people answer `503 revocations_unavailable`. Your
+project shows the token to use. To verify your domain, add either record, then
+check it from your project:
 
 ```text
 # DNS TXT at yourapp.example (apex)
@@ -539,8 +545,8 @@ the token, and for one that keeps its own accounts.
       it within about two minutes too, while it can read the list._
 - [ ] Your server has `OC_PROJECT_KEY` and `OC_SIGNING_SECRET`, refuses to start
       without either, and your domain is verified (step 5). _Without them, "sign
-      out everywhere" never reaches your site, and with the secret alone your
-      writes wait._
+      out everywhere" never reaches your site; with them and no verified domain,
+      your writes wait._
 - [ ] A session someone ended everywhere is refused within about two minutes
       while your server can read the list, and a token without `rh` is refused:
       me-client 0.40.0 and `orangecheck` 3.0.0 do this unless you pass

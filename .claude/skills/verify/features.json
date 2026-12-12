@@ -56,7 +56,6 @@
             "tests": [
                 "src/lib/unknown-api-route.test.ts",
                 "src/__tests__/doc-link-expect.test.ts",
-                "src/__tests__/shipped-readers.test.ts",
                 "src/components/docs/DocsFrame.test.tsx",
                 "src/lib/seo/og-card.test.ts"
             ]
@@ -131,7 +130,11 @@
             "entry": "src/pages/agent/quickstart.mdx",
             "reach": "https://ochk.io/docs/agent/quickstart",
             "area": "agent",
-            "tests": ["src/__tests__/llms.test.ts", "src/__tests__/shipped-readers.test.ts"]
+            "tests": [
+                "src/__tests__/llms.test.ts",
+                "src/__tests__/shipped-readers.test.ts",
+                "src/__tests__/sign-out-samples.test.ts"
+            ]
         },
         {
             "id": "page:/agent/scopes",
@@ -275,7 +278,11 @@
             "entry": "src/pages/attest/quickstart.mdx",
             "reach": "https://ochk.io/docs/attest/quickstart",
             "area": "attest",
-            "tests": ["src/__tests__/llms.test.ts", "src/__tests__/shipped-readers.test.ts"]
+            "tests": [
+                "src/__tests__/llms.test.ts",
+                "src/__tests__/shipped-readers.test.ts",
+                "src/__tests__/sign-out-samples.test.ts"
+            ]
         },
         {
             "id": "page:/attest/scoring",
@@ -379,7 +386,11 @@
             "entry": "src/pages/chat/quickstart.mdx",
             "reach": "https://ochk.io/docs/chat/quickstart",
             "area": "chat",
-            "tests": ["src/__tests__/llms.test.ts", "src/__tests__/shipped-readers.test.ts"]
+            "tests": [
+                "src/__tests__/llms.test.ts",
+                "src/__tests__/shipped-readers.test.ts",
+                "src/__tests__/sign-out-samples.test.ts"
+            ]
         },
         {
             "id": "page:/chat/seal",
@@ -459,7 +470,11 @@
             "entry": "src/pages/cosign/quickstart.mdx",
             "reach": "https://ochk.io/docs/cosign/quickstart",
             "area": "cosign",
-            "tests": ["src/__tests__/llms.test.ts", "src/__tests__/shipped-readers.test.ts"]
+            "tests": [
+                "src/__tests__/llms.test.ts",
+                "src/__tests__/shipped-readers.test.ts",
+                "src/__tests__/sign-out-samples.test.ts"
+            ]
         },
         {
             "id": "page:/cosign/trust",
@@ -531,7 +546,11 @@
             "entry": "src/pages/getting-started/quickstart.mdx",
             "reach": "https://ochk.io/docs/getting-started/quickstart",
             "area": "getting-started",
-            "tests": ["src/__tests__/llms.test.ts", "src/__tests__/shipped-readers.test.ts"]
+            "tests": [
+                "src/__tests__/llms.test.ts",
+                "src/__tests__/shipped-readers.test.ts",
+                "src/__tests__/sign-out-samples.test.ts"
+            ]
         },
         {
             "id": "page:/getting-started/which-protocol",
@@ -583,7 +602,7 @@
             "entry": "src/pages/integration/native-sign-in.mdx",
             "reach": "https://ochk.io/docs/integration/native-sign-in",
             "area": "integration",
-            "tests": []
+            "tests": ["src/__tests__/shipped-readers.test.ts"]
         },
         {
             "id": "page:/integration/reference",
@@ -599,7 +618,7 @@
             "entry": "src/pages/integration/sign-in-button.mdx",
             "reach": "https://ochk.io/docs/integration/sign-in-button",
             "area": "integration",
-            "tests": ["src/__tests__/llms.test.ts", "src/__tests__/shipped-readers.test.ts"]
+            "tests": ["src/__tests__/llms.test.ts"]
         },
         {
             "id": "page:/llms.txt",
@@ -671,7 +690,11 @@
             "entry": "src/pages/lock/quickstart.mdx",
             "reach": "https://ochk.io/docs/lock/quickstart",
             "area": "lock",
-            "tests": ["src/__tests__/llms.test.ts", "src/__tests__/shipped-readers.test.ts"]
+            "tests": [
+                "src/__tests__/llms.test.ts",
+                "src/__tests__/shipped-readers.test.ts",
+                "src/__tests__/sign-out-samples.test.ts"
+            ]
         },
         {
             "id": "page:/lock/security",
@@ -709,7 +732,8 @@
                 "src/__tests__/federation-state-copy.test.ts",
                 "src/__tests__/llms.test.ts",
                 "src/__tests__/project-key-copy.test.ts",
-                "src/__tests__/shipped-readers.test.ts"
+                "src/__tests__/shipped-readers.test.ts",
+                "src/__tests__/sign-out-samples.test.ts"
             ]
         },
         {
@@ -766,7 +790,7 @@
             "entry": "src/pages/me/integrations.mdx",
             "reach": "https://ochk.io/docs/me/integrations",
             "area": "me",
-            "tests": []
+            "tests": ["src/__tests__/shipped-readers.test.ts"]
         },
         {
             "id": "page:/me/operator",
@@ -822,7 +846,11 @@
             "entry": "src/pages/me/quickstart.mdx",
             "reach": "https://ochk.io/docs/me/quickstart",
             "area": "me",
-            "tests": ["src/__tests__/llms.test.ts", "src/__tests__/shipped-readers.test.ts"]
+            "tests": [
+                "src/__tests__/llms.test.ts",
+                "src/__tests__/shipped-readers.test.ts",
+                "src/__tests__/sign-out-samples.test.ts"
+            ]
         },
         {
             "id": "page:/me/require-bond",
@@ -838,7 +866,10 @@
             "entry": "src/pages/me/sdk.mdx",
             "reach": "https://ochk.io/docs/me/sdk",
             "area": "me",
-            "tests": ["src/__tests__/shipped-readers.test.ts"]
+            "tests": [
+                "src/__tests__/shipped-readers.test.ts",
+                "src/__tests__/sign-out-samples.test.ts"
+            ]
         },
         {
             "id": "page:/me/webhooks",
@@ -894,7 +925,11 @@
             "entry": "src/pages/pledge/quickstart.mdx",
             "reach": "https://ochk.io/docs/pledge/quickstart",
             "area": "pledge",
-            "tests": ["src/__tests__/llms.test.ts", "src/__tests__/shipped-readers.test.ts"]
+            "tests": [
+                "src/__tests__/llms.test.ts",
+                "src/__tests__/shipped-readers.test.ts",
+                "src/__tests__/sign-out-samples.test.ts"
+            ]
         },
         {
             "id": "page:/pledge/resolution-grammar",
@@ -985,7 +1020,8 @@
             "tests": [
                 "src/__tests__/internal-links.test.ts",
                 "src/__tests__/llms.test.ts",
-                "src/__tests__/shipped-readers.test.ts"
+                "src/__tests__/shipped-readers.test.ts",
+                "src/__tests__/sign-out-samples.test.ts"
             ]
         },
         {
@@ -1010,7 +1046,7 @@
             "entry": "src/pages/sdk/python.mdx",
             "reach": "https://ochk.io/docs/sdk/python",
             "area": "sdk",
-            "tests": ["src/__tests__/shipped-readers.test.ts"]
+            "tests": ["src/__tests__/sign-out-samples.test.ts"]
         },
         {
             "id": "page:/sdks",
@@ -1042,7 +1078,7 @@
             "entry": "src/pages/sdk/python.mdx",
             "reach": "https://ochk.io/docs/sdks/python",
             "area": "sdk",
-            "tests": ["src/__tests__/shipped-readers.test.ts"]
+            "tests": ["src/__tests__/sign-out-samples.test.ts"]
         },
         {
             "id": "page:/stamp",
@@ -1106,7 +1142,11 @@
             "entry": "src/pages/stamp/quickstart.mdx",
             "reach": "https://ochk.io/docs/stamp/quickstart",
             "area": "stamp",
-            "tests": ["src/__tests__/llms.test.ts", "src/__tests__/shipped-readers.test.ts"]
+            "tests": [
+                "src/__tests__/llms.test.ts",
+                "src/__tests__/shipped-readers.test.ts",
+                "src/__tests__/sign-out-samples.test.ts"
+            ]
         },
         {
             "id": "page:/stamp/security",
@@ -1178,7 +1218,11 @@
             "entry": "src/pages/vault/quickstart.mdx",
             "reach": "https://ochk.io/docs/vault/quickstart",
             "area": "vault",
-            "tests": ["src/__tests__/llms.test.ts", "src/__tests__/shipped-readers.test.ts"]
+            "tests": [
+                "src/__tests__/llms.test.ts",
+                "src/__tests__/shipped-readers.test.ts",
+                "src/__tests__/sign-out-samples.test.ts"
+            ]
         },
         {
             "id": "page:/vault/security",
@@ -1234,7 +1278,11 @@
             "entry": "src/pages/vote/quickstart.mdx",
             "reach": "https://ochk.io/docs/vote/quickstart",
             "area": "vote",
-            "tests": ["src/__tests__/llms.test.ts", "src/__tests__/shipped-readers.test.ts"]
+            "tests": [
+                "src/__tests__/llms.test.ts",
+                "src/__tests__/shipped-readers.test.ts",
+                "src/__tests__/sign-out-samples.test.ts"
+            ]
         },
         {
             "id": "page:/vote/secret-ballot",

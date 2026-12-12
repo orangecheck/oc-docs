@@ -198,12 +198,16 @@ The popup runs in your page; these run on your server.
 ### Check the sign-in token
 
 ```python
+import os
+
 from orangecheck import InvalidSession, verify_session
+
+AUDIENCE = os.environ.get('OC_AUDIENCE') or 'https://your-site.example'  # from config, never the request
 
 token: str  # the token the popup returned
 
 try:
-    session = verify_session(token, audience='https://your-site.example')
+    session = verify_session(token, audience=AUDIENCE)
 except InvalidSession as err:
     ...  # err.reason: audience, expired, signature, unknown_key, …
 
@@ -211,7 +215,8 @@ session.did_oc  # the person; keep it beside your user row
 ```
 
 `audience` is the origin of the page that opened the popup, exactly
-(`http://localhost:5173` while you develop). The key set,
+(`http://localhost:5173` while you develop). It comes from your server's config,
+`OC_AUDIENCE` here, never from the request's `Origin` or `Host`. The key set,
 `https://ochk.io/.well-known/jwks.json` (or `<issuer>/.well-known/jwks.json` for
 another `issuer=`, 3.2 or later), is fetched and cached for an hour, and kept
 through an outage; pass `jwks=` to check offline. A token for any other
@@ -302,7 +307,7 @@ from fastapi.responses import JSONResponse
 from orangecheck import (InvalidSession, RevocationList, SignInPolicy, check_oc_session,
                          revoke_token, verify_session)
 
-AUDIENCE = 'https://your-site.example'
+AUDIENCE = os.environ.get('OC_AUDIENCE') or 'https://your-site.example'  # from config, never the request
 POLICY = SignInPolicy(os.environ['OC_PROJECT_KEY'])  # who can sign in, from your project
 REVOCATIONS = RevocationList(os.environ['OC_PROJECT_KEY'], os.environ['OC_SIGNING_SECRET'])
 NO_STORE = {'Cache-Control': 'no-store, private', 'Vary': 'Cookie'}

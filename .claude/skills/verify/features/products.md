@@ -11,6 +11,9 @@ two charters.
   API, webhooks, custody, federation, operator pages (charter, runbook, in-browser
   operator, test stack), paying users, balance statement, drops, require-bond, glossary,
   integrations.
+  Every session sample on the quickstart and SDK pages takes its audience from
+  the server's config (`OC_AUDIENCE`, the domain when unset), never the request,
+  and the pages say to set it to the development origin on localhost.
   The operator test stack page (`/me/operator/test-stack`) gives an invited operator
   the test addresses, the mutinynet Esplora and the kit commands in order.
 - vault, cosign, connect: each product's guide pages.
@@ -44,6 +47,7 @@ curl -s "$B/vault/protocol" | grep -oE 'id="(signed-lock-export|the-bitcoin-devi
 # id="signed-lock-export" and id="the-bitcoin-device-tier"
 curl -s "$B/me/operator/test-stack" | grep -oE 'Operator Test Stack|https://mutinynet.com/api|https://oc-me-test.vercel.app/api/operator/attestation|OC_PORTAL_BASE' | sort -u
 # all four: the title, the Esplora, the attestation URL and the kit's API setting
+curl -s "$B/me/quickstart" | grep -c 'OC_AUDIENCE=http://localhost:3000'   # 1 or more: the local audience
 ```
 
 Proves it when: every page is 200, the charter's old address is one 308 to its

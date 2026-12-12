@@ -57,7 +57,7 @@ export default withOcAuth(
         });
     },
     {
-        audience: 'https://yourapp.example',
+        audience: process.env.OC_AUDIENCE || 'https://yourapp.example',
         projectKey: process.env.OC_PROJECT_KEY!,
     }
 );

@@ -33,6 +33,7 @@ const SAMPLES = [
         id: 'randomBytes(32)',
         spend: 'spendOnce(',
         keep: /sessions\.set\(id, \{([\s\S]*?)\}\);/,
+        kept: ["rh: s.rh ?? ''", 'aud: String(s.aud)', 'iat: s.iat ?? 0'],
         revoke: 'await revokeToken(out.token);',
         ok: 'return { status: 200, session: id };',
         status: /revocations\s*\.status\(\{([^}]*)\}\)/,
@@ -43,6 +44,7 @@ const SAMPLES = [
         id: 'secrets.token_urlsafe(32)',
         spend: 'spend_once(',
         keep: /sessions\[session_id\] = GameSession\(([^)]*)\)/,
+        kept: ['rh=s.rh', 'aud=AUDIENCE', 'iat=s.iat'],
         revoke: 'revoke_token(got.token)',
         ok: 'return 200, session_id',
         status: /revocations\.status\(([^)]*)\)/,
@@ -59,7 +61,7 @@ describe.each(SAMPLES)('the $name sample', (s) => {
     it('keeps the token’s rh, aud and iat before the session goes out', () => {
         const kept = s.keep.exec(s.body);
         expect(kept).not.toBeNull();
-        for (const k of ['rh', 'aud', 'iat']) expect(kept![1]).toMatch(new RegExp(`\\b${k}\\b`));
+        for (const k of s.kept) expect(kept![1]).toContain(k);
         expect(kept!.index).toBeLessThan(s.body.indexOf(s.ok));
     });
 
@@ -101,6 +103,18 @@ describe('the page', () => {
 
     it('says going live always needs a verified domain', () => {
         expect(PROSE).toContain('Going live always needs a verified domain');
+        expect(PROSE).toContain(
+            'Going live keeps it on, since a project goes live only with a verified domain.'
+        );
+        expect(PROSE).not.toMatch(/turns it off otherwise/i);
+    });
+
+    it('says the Python route sends its string under the names the game reads', () => {
+        expect(PROSE).toContain(
+            'Your route sends that string as JSON, under `session` with a 200 and under `back_url` with a 403: what the Godot half reads.'
+        );
+        expect(CALLER).toContain('fields.get("session", "")');
+        expect(CALLER).toContain('fields.get("back_url", "")');
     });
 
     it('says the limit is your server’s address and leaves the code usable', () => {
@@ -121,5 +135,14 @@ describe('the page', () => {
         expect(CALLER).toMatch(/^\t\t503:\n/m);
         expect(CALLER).toMatch(/^\t\t_:\n\t\t\t# 401/m);
         expect(CALLER).toContain('else 503');
+    });
+
+    it('keeps what connect returns as an int, so the script loads with warnings as errors', () => {
+        expect(CALLER).toContain(
+            '\tvar _connected: int = http.request_completed.connect(_on_answer)\n'
+        );
+        for (const body of [LISTENER, CALLER]) {
+            expect(body).not.toMatch(/^\s*var \w+: (?!int\b)\w+ = [^\n]*\.connect\(/m);
+        }
     });
 });

@@ -59,7 +59,7 @@ Sign in from apps**. The token is bound to an address the project proves:
 - A test project uses its verified domain, or else its development origin (on
   the same page).
 
-Going live keeps it on when the domain is verified, and turns it off otherwise.
+Going live keeps it on, since a project goes live only with a verified domain.
 It works only while the project's orangecheck sign-in is on; turning that off
 pauses it, and turning it back on brings it back. A frozen project signs nobody
 in, from an app or anywhere else.
@@ -296,7 +296,7 @@ signal sign_in_failed(text: String, link: String)
 
 
 func _ready() -> void:
-	var _connected: Error = http.request_completed.connect(_on_answer)
+	var _connected: int = http.request_completed.connect(_on_answer)
 
 
 func _on_code_received(code: String, code_verifier: String, redirect_uri: String) -> void:
@@ -445,6 +445,10 @@ export async function sessionStatus(id: string) {
 ```
 
 ## Your server: Python
+
+`native_sign_in` returns the status and one string. Your route sends that string
+as JSON, under `session` with a 200 and under `back_url` with a 403: what the
+Godot half reads.
 
 ```python
 import os

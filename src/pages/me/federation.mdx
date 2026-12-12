@@ -1,30 +1,33 @@
 export const metadata = {
     title: 'ochk.app · Federation custody',
     description:
-        "The design for federation custody on ochk.app: guardians hold the bitcoin, and orangecheck's executor holds each user's claim as ecash and pays them out. The charter, how to check a federation. Not live: while the system is in testing, orangecheck holds every role.",
+        "The design for federation custody on ochk.app: guardians hold the bitcoin, and orangecheck's payout server holds each user's claim, in a form it can spend, and pays them out. The charter, how to check a federation. Not live: while the system is in testing, orangecheck holds every role.",
 };
 
 # ochk.app · Federation custody
 
-> **Status: this is the design, not today.** No guardian federation is bound in
-> production. [`/api/federations`](https://me.ochk.io/api/federations) is the
+> **Status: this is the design, not today.** A federation is a group of
+> guardians who hold bitcoin together, so moving it takes several of them
+> agreeing. No federation is connected to ochk.app on the real Bitcoin network.
+> [`/api/federations`](https://me.ochk.io/api/federations) is the
 > machine-readable answer. It lists two entries, neither with an invite, so no
-> client can join one: `oc-me-v1`, recruiting with no guardian seats, and
-> `oc-testnet-v1`, a single-key test federation on testnet that orangecheck
-> operates. **While it is in testing, orangecheck holds every user's accrued
+> client can join one: `oc-me-v1`, recruiting, with no guardians yet, and
+> `oc-testnet-v1`, a test federation on testnet that orangecheck runs with a
+> single key. **While it is in testing, orangecheck holds every user's earned
 > balance and is the party that moves it.** That is a stage, deliberately:
 > orangecheck operates every role until independent operators take them. Read
 > the rest of this page as the destination, and
 > [ochk.app/custody](https://ochk.app/custody) as the present tense.
 
 **In the design, independent guardians hold the bitcoin.** A **Fedimint
-federation** — an M-of-N set of independent guardians that threshold-sign
-together — holds the bitcoin. orangecheck's executor holds your claim on it, as
-ecash it can spend, until it pays you out to a Lightning wallet you choose. The
-executor sends payouts and holds the key that signs settlements; with a
-federation, it pays from the ecash it holds, and a gateway only routes the
-payment. None of that is in force: no guardian federation is bound in
-production.
+federation**, a set of N independent guardians of whom any M must sign together
+(M-of-N), holds the bitcoin. orangecheck's payout server holds your claim on it,
+as ecash it can spend, until it pays you out to a Lightning wallet you choose.
+The payout server sends payouts and holds the key that signs the record of each
+payment in or out; with a federation, it pays from the ecash it holds, and the
+Lightning service that carries each payment (a gateway) only passes it on. None
+of that is in force: no federation is connected to ochk.app on the real Bitcoin
+network.
 
 If you run a guardian, read the [operator runbook](/me/operator/runbook). If
 you're a user, this page is enough.
@@ -32,18 +35,20 @@ you're a user, this page is enough.
 ## What "federation custody" actually means
 
 A Fedimint federation is a small group of independent operators (the
-**guardians**) running coordinated software. The federation as a whole holds the
-bitcoin and issues ecash notes — bearer-form claims on it. In this design
-orangecheck's executor holds that ecash for you, not your browser. Moving the
-bitcoin itself takes the guardians' threshold signature.
+**guardians**) running the same software together. Each guardian fills a seat,
+one of the federation's guardian places. The federation as a whole holds the
+bitcoin and issues ecash notes: claims on it that whoever holds them can spend.
+In this design orangecheck's payout server holds that ecash for you, not your
+browser. Moving the bitcoin itself takes enough guardians signing together: M of
+the N, the threshold.
 
-| If this party          | tries to                      | the result is                                                                                                     |
-| ---------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| orangecheck's executor | spend the ecash it holds      | possible: that is how it pays you out                                                                             |
-| orangecheck            | move the federation's bitcoin | possible only with enough seats to reach the threshold; [/custody](https://ochk.app/custody) shows whether it can |
-| Fewer than M guardians | move the federation's bitcoin | impossible — threshold not met                                                                                    |
-| M+ colluding guardians | move the federation's bitcoin | possible (this is what M-of-N means)                                                                              |
-| You                    | get paid out                  | a payout sends your sats to a Lightning wallet you choose                                                         |
+| If this party               | tries to                      | the result is                                                                                                     |
+| --------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| orangecheck's payout server | spend the ecash it holds      | possible: that is how it pays you out                                                                             |
+| orangecheck                 | move the federation's bitcoin | possible only with enough seats to reach the threshold; [/custody](https://ochk.app/custody) shows whether it can |
+| Fewer than M guardians      | move the federation's bitcoin | impossible — threshold not met                                                                                    |
+| M+ colluding guardians      | move the federation's bitcoin | possible (this is what M-of-N means)                                                                              |
+| You                         | get paid out                  | a payout sends your sats to a Lightning wallet you choose                                                         |
 
 How much this leaves with orangecheck depends on **the specific federation**.
 Specifically:
@@ -71,33 +76,34 @@ Specifically:
 [ochk.app/custody](https://ochk.app/custody) shows each of these and how it is
 known. The seat count (1), the threshold (2) and the charter's hash and
 signatures (4, 5) are read from the federation's published record. A distinct
-key per seat (3) is a count of the roster until every seat has proved its key.
-Separate legal entities and countries (8) rest on a signed attestation, which
-cannot show that one person does not hold several keys, and (10) is its age. The
-exit clause (9) counts once a valid charter hash is recorded, since a charter
-made through the portal carries it. The gateway check (6) is not read from
-anything yet: it reads "orangecheck runs it today". And (7) counts as unmet
-until the roster is complete, every seat has proved its key and none is
-orangecheck's; even then it is declared, not proven, since nothing published
-shows who is behind a key.
+key per seat (3) is a count of the published list of guardians until every seat
+has proved its key. Separate legal entities and countries (8) rest on a signed
+attestation, which cannot show that one person does not hold several keys, and
+(10) is its age. The exit clause (9) counts once a valid charter hash is
+recorded, since a charter made through the portal carries it. The gateway check
+(6) is not read from anything yet: it reads "orangecheck runs it today". And (7)
+counts as unmet until every seat is filled, every seat has proved its key and
+none is orangecheck's; even then it is declared, not proven, since nothing
+published shows who is behind a key.
 
 A live federation's guardians also have to keep running. Each guardian's kit
-posts a signed runtime attestation every 5 minutes, and a quorum of them dates
-the federation, since one guardian alone can sign nothing. What counts is the
-signing key, the machine key that signed: a delegated attestation key, or the
-operator key if that signed. Each signing key counts once, at its newest
-attestation, and the federation's time is the M-th newest of those, M being the
-threshold's M of M-of-N. A seat that changes hands stops counting the
-attestation made before. With no quorum in 7 days the charter check warns; with
-none in 30 it fails, and a project can't be rebound to that federation. A
-federation where fewer than M signing keys have posted one yet fails the check
-as "no quorum of runtime attestations yet", not as stale, and a project can
-still be rebound to it, with a warning.
+posts a signed note that it is running (a runtime attestation) every 5 minutes,
+and M of them together (a quorum) date the federation, since one guardian alone
+can sign nothing. What counts is the key that signed, the machine's: an
+attestation key the operator delegated to that machine, or the operator key if
+that signed. Each signing key counts once, at its newest attestation, and the
+federation's time is the M-th newest of those. A seat that changes hands stops
+counting the attestation made before. With no quorum in 7 days the charter check
+warns; with none in 30 it fails, and a project can't be moved to that
+federation. A federation where fewer than M signing keys have posted one yet
+fails the check as "no quorum of runtime attestations yet", not as stale, and a
+project can still be moved to it, with a warning.
 
 This measures machines being alive, not operators being independent. That is the
-diversity check's job: two seats with one operator key fail it outside
-bootstrap. So a §1A bootstrap federation, one operator with a separate
-attestation key on each machine, can reach a quorum.
+job of check 3, a different key in every seat: two seats with one operator key
+fail it outside the bootstrap stage. So a federation in the charter's §1A
+bootstrap stage, one operator with a separate attestation key on each machine,
+can reach a quorum.
 
 [`/api/public/federations/<slug>`](https://me.ochk.io/api/public/federations/oc-me-v1)
 and
@@ -105,21 +111,22 @@ and
 give the quorum's time as `quorum_attestation_at` and the newest from any seat
 as `last_runtime_attestation_at`. `seats_attested_within_window` is
 `{ attested, of, window_days }`: the distinct signing keys whose newest
-attestation is inside 7 days, out of the roster's seats. `invite_published_at`
-is when the invite was published, and `last_attestation_at` is a deprecated copy
-of `last_runtime_attestation_at`. Both answer a query string with `308` to the
-bare path and allow 60 reads a minute per IP. A slug no federation has answers
-`404` with `federation_not_found`.
+attestation is inside 7 days, out of the federation's seats.
+`invite_published_at` is when the invite was published, and
+`last_attestation_at` is a deprecated copy of `last_runtime_attestation_at`.
+Both answer a query string with `308` to the bare path and allow 60 reads a
+minute per IP. A slug no federation has answers `404` with
+`federation_not_found`.
 
 ## Where to find your federation's charter
 
-Once a federation is bound, the charter (with all of the above disclosed) is
-published in three places:
+Once a federation is connected to ochk.app, the charter (with all of the above
+disclosed) is published in three places:
 
 1. The federation's own site / status page.
 2. The federation's page on ochk.app, `ochk.app/federations/<slug>`, including
    the SHA-256 hash of the charter so you can verify the copy you read against
-   the one OC bound.
+   the one orangecheck connected.
 3. `https://me.ochk.io/api/operator/charter?federation=<slug>`, with the hash
    and each guardian's signature over it.
 
@@ -130,30 +137,30 @@ its charter without re-publishing the new hash on ochk.app, tell us at
 ## What your browser does
 
 Nothing, for custody. In this design your browser holds no Fedimint wallet and
-no mnemonic: orangecheck's executor holds the ecash and pays you out. ochk.app
-has no browser-side Fedimint client, and binding a federation would not add one.
-See [Current state](#current-state).
+no mnemonic: orangecheck's payout server holds the ecash and pays you out.
+ochk.app has no browser-side Fedimint client, and connecting a federation would
+not add one. See [Current state](#current-state).
 
 ## What if a guardian goes down?
 
-The federation continues to operate as long as at least `threshold` of the
-guardians are reachable. With a 3-of-4 federation, one guardian can be down
+The federation continues to operate as long as at least M of the guardians, the
+threshold, are reachable. With a 3-of-4 federation, one guardian can be down
 indefinitely without affecting payouts.
 
-If `(N - threshold + 1)` guardians go down at once, the federation itself can't
-reach threshold and payouts pause until guardians are restored. This is the
-federation's responsibility to communicate.
-[`/custody`](https://ochk.app/custody) shows who holds each role and the
-federation's trust posture, read live; it does not mirror the federation's
-status page.
+If N - M + 1 guardians go down at once (2, in a 3-of-4 federation), the
+federation itself can't reach its threshold and payouts pause until guardians
+are restored. This is the federation's responsibility to communicate.
+[`/custody`](https://ochk.app/custody) shows who holds each role and how the
+federation does on the trust checks above, read live; it does not mirror the
+federation's status page.
 
 ## What if OC sunsets?
 
 The [oc-me-v1 charter](/federation/oc-me-v1)'s exit clause was written for a
 design in which each user held a Fedimint wallet and its mnemonic in the
 browser. ochk.app has no such wallet or mnemonic: in this design orangecheck's
-executor holds your claim as ecash and pays you out to a Lightning wallet you
-choose. Today orangecheck holds what you earn, and no real sats move yet.
+payout server holds your claim as ecash and pays you out to a Lightning wallet
+you choose. Today orangecheck holds what you earn, and no real sats move yet.
 
 ## Moving to your own keys
 
@@ -162,25 +169,26 @@ Lightning wallet you choose;
 [`/me/balance`](https://ochk.app/me/balance#own-keys) shows whether that is
 open.
 
-Your OC identity stays the same, and so does the `signing_method` on your
+Your account stays the same, and so does the `signing_method` on your
 `/api/auth/me` payload: it says only whether you sign with your own Bitcoin key,
 never where your sats sit. Sat-earning continues unchanged.
 
 ## Current state
 
-No guardian federation is bound in production, and the browser-side Fedimint
-client that would have joined one was removed from `oc-me-web` in September 2026
-— it could only ever reach its own error path, and code that demonstrates a
-money movement which cannot happen reads as a feature someone forgot to link up.
-The production guardians that once ran this were torn down in July 2026.
-Guardian federations run today only on the
-[test stack](/me/operator/test-stack), on mutinynet, a signet, where nothing is
-real money. Who will run the production guardians is not decided yet.
+No federation is connected to ochk.app on the real Bitcoin network, and the
+browser-side Fedimint client that would have joined one was removed from
+`oc-me-web` in September 2026 — it could only ever reach its own error path, and
+code that demonstrates a money movement which cannot happen reads as a feature
+someone forgot to link up. The production guardians that once ran this were torn
+down in July 2026. Federations with guardians run today only on the
+[test stack](/me/operator/test-stack), on a practice Bitcoin network (mutinynet,
+a signet), where nothing is real money. Who will run the production guardians is
+not decided yet.
 
-So today orangecheck holds what you accrue. There is no stored balance to hold,
-strictly speaking — it is recomputed from your signed billable envelopes on
-every read — but the party who owes it is orangecheck, and that is the honest
-way to say it.
+So today orangecheck holds what you earn. There is no stored balance to hold,
+strictly speaking — it is recomputed from the signed receipts of your billed
+events on every read — but the party who owes it is orangecheck, and that is the
+honest way to say it.
 
 We are not soft-pedaling this. [ochk.app/custody](https://ochk.app/custody) says
 who holds what today.

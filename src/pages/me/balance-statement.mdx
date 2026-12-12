@@ -30,12 +30,12 @@ curl -s -H "Authorization: Bearer $TOKEN" \
   'https://me.ochk.io/api/me/balance/statement?with=ledger' > ochk-balance.json
 ```
 
-| Answer | Meaning                                                                                                                                                                                                        |
-| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `200`  | `{ ok, statement, key, jwks_url }`, and `ledger` with `?with=ledger`.                                                                                                                                          |
-| `401`  | Not signed in. A statement only ever covers the signed-in account.                                                                                                                                             |
-| `429`  | More than six in a minute for one account.                                                                                                                                                                     |
-| `503`  | `ledger_incomplete` (the ledger could not be read in full), `chain_unread` (no block could be read) or `key_unread` (who holds your identity key could not be read). Retry after `Retry-After`. Never a guess. |
+| Answer | Meaning                                                                                                                                                                                                                  |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `200`  | `{ ok, statement, key, jwks_url }`, and `ledger` with `?with=ledger`.                                                                                                                                                    |
+| `401`  | Not signed in. A statement only ever covers the signed-in account.                                                                                                                                                       |
+| `429`  | More than six in a minute for one account.                                                                                                                                                                               |
+| `503`  | `ledger_incomplete` (the ledger could not be read in full), `chain_unread` (no block could be read) or `key_unread` (who holds your Bitcoin identity's key could not be read). Retry after `Retry-After`. Never a guess. |
 
 - `statement` is the signed record, wrapped as every me.ochk.io record is
   ([verify a record offline](/me/api#verify-a-record-offline)): `id`,
@@ -58,7 +58,7 @@ this order. They are not RFC 8785.
 | `kind`                        | `'oc-me-balance'`                                                                       |
 | `did_oc`                      | the account                                                                             |
 | `did_ocs`                     | every account id merged into it, sorted; `did_oc` is among them                         |
-| `identity_key`                | the account's own identity key (below), or `null` when it has none                      |
+| `identity_key`                | the key of the account's own Bitcoin identity (below), or `null` when it has none       |
 | `as_of`                       | when it was made, ISO 8601 UTC to the second                                            |
 | `as_of_height`, `as_of_block` | the block it names (below)                                                              |
 | `balance_sats`                | everything earned and not yet paid out or sent                                          |

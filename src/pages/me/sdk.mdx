@@ -321,13 +321,17 @@ export default async function session(
     res: NextApiResponse
 ) {
     if (req.method === 'DELETE') {
-        // Sign-out: end the token at orangecheck too, then clear the cookie.
+        // Sign-out: clear the cookie, then end the token at orangecheck too.
         const token = req.cookies.oc_session;
-        if (token) await revokeToken(token);
         res.setHeader(
             'Set-Cookie',
             'oc_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0'
         );
+        try {
+            if (token) await revokeToken(token);
+        } catch {
+            // Signed out here either way; the token still expires on its own.
+        }
         return res.status(204).end();
     }
     if (req.method !== 'POST') return res.status(405).end();
@@ -393,8 +397,9 @@ export async function POST(req: Request) {
 
 Express and Hono versions are in the
 [quickstart](/me/quickstart#2--add-the-sign-in-button). Sign-out is a `DELETE`
-to the same route, as in the Pages version: it ends the token with
-[`revokeToken`](#ending-a-session) and clears the cookie.
+to the same route, as in the Pages version: it clears the cookie, then ends the
+token with [`revokeToken`](#ending-a-session), and a failure there still leaves
+the person signed out of your site.
 
 **Python** ([`orangecheck`](/sdk/python) 3.0.0 or later), in FastAPI:
 

@@ -69,8 +69,8 @@ page a token bound to your origin. No passwords, no auth backend to run, no
 OAuth apps of your own to register. `projectKey` lets you choose
 [who can sign in](/me/require-bond) from your project: everyone, or only
 accounts backed by bitcoin. Your server needs `OC_PROJECT_KEY` and
-`OC_SIGNING_SECRET` in its environment, and once it holds the secret, writes
-from signed-in people wait until your domain is verified
+`OC_SIGNING_SECRET` in its environment, and once it holds both, writes from
+signed-in people wait until your domain is verified
 ([step 5](/me/quickstart#5--verify-your-domain)).
 
 The [Quickstart](/me/quickstart) walks this end to end, with Express and Hono.

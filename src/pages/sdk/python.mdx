@@ -328,10 +328,13 @@ def session(authorization: str = Header(default='')):
 
 @app.delete('/api/auth/session')
 def sign_out(oc_session: Optional[str] = Cookie(default=None)):
-    if oc_session:
-        revoke_token(oc_session)  # an outage is a result, never an error
     res = Response(status_code=204)
     res.delete_cookie('oc_session', path='/', secure=True, httponly=True, samesite='lax')
+    if oc_session:
+        try:
+            revoke_token(oc_session)  # an outage is a result, never an error
+        except ValueError:
+            pass  # a cookie that is no token: signed out here either way
     return res
 
 

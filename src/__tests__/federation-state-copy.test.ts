@@ -89,7 +89,7 @@ describe('no page says how many entries /api/federations lists', () => {
     );
     it.each(all)('%s', (f) => {
         expect(read(join('..', f))).not.toMatch(
-            /lists (?:one|two|three|four|\d+) (?:entries|federations)|(?:neither|both) with an invite/i
+            /(?:lists|holds|has|contains) (?:one|two|three|four|\d+) (?:entries|federations)|(?:neither|both) with an invite/i
         );
     });
 });

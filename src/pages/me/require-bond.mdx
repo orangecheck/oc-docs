@@ -84,8 +84,9 @@ requests. `orangecheck`'s `verify_session` only ever runs on a token. A
 `checkOcToken` and `verifyOcToken` check the token, not the floor, and not your
 list of ended sessions: a token the person ended passes them until it expires.
 If your site checks the token once and then keeps a session of its own, or none,
-as a sign-up check does, run that check inside `withOcAuth`. Checked another
-way, apply the floor at that moment with
+as a sign-up check does, run that check inside `withOcAuth` with
+`OC_PROJECT_KEY` and `OC_SIGNING_SECRET` set: without them it reads no list.
+Checked another way, apply the floor at that moment with
 [`checkSignInRule`](/sdk/me-client/server/functions/checkSignInRule) (me-client
 0.43.0 and later). Pass it the `session` that `checkOcToken` returned, as is,
 and your `projectKey`. It reads the rule as `withOcAuth` does and answers

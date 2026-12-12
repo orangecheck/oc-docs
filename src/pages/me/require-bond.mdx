@@ -81,13 +81,18 @@ requests. `orangecheck`'s `verify_session` only ever runs on a token. A
 `projectKey` that names no project gets `500 unknown_project_key` (me-client
 0.32 and later).
 
-`checkOcToken` and `verifyOcToken` check the token, not the floor. If your site
-checks the token once and then keeps a session of its own, apply the floor at
-that moment with
+`checkOcToken` and `verifyOcToken` check the token, not the floor, and not your
+list of ended sessions: a token the person ended passes them until it expires.
+If your site checks the token once and then keeps a session of its own, or none,
+as a sign-up check does, run that check inside `withOcAuth`. Checked another
+way, apply the floor at that moment with
 [`checkSignInRule`](/sdk/me-client/server/functions/checkSignInRule) (me-client
 0.43.0 and later). Pass it the `session` that `checkOcToken` returned, as is,
 and your `projectKey`. It reads the rule as `withOcAuth` does and answers
-`{ ok: true }`, or the status and body above.
+`{ ok: true }`, or the status and body above. Then ask the list of ended
+sessions too, as
+[if your own session replaces the token](/me/sdk#if-your-own-session-replaces-the-token)
+shows.
 
 ochk.io re-checks the coin when its last check is over ten minutes old, and
 every claim says when that was (`oc_bond.checked_at`). You can't ask for a fresh

@@ -3,6 +3,8 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { findDocsMeta } from '../components/docs/nav';
+
 const ME = join(__dirname, '..', 'pages', 'me');
 // The charter and the FAQ say it too, outside me/.
 const pages = [
@@ -47,6 +49,15 @@ describe('the reader pages use the plain words', () => {
         const text = read(f);
         expect(text).not.toMatch(/executor|identity key|guardian federation|settlement signer/i);
         expect(text).not.toMatch(/\b(?:accrued?|bring-up)\b/i);
+    });
+
+    // The nav blurb is the description a reader page serves (findDocsMeta), so it keeps them out too.
+    it.each(READER_PAGES)('%s serves a description in the plain words', (f) => {
+        const { description } = findDocsMeta(`/me/${f.replace(/\.mdx$/, '')}`);
+        expect(description).toBeTruthy();
+        expect(description).not.toMatch(
+            /executor|identity key|guardian federation|settlement signer|descriptor|envelope|graduation|M-of-N/i
+        );
     });
 
     it('glosses a federation on every reader page that names one', () => {

@@ -299,14 +299,14 @@ people who acted toward it. For a Connect account, that is a call with
 `consent: true` that reached ochk.io, or the person claiming the account. Both
 count while your project is still in test, so the account can be named once you
 go live. Before 12 December 2026 a consent sent in test did not count, and a
-claim counted nowhere: for such an account, send `consent: true` again. An event
-naming an account the project can't name is refused with `403 earner_not_member`
-(in test mode, `403 earner_not_project_owner` for anyone but you). One it can
-name, whose person never agreed, is refused with `403 connect_consent_required`.
-None of these records or charges an event. me.ochk.io checks consent with
-ochk.io, at most once a month for an account that has it. If that check cannot
-be made, the event gets `503 connect_state_unavailable`, also with no event
-recorded, so retry it later.
+claim counted nowhere: for such an account, send `consent: true` for it. An
+event naming an account the project can't name is refused with
+`403 earner_not_member` (in test mode, `403 earner_not_project_owner` for anyone
+but you). One it can name, whose person never agreed, is refused with
+`403 connect_consent_required`. None of these records or charges an event.
+me.ochk.io checks consent with ochk.io, at most once a month for an account that
+has it. If that check cannot be made, the event gets
+`503 connect_state_unavailable`, also with no event recorded, so retry it later.
 
 **A claim link.** When your signed-in user asks to claim, mint a link from your
 backend and send them to it:

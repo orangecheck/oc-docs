@@ -243,20 +243,23 @@ request.
 
 A live project names only someone who has acted toward it as its earner. That
 means a person who signed in on your verified domain with orangecheck, signed in
-from your app, granted your project a scope, or agreed to earn on an account
-your site made for them through Connect (`consent: true`). It also means the
-project's owner. A `user_address` naming anyone else answers
+from your app, granted your project a scope, agreed to earn on an account your
+site made for them through Connect (`consent: true`), or claimed that account.
+It also means the project's owner. A `user_address` naming anyone else answers
 `403 earner_not_member`, records no event and charges nothing. The person
-becomes one the first time they sign in on your verified domain while your
-project is live, so name people who have signed in there. Only what happens
-while the project is live counts: someone who signed in while it was in test
-becomes one at their first sign-in after you go live, and neither a Connect
-consent sent while it was in test nor a claim of a Connect account makes the
-person one. Someone who signed in before 25 October 2026 becomes one at their
-next sign-in. A request carrying the person's own sign-in token for your origin
-needs nothing more. A token minted for any other site, or a cookie, earns only
-for someone who has already acted toward your project; for anyone else it
-answers `403 earner_not_member`.
+becomes one the first time they sign in on your verified domain, so name people
+who have signed in there. Sign-ins on your verified domain count while your
+project is still in test, and so do Connect consents and claims: a test project
+names only you, but when you go live the people who did any of these are already
+members. Before 12 December 2026 none of them counted in test, and a claim
+counted nowhere: someone who signed in then becomes one at their next sign-in on
+your verified domain, and a Connect account given consent or claimed then
+becomes one when your site sends `consent: true` for it again. Someone who
+signed in before 25 October 2026 becomes one at their next sign-in. A request
+carrying the person's own sign-in token for your origin needs nothing more. A
+token minted for any other site, or a cookie, earns only for someone who has
+already acted toward your project; for anyone else it answers
+`403 earner_not_member`.
 
 | Method | Path                          | Purpose                                                                            |
 | ------ | ----------------------------- | ---------------------------------------------------------------------------------- |
@@ -389,7 +392,7 @@ Without the SDK, the header is
 | 402    | `escrow_depleted`                                        | Your balance cannot cover the event; sign-in is unaffected                                                         |
 | 403    | `domain_unverified`                                      | A live project whose domain is not verified                                                                        |
 | 403    | `earner_not_project_owner`                               | A test project's event names someone other than its owner                                                          |
-| 403    | `earner_not_member`                                      | A live project's event earns for someone who never signed in to it or granted it anything                          |
+| 403    | `earner_not_member`                                      | A live project's event earns for someone who never signed in to it, granted it a scope, or consented or claimed    |
 | 503    | `membership_unavailable`                                 | Whether the person may be named could not be read; no event was recorded, send it again                            |
 | 403    | `project_frozen`                                         | Frozen by the platform                                                                                             |
 | 403    | `connect_consent_required`                               | `user_address` names a Connect account made without the person agreeing to earn                                    |

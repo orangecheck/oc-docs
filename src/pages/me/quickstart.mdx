@@ -319,11 +319,11 @@ never refreshed: when it expires, they sign in again. To sign someone out, send
 `fetch('/api/auth/session', { method: 'DELETE' })`. The route clears the cookie,
 which signs them out of your site, then ends the token with
 [`revokeToken`](/me/sdk#ending-a-session), so orangecheck refuses it too. The
-cookie clears at once even when ending the token fails, and a token orangecheck
-did not end stays valid until it expires, 30 days at most. On the App Router,
-Express or Hono it is the same: read the `oc_session` cookie, clear it, then end
-that token. Signing out of ochk.io does not sign them out of your site. Once
-your server has your project key and signing secret, its list of ended sessions
+cookie clears even when ending the token fails, and a token orangecheck did not
+end stays valid until it expires, 30 days at most. On the App Router, Express or
+Hono it is the same: read the `oc_session` cookie, clear it, then end that
+token. Signing out of ochk.io does not sign them out of your site. Once your
+server has your project key and signing secret, its list of ended sessions
 carries each token ended at your origin and every session someone ended
 everywhere, and your server refuses either within about two minutes while it can
 read that list (see
@@ -632,9 +632,10 @@ Each records nothing and charges nothing:
   as yourself, or catch that error, until you go live.
 - A live project records events only for people who acted toward it, such as
   signing in on your verified domain. An event for anyone else rejects with 403
-  `earner_not_member`. Only what happens while the project is live counts: a
-  person who signed in while it was in test becomes one at their first sign-in
-  after you go live.
+  `earner_not_member`. Sign-ins on your verified domain count while the project
+  is still in test, so the people who signed in then can be named once you go
+  live. Someone who signed in during test before 12 December 2026 becomes one at
+  their next sign-in.
 - An event your project doesn't have rejects with 422 `event_not_enabled`.
 
 Details: [Paying your users](/me/paying-users).

@@ -82,6 +82,16 @@ const EXCERPTS = JSON.parse(
     readFileSync(join(__dirname, 'shipped-readers.json'), 'utf8')
 ) as Excerpt[];
 
+// Every page the list reads, named here so the feature map ties this test to each one.
+const EXCERPT_PAGES = [
+    'integration/native-sign-in',
+    'integration/reference',
+    'integration/sign-in-button',
+    'me/quickstart',
+    'me/sdk',
+    'sdk/python',
+];
+
 // ── the .md copies, read as mcp's markdown.ts reads them ────────────────────
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
@@ -210,6 +220,10 @@ describe('passages @orangecheck/mcp copies out of the .md copies', () => {
     const rows = EXCERPTS.flatMap((e) =>
         e.picks.map((pick) => ({ ...e, reader: e.readers.join(', '), pick }))
     );
+
+    it('reads only the pages named in this file', () => {
+        for (const e of EXCERPTS) expect(EXCERPT_PAGES, e.section).toContain(e.page);
+    });
 
     it('lists each pick as one code, text or whole-section read', () => {
         expect(EXCERPTS.length).toBeGreaterThan(0);

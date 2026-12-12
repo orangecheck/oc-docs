@@ -610,7 +610,7 @@
             "entry": "src/pages/integration/reference.mdx",
             "reach": "https://ochk.io/docs/integration/reference",
             "area": "integration",
-            "tests": []
+            "tests": ["src/__tests__/shipped-readers.test.ts"]
         },
         {
             "id": "page:/integration/sign-in-button",
@@ -618,7 +618,7 @@
             "entry": "src/pages/integration/sign-in-button.mdx",
             "reach": "https://ochk.io/docs/integration/sign-in-button",
             "area": "integration",
-            "tests": ["src/__tests__/llms.test.ts"]
+            "tests": ["src/__tests__/llms.test.ts", "src/__tests__/shipped-readers.test.ts"]
         },
         {
             "id": "page:/llms.txt",
@@ -1046,7 +1046,10 @@
             "entry": "src/pages/sdk/python.mdx",
             "reach": "https://ochk.io/docs/sdk/python",
             "area": "sdk",
-            "tests": ["src/__tests__/sign-out-samples.test.ts"]
+            "tests": [
+                "src/__tests__/shipped-readers.test.ts",
+                "src/__tests__/sign-out-samples.test.ts"
+            ]
         },
         {
             "id": "page:/sdks",
@@ -1078,7 +1081,10 @@
             "entry": "src/pages/sdk/python.mdx",
             "reach": "https://ochk.io/docs/sdks/python",
             "area": "sdk",
-            "tests": ["src/__tests__/sign-out-samples.test.ts"]
+            "tests": [
+                "src/__tests__/shipped-readers.test.ts",
+                "src/__tests__/sign-out-samples.test.ts"
+            ]
         },
         {
             "id": "page:/stamp",

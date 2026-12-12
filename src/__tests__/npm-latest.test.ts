@@ -2,22 +2,35 @@
 // box. It replays 2026-11-03: lock-core 1.5.0 was listed as latest at 21:16:25, and its
 // tarball still answered 404 when a docs check read it two minutes later. The wait
 // returns only once the tarball is served, gives up after 15 minutes, and never waits
-// for a version published more than an hour ago.
+// for a version published more than an hour ago. A registry read that fails on the
+// network or answers 5xx is tried again (2026-12-12, a runner's DNS); a tarball read
+// that fails on the network is waited out like a 404.
 import { describe, expect, it } from 'vitest';
 
 import { latestServed } from '../../scripts/npm-latest.mjs';
 
 const TARBALL = 'https://registry.npmjs.org/@orangecheck/lock-core/-/lock-core-1.5.0.tgz';
+const REGISTRY = 'https://registry.npmjs.org/@orangecheck%2flock-core';
+
+function dnsFailure() {
+    return new TypeError('fetch failed', {
+        cause: new Error('getaddrinfo ENOTFOUND registry.npmjs.org'),
+    });
+}
 
 function registry({
     published = '2026-11-03T21:16:25.536Z',
     servedFrom = Infinity,
-    status = 200,
+    statuses = [200],
+    headFails = 0,
     deprecated,
 }: {
     published?: string | null;
     servedFrom?: number;
-    status?: number;
+    // The registry's answer to each read in turn; the last one repeats.
+    statuses?: Array<number | 'ENOTFOUND'>;
+    // How many tarball reads fail on the network before the rest are answered.
+    headFails?: number;
     deprecated?: string;
 } = {}) {
     const start = Date.parse('2026-11-03T21:18:20Z');
@@ -35,9 +48,12 @@ function registry({
             if (init?.method === 'HEAD') {
                 expect(url).toBe(TARBALL);
                 heads.push(t);
+                if (heads.length <= headFails) throw dnsFailure();
                 return new Response(null, { status: t >= servedFrom ? 200 : 404 });
             }
             reads.push(url);
+            const status = statuses[Math.min(reads.length, statuses.length) - 1];
+            if (status === 'ENOTFOUND') throw dnsFailure();
             if (status !== 200) return new Response(null, { status });
             return new Response(JSON.stringify(doc), { status: 200 });
         },
@@ -60,7 +76,7 @@ describe('latestServed', () => {
             latest: '1.5.0',
             deprecated: undefined,
         });
-        expect(r.reads).toEqual(['https://registry.npmjs.org/@orangecheck%2flock-core']);
+        expect(r.reads).toEqual([REGISTRY]);
         // 404 at 21:18:20, :30, :50, 21:19:30, 21:20:50, then served at 21:22:50.
         expect(r.heads.map((h) => new Date(h).toISOString().slice(11, 19))).toEqual([
             '21:18:20',
@@ -101,16 +117,61 @@ describe('latestServed', () => {
         expect(r.heads).toEqual([]);
     });
 
-    it('answers null for a package npm does not have, and throws on any other refusal', async () => {
-        const missing = registry({ status: 404 });
+    it('answers null for a package npm does not have, and throws at once on any other refusal', async () => {
+        const missing = registry({ statuses: [404] });
         await expect(
             latestServed('@orangecheck/no-such-package', missing.deps)
         ).resolves.toBeNull();
+        expect(missing.reads).toHaveLength(1);
         expect(missing.heads).toEqual([]);
 
-        const down = registry({ status: 503 });
-        await expect(latestServed('@orangecheck/lock-core', down.deps)).rejects.toThrow(
-            'registry 503 for @orangecheck/lock-core'
+        const refused = registry({ statuses: [403] });
+        await expect(latestServed('@orangecheck/lock-core', refused.deps)).rejects.toThrow(
+            'registry 403 for @orangecheck/lock-core'
+        );
+        expect(refused.reads).toHaveLength(1);
+    });
+
+    it('tries a registry read again after a DNS failure and a 503', async () => {
+        const r = registry({
+            statuses: ['ENOTFOUND', 503, 200],
+            published: '2026-11-03T20:18:19Z',
+        });
+        await expect(latestServed('@orangecheck/lock-core', r.deps)).resolves.toEqual({
+            latest: '1.5.0',
+            deprecated: undefined,
+        });
+        expect(r.reads).toEqual([REGISTRY, REGISTRY, REGISTRY]);
+        expect(r.logs).toEqual([
+            `${REGISTRY}: getaddrinfo ENOTFOUND registry.npmjs.org, trying again in 5 s`,
+            `${REGISTRY}: HTTP 503, trying again in 10 s`,
+        ]);
+    });
+
+    it('gives up on a registry that answers 503 to every try, naming it', async () => {
+        const r = registry({ statuses: [503] });
+        await expect(latestServed('@orangecheck/lock-core', r.deps)).rejects.toThrow(
+            `${REGISTRY}: HTTP 503 on all 4 tries`
+        );
+        expect(r.reads).toHaveLength(4);
+    });
+
+    it('waits out a tarball read that fails on the network', async () => {
+        const r = registry({ servedFrom: 0, headFails: 2 });
+        await expect(latestServed('@orangecheck/lock-core', r.deps)).resolves.toEqual({
+            latest: '1.5.0',
+            deprecated: undefined,
+        });
+        expect(r.heads).toHaveLength(3);
+        expect(r.logs[0]).toBe(
+            '@orangecheck/lock-core@1.5.0 was published at 2026-11-03T21:16:25.536Z; npm failed to answer (getaddrinfo ENOTFOUND registry.npmjs.org) for its tarball, waiting 10 s'
+        );
+    });
+
+    it('names a network failure when the tarball read never succeeds', async () => {
+        const r = registry({ headFails: Infinity });
+        await expect(latestServed('@orangecheck/lock-core', r.deps)).rejects.toThrow(
+            `npm still failed to answer (getaddrinfo ENOTFOUND registry.npmjs.org) for ${TARBALL}`
         );
     });
 });

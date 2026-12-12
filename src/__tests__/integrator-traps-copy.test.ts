@@ -16,6 +16,7 @@ describe('the docs warn against disabling the sign-in button during its click', 
             page.indexOf('## While it works'),
             page.indexOf("## When it doesn't sign in")
         );
+        expect(section).toContain('That includes a `disabled` set during the click itself.');
         expect(section).toContain(
             'A wrapper that disables the button or swaps it out from `onClickCapture`, or disables or covers it from `pointerdown`, acts before the click reaches it'
         );

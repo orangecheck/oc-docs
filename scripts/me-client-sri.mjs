@@ -15,6 +15,8 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { fetchBytes } from './fetch-bytes.mjs';
+
 const FILES = ['button-auto.mjs', 'button.css'];
 const root = new URL('..', import.meta.url).pathname;
 const pkg = join(root, 'node_modules/@orangecheck/me-client');
@@ -28,9 +30,7 @@ const integrity = Object.fromEntries(
 
 if (process.argv.includes('--check-cdn')) {
     for (const f of FILES) {
-        const r = await fetch(`${base}/${f}`);
-        if (!r.ok) throw new Error(`${base}/${f}: HTTP ${r.status}`);
-        if (sri(Buffer.from(await r.arrayBuffer())) !== integrity[f]) {
+        if (sri(await fetchBytes(`${base}/${f}`)) !== integrity[f]) {
             throw new Error(`jsDelivr serves other bytes for ${f} than npm's me-client ${version}`);
         }
     }

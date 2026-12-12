@@ -240,6 +240,13 @@ Both appearances read these:
 - When the window closes, the button is ready again, and `onOutcome` says why.
   See [when it doesn't sign in](#when-it-doesnt-sign-in).
 - A button you set `disabled` never opens a window.
+- That includes a `disabled` set during the click itself. A wrapper that
+  disables the button or swaps it out from `onClickCapture`, or disables or
+  covers it from `pointerdown`, acts before the click reaches it: no window
+  opens, and nothing is logged. The button shows its own busy state, so it needs
+  no overlay. If you want one, start it from `onOutcome`, from `onSignedIn`, or
+  from a wrapper's bubbling `onClick`, which runs after the button has opened
+  the window.
 
 ## When it doesn't sign in
 

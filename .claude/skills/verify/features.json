@@ -74,7 +74,7 @@
             "entry": "src/pages/index.mdx",
             "reach": "https://ochk.io/docs/",
             "area": "home",
-            "tests": []
+            "tests": ["src/__tests__/internal-links.test.ts"]
         },
         {
             "id": "page:/404",
@@ -580,6 +580,7 @@
             "reach": "https://ochk.io/docs/integration",
             "area": "integration",
             "tests": [
+                "src/__tests__/integrator-traps-copy.test.ts",
                 "src/__tests__/llms.test.ts",
                 "src/__tests__/native-sign-in-samples.test.ts",
                 "src/__tests__/session-audience.test.ts",
@@ -611,7 +612,8 @@
             "area": "integration",
             "tests": [
                 "src/__tests__/session-audience.test.ts",
-                "src/__tests__/shipped-readers.test.ts"
+                "src/__tests__/shipped-readers.test.ts",
+                "src/__tests__/native-sign-in-samples.test.ts"
             ]
         },
         {
@@ -628,7 +630,12 @@
             "entry": "src/pages/integration/sign-in-button.mdx",
             "reach": "https://ochk.io/docs/integration/sign-in-button",
             "area": "integration",
-            "tests": ["src/__tests__/llms.test.ts", "src/__tests__/shipped-readers.test.ts"]
+            "tests": [
+                "src/__tests__/llms.test.ts",
+                "src/__tests__/shipped-readers.test.ts",
+                "src/__tests__/sign-in-button-sri.test.ts",
+                "src/__tests__/integrator-traps-copy.test.ts"
+            ]
         },
         {
             "id": "page:/llms.txt",
@@ -636,7 +643,7 @@
             "entry": "scripts/gen-llms.mjs",
             "reach": "/llms.txt, /llms-full.txt and /<route>.md for every page, written by the build",
             "area": "site",
-            "tests": ["src/__tests__/llms.test.ts"]
+            "tests": ["src/__tests__/llms.test.ts", "src/__tests__/shipped-readers.test.ts"]
         },
         {
             "id": "page:/lock",
@@ -738,9 +745,10 @@
             "reach": "https://ochk.io/docs/me",
             "area": "me",
             "tests": [
-                "src/components/docs/DocsFrame.test.tsx",
                 "src/__tests__/backing-copy.test.ts",
+                "src/components/docs/DocsFrame.test.tsx",
                 "src/__tests__/federation-state-copy.test.ts",
+                "src/__tests__/integrator-traps-copy.test.ts",
                 "src/__tests__/llms.test.ts",
                 "src/__tests__/native-sign-in-samples.test.ts",
                 "src/__tests__/project-key-copy.test.ts",
@@ -755,7 +763,10 @@
             "entry": "src/pages/me/api.mdx",
             "reach": "https://ochk.io/docs/me/api",
             "area": "me",
-            "tests": ["src/components/docs/DocsFrame.test.tsx"]
+            "tests": [
+                "src/__tests__/project-key-copy.test.ts",
+                "src/components/docs/DocsFrame.test.tsx"
+            ]
         },
         {
             "id": "page:/me/balance-statement",
@@ -795,7 +806,7 @@
             "entry": "src/pages/me/glossary.mdx",
             "reach": "https://ochk.io/docs/me/glossary",
             "area": "me",
-            "tests": []
+            "tests": ["src/__tests__/backing-copy.test.ts"]
         },
         {
             "id": "page:/me/integrations",
@@ -863,7 +874,8 @@
                 "src/__tests__/llms.test.ts",
                 "src/__tests__/session-audience.test.ts",
                 "src/__tests__/shipped-readers.test.ts",
-                "src/__tests__/sign-out-samples.test.ts"
+                "src/__tests__/sign-out-samples.test.ts",
+                "src/__tests__/integrator-traps-copy.test.ts"
             ]
         },
         {
@@ -1378,6 +1390,7 @@
             "area": "redirects",
             "tests": [
                 "src/__tests__/inline-scripts.test.ts",
+                "src/__tests__/internal-links.test.ts",
                 "src/__tests__/moved-pages.test.ts",
                 "src/__tests__/rewrites.test.ts"
             ]
@@ -1390,6 +1403,7 @@
             "area": "redirects",
             "tests": [
                 "src/__tests__/inline-scripts.test.ts",
+                "src/__tests__/internal-links.test.ts",
                 "src/__tests__/moved-pages.test.ts",
                 "src/__tests__/rewrites.test.ts"
             ]

@@ -110,7 +110,10 @@ export default function SignIn(): ReactElement {
 }
 ```
 
-The button keeps your class and adds the orangecheck mark.
+The button keeps your class and adds the orangecheck mark. It shows its own busy
+state while the window is open. A wrapper that disables it, swaps it out or
+covers it as the click starts can drop the click, and then no window opens
+([while it works](/integration/sign-in-button#while-it-works)).
 [The sign-in button](/integration/sign-in-button) has its props, the plain-HTML
 version and the rules for its words.
 
@@ -333,6 +336,12 @@ carries each token ended at your origin and every session someone ended
 everywhere, and your server refuses either within about two minutes while it can
 read that list (see
 [when someone ends every session](/me/sdk#when-someone-ends-every-session)).
+
+This step's cookie and its sign-out are for a site whose session is the token.
+If your own session replaces the token, your server keeps no token: it ends the
+token right after the exchange, so sign-out ends only your own session, and the
+list reaches that session through the `rh`, `aud` and `iat` it keeps
+([if your own session replaces the token](/me/sdk#if-your-own-session-replaces-the-token)).
 
 `@orangecheck/auth-client` is for orangecheck's own sites; integrators use
 me-client. Its `<OcSignIn>` and `<OcSessionProvider>` work only on `*.ochk.io`

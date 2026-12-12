@@ -564,7 +564,7 @@ export const DOCS_NAV: DocsSection[] = [
             {
                 href: '/me/balance-statement',
                 label: 'Balance statement',
-                blurb: "A signed copy of the balance orangecheck's ledger records for you. Anyone can check it offline.",
+                blurb: "A signed copy of the balance orangecheck's ledger records for you. Anyone can check it offline against the key me.ochk.io publishes.",
             },
             {
                 href: '/me/glossary',

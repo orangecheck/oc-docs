@@ -132,6 +132,7 @@
             "area": "agent",
             "tests": [
                 "src/__tests__/llms.test.ts",
+                "src/__tests__/session-audience.test.ts",
                 "src/__tests__/shipped-readers.test.ts",
                 "src/__tests__/sign-out-samples.test.ts"
             ]
@@ -280,6 +281,7 @@
             "area": "attest",
             "tests": [
                 "src/__tests__/llms.test.ts",
+                "src/__tests__/session-audience.test.ts",
                 "src/__tests__/shipped-readers.test.ts",
                 "src/__tests__/sign-out-samples.test.ts"
             ]
@@ -388,6 +390,7 @@
             "area": "chat",
             "tests": [
                 "src/__tests__/llms.test.ts",
+                "src/__tests__/session-audience.test.ts",
                 "src/__tests__/shipped-readers.test.ts",
                 "src/__tests__/sign-out-samples.test.ts"
             ]
@@ -472,6 +475,7 @@
             "area": "cosign",
             "tests": [
                 "src/__tests__/llms.test.ts",
+                "src/__tests__/session-audience.test.ts",
                 "src/__tests__/shipped-readers.test.ts",
                 "src/__tests__/sign-out-samples.test.ts"
             ]
@@ -548,6 +552,7 @@
             "area": "getting-started",
             "tests": [
                 "src/__tests__/llms.test.ts",
+                "src/__tests__/session-audience.test.ts",
                 "src/__tests__/shipped-readers.test.ts",
                 "src/__tests__/sign-out-samples.test.ts"
             ]
@@ -576,6 +581,8 @@
             "area": "integration",
             "tests": [
                 "src/__tests__/llms.test.ts",
+                "src/__tests__/native-sign-in-samples.test.ts",
+                "src/__tests__/session-audience.test.ts",
                 "src/__tests__/shipped-readers.test.ts",
                 "src/__tests__/sign-in-button-sri.test.ts"
             ]
@@ -602,7 +609,10 @@
             "entry": "src/pages/integration/native-sign-in.mdx",
             "reach": "https://ochk.io/docs/integration/native-sign-in",
             "area": "integration",
-            "tests": ["src/__tests__/shipped-readers.test.ts"]
+            "tests": [
+                "src/__tests__/session-audience.test.ts",
+                "src/__tests__/shipped-readers.test.ts"
+            ]
         },
         {
             "id": "page:/integration/reference",
@@ -692,6 +702,7 @@
             "area": "lock",
             "tests": [
                 "src/__tests__/llms.test.ts",
+                "src/__tests__/session-audience.test.ts",
                 "src/__tests__/shipped-readers.test.ts",
                 "src/__tests__/sign-out-samples.test.ts"
             ]
@@ -731,7 +742,9 @@
                 "src/__tests__/backing-copy.test.ts",
                 "src/__tests__/federation-state-copy.test.ts",
                 "src/__tests__/llms.test.ts",
+                "src/__tests__/native-sign-in-samples.test.ts",
                 "src/__tests__/project-key-copy.test.ts",
+                "src/__tests__/session-audience.test.ts",
                 "src/__tests__/shipped-readers.test.ts",
                 "src/__tests__/sign-out-samples.test.ts"
             ]
@@ -848,6 +861,7 @@
             "area": "me",
             "tests": [
                 "src/__tests__/llms.test.ts",
+                "src/__tests__/session-audience.test.ts",
                 "src/__tests__/shipped-readers.test.ts",
                 "src/__tests__/sign-out-samples.test.ts"
             ]
@@ -858,7 +872,7 @@
             "entry": "src/pages/me/require-bond.mdx",
             "reach": "https://ochk.io/docs/me/require-bond",
             "area": "me",
-            "tests": []
+            "tests": ["src/__tests__/session-audience.test.ts"]
         },
         {
             "id": "page:/me/sdk",
@@ -867,6 +881,7 @@
             "reach": "https://ochk.io/docs/me/sdk",
             "area": "me",
             "tests": [
+                "src/__tests__/session-audience.test.ts",
                 "src/__tests__/shipped-readers.test.ts",
                 "src/__tests__/sign-out-samples.test.ts"
             ]
@@ -927,6 +942,7 @@
             "area": "pledge",
             "tests": [
                 "src/__tests__/llms.test.ts",
+                "src/__tests__/session-audience.test.ts",
                 "src/__tests__/shipped-readers.test.ts",
                 "src/__tests__/sign-out-samples.test.ts"
             ]
@@ -1020,6 +1036,7 @@
             "tests": [
                 "src/__tests__/internal-links.test.ts",
                 "src/__tests__/llms.test.ts",
+                "src/__tests__/session-audience.test.ts",
                 "src/__tests__/shipped-readers.test.ts",
                 "src/__tests__/sign-out-samples.test.ts"
             ]
@@ -1047,8 +1064,10 @@
             "reach": "https://ochk.io/docs/sdk/python",
             "area": "sdk",
             "tests": [
+                "src/__tests__/session-audience.test.ts",
                 "src/__tests__/shipped-readers.test.ts",
-                "src/__tests__/sign-out-samples.test.ts"
+                "src/__tests__/sign-out-samples.test.ts",
+                "src/__tests__/native-sign-in-samples.test.ts"
             ]
         },
         {
@@ -1082,6 +1101,8 @@
             "reach": "https://ochk.io/docs/sdks/python",
             "area": "sdk",
             "tests": [
+                "src/__tests__/native-sign-in-samples.test.ts",
+                "src/__tests__/session-audience.test.ts",
                 "src/__tests__/shipped-readers.test.ts",
                 "src/__tests__/sign-out-samples.test.ts"
             ]
@@ -1150,6 +1171,7 @@
             "area": "stamp",
             "tests": [
                 "src/__tests__/llms.test.ts",
+                "src/__tests__/session-audience.test.ts",
                 "src/__tests__/shipped-readers.test.ts",
                 "src/__tests__/sign-out-samples.test.ts"
             ]
@@ -1226,6 +1248,7 @@
             "area": "vault",
             "tests": [
                 "src/__tests__/llms.test.ts",
+                "src/__tests__/session-audience.test.ts",
                 "src/__tests__/shipped-readers.test.ts",
                 "src/__tests__/sign-out-samples.test.ts"
             ]
@@ -1286,6 +1309,7 @@
             "area": "vote",
             "tests": [
                 "src/__tests__/llms.test.ts",
+                "src/__tests__/session-audience.test.ts",
                 "src/__tests__/shipped-readers.test.ts",
                 "src/__tests__/sign-out-samples.test.ts"
             ]

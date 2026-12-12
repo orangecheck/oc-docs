@@ -254,12 +254,11 @@ names only you, but when you go live the people who did any of these are already
 members. Before 12 December 2026 none of them counted in test, and a claim
 counted nowhere: someone who signed in then becomes one at their next sign-in on
 your verified domain, and a Connect account given consent or claimed then
-becomes one when your site sends `consent: true` for it again. Someone who
-signed in before 25 October 2026 becomes one at their next sign-in. A request
-carrying the person's own sign-in token for your origin needs nothing more. A
-token minted for any other site, or a cookie, earns only for someone who has
-already acted toward your project; for anyone else it answers
-`403 earner_not_member`.
+becomes one when your site sends `consent: true` for it. Someone who signed in
+before 25 October 2026 becomes one at their next sign-in. A request carrying the
+person's own sign-in token for your origin needs nothing more. A token minted
+for any other site, or a cookie, earns only for someone who has already acted
+toward your project; for anyone else it answers `403 earner_not_member`.
 
 | Method | Path                          | Purpose                                                                            |
 | ------ | ----------------------------- | ---------------------------------------------------------------------------------- |

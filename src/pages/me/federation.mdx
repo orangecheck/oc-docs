@@ -8,10 +8,10 @@ export const metadata = {
 
 > **Status: this is the design, not today.** A federation is a group of
 > guardians who hold bitcoin together, so moving it takes several of them
-> agreeing. No federation is connected to ochk.app on the real Bitcoin network.
-> [`/api/federations`](https://me.ochk.io/api/federations) is the
-> machine-readable answer. It lists two entries, neither with an invite, so no
-> client can join one: `oc-me-v1`, recruiting, with no guardians yet, and
+> agreeing. No federation with guardians is connected to ochk.app on the real
+> Bitcoin network. [`/api/federations`](https://me.ochk.io/api/federations) is
+> the machine-readable answer. It lists two entries, neither with an invite, so
+> no client can join one: `oc-me-v1`, recruiting, with no guardians yet, and
 > `oc-testnet-v1`, a test federation on testnet that orangecheck runs with a
 > single key. **While it is in testing, orangecheck holds every user's earned
 > balance and is the party that moves it.** That is a stage, deliberately:
@@ -26,8 +26,8 @@ as ecash it can spend, until it pays you out to a Lightning wallet you choose.
 The payout server sends payouts and holds the key that signs the record of each
 payment in or out; with a federation, it pays from the ecash it holds, and the
 Lightning service that carries each payment (a gateway) only passes it on. None
-of that is in force: no federation is connected to ochk.app on the real Bitcoin
-network.
+of that is in force: no federation with guardians is connected to ochk.app on
+the real Bitcoin network.
 
 If you run a guardian, read the [operator runbook](/me/operator/runbook). If
 you're a user, this page is enough.
@@ -175,15 +175,15 @@ never where your sats sit. Sat-earning continues unchanged.
 
 ## Current state
 
-No federation is connected to ochk.app on the real Bitcoin network, and the
-browser-side Fedimint client that would have joined one was removed from
-`oc-me-web` in September 2026 — it could only ever reach its own error path, and
-code that demonstrates a money movement which cannot happen reads as a feature
-someone forgot to link up. The production guardians that once ran this were torn
-down in July 2026. Federations with guardians run today only on the
-[test stack](/me/operator/test-stack), on a practice Bitcoin network (mutinynet,
-a signet), where nothing is real money. Who will run the production guardians is
-not decided yet.
+No federation with guardians is connected to ochk.app on the real Bitcoin
+network, and the browser-side Fedimint client that would have joined one was
+removed from `oc-me-web` in September 2026 — it could only ever reach its own
+error path, and code that demonstrates a money movement which cannot happen
+reads as a feature someone forgot to link up. The production guardians that once
+ran this were torn down in July 2026. Federations with guardians run today only
+on the [test stack](/me/operator/test-stack), on a practice Bitcoin network
+(mutinynet, a signet), where nothing is real money. Who will run the production
+guardians is not decided yet.
 
 So today orangecheck holds what you earn. There is no stored balance to hold,
 strictly speaking — it is recomputed from the signed receipts of your billed

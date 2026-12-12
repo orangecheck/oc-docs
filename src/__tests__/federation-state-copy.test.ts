@@ -12,18 +12,23 @@ const read = (f: string) =>
 
 // Federations with guardians run on the test stack, so "none is connected" is
 // true of the real Bitcoin network only, and every page that says it names that.
+// A one-key rail with no guardians can be connected there for a bounded test, so
+// each also says the federations it means have guardians.
 describe('where the docs say no federation is connected', () => {
-    it('each one says on the real Bitcoin network', () => {
+    it('each one says on the real Bitcoin network, and with guardians', () => {
         const said = pages.flatMap((f) =>
             // A sentence ends at a full stop before a space, so ochk.app stays inside one.
             [
                 ...read(f).matchAll(
-                    /no (?:guardian )?federation is (?:bound|connected).*?\.(?=\s|$)/gi
+                    /no (?:guardian )?federation (?:with guardians )?is (?:bound|connected).*?\.(?=\s|$)/gi
                 ),
             ].map((m) => `${f}: ${m[0]}`)
         );
         expect(said.length).toBeGreaterThanOrEqual(6);
-        for (const s of said) expect(s).toMatch(/ on the real Bitcoin network/);
+        for (const s of said) {
+            expect(s).toMatch(/ on the real Bitcoin network/);
+            expect(s).toMatch(/guardian federation|federation with guardians/i);
+        }
     });
 });
 

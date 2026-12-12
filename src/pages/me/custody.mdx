@@ -1,17 +1,17 @@
 export const metadata = {
     title: 'ochk.app · Custody contract',
     description:
-        'Federation custody descriptor schema, the M-of-N envelope for moving to your own keys (graduation, in the spec), guardian rotation. Maps the v1.2-draft-1 oc-attest extension to the ochk.app product surface. Not live yet: no federation is connected on the real Bitcoin network, and orangecheck holds what users earn while the system is in testing.',
+        'Federation custody descriptor schema, the M-of-N envelope for moving to your own keys (graduation, in the spec), guardian rotation. Maps the v1.2-draft-1 oc-attest extension to the ochk.app product surface. Not live yet: no federation with guardians is connected on the real Bitcoin network, and orangecheck holds what users earn while the system is in testing.',
 };
 
 # ochk.app · Custody contract
 
 > **Status: this is the design, not today.** A federation is a group of
 > guardians who hold bitcoin together, so moving it takes several of them
-> agreeing. No federation is connected to ochk.app on the real Bitcoin network.
-> [`/api/federations`](https://me.ochk.io/api/federations) is the
-> machine-readable answer. It lists two entries, neither with an invite, so no
-> client can join one: `oc-me-v1`, recruiting, with no guardians yet, and
+> agreeing. No federation with guardians is connected to ochk.app on the real
+> Bitcoin network. [`/api/federations`](https://me.ochk.io/api/federations) is
+> the machine-readable answer. It lists two entries, neither with an invite, so
+> no client can join one: `oc-me-v1`, recruiting, with no guardians yet, and
 > `oc-testnet-v1`, a test federation on testnet that orangecheck runs with a
 > single key. **While it is in testing, orangecheck holds every user's earned
 > balance and is the party that moves it.** That is a stage, deliberately:
@@ -53,11 +53,11 @@ could only ever reach its own error path.
 
 ## Three places your sats could go
 
-|                                          | how it works                                                                                                        | live today?                                                                                                                      |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| **federation custody** (the destination) | guardians collectively hold the bitcoin. orangecheck's payout server pays you out to a Lightning wallet you choose. | no. no federation is connected on the real Bitcoin network, so no client can join one — `/api/federations` publishes that state. |
-| **fedimint client**                      | sweep to a fedimint federation you trust more (your community's, your country's, your own).                         | no. ochk.app has no browser-side Fedimint client, so a connected federation would not open this either.                          |
-| **self-custody**                         | sweep to any BIP-322-capable Bitcoin wallet (UniSat, Xverse, Leather, Sparrow, hardware wallet). only you can sign. | sign-in is live (in-place, no redirect) and the signing key is yours. the sat sweep is not built.                                |
+|                                          | how it works                                                                                                        | live today?                                                                                                                                     |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| **federation custody** (the destination) | guardians collectively hold the bitcoin. orangecheck's payout server pays you out to a Lightning wallet you choose. | no. no federation with guardians is connected on the real Bitcoin network, so no client can join one — `/api/federations` publishes that state. |
+| **fedimint client**                      | sweep to a fedimint federation you trust more (your community's, your country's, your own).                         | no. ochk.app has no browser-side Fedimint client, so a connected federation would not open this either.                                         |
+| **self-custody**                         | sweep to any BIP-322-capable Bitcoin wallet (UniSat, Xverse, Leather, Sparrow, hardware wallet). only you can sign. | sign-in is live (in-place, no redirect) and the signing key is yours. the sat sweep is not built.                                               |
 
 None of these is the `signing_method` on your session. That claim says only who
 holds your signing key: `bip322` once a BIP-322-verified Bitcoin address is

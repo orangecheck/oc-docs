@@ -21,7 +21,8 @@ const prose = (text: string) =>
         .split(/\n\s*\n/)
         .map((para) => para.split(/\s+/).join(' ').trim());
 
-const CHECK_ONCE = /\b(?:check|checks|checked|verify|verifies) (?:the|a|that) token once\b/i;
+const CHECK_ONCE =
+    /\b(?:check|checks|checked|verify|verifies) (?:the|a|that)(?: [\w-]+){0,2} token once\b/i;
 const SDK_EXCHANGE = '/me/sdk#if-your-own-session-replaces-the-token';
 
 describe('pages that check a token once name the list of ended sessions', () => {
@@ -52,6 +53,10 @@ describe('pages that check a token once name the list of ended sessions', () => 
         );
         expect(para).toContain(SDK_EXCHANGE);
         expect(para).toContain('inside `withOcAuth`');
+        // withOcAuth asks the list only with both server values set.
+        expect(para).toMatch(
+            /inside `withOcAuth` with `OC_PROJECT_KEY` and `OC_SIGNING_SECRET` set: without them it reads no list/
+        );
         // Checked another way, the floor alone is not enough: the list is asked after it.
         const after = para!.slice(para!.indexOf('checkSignInRule'));
         expect(after).toMatch(/ask the list of ended sessions/);

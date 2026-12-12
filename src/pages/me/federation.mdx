@@ -66,8 +66,8 @@ Specifically:
    operator holding several seats counts once.
 6. **A Lightning gateway run by someone other than orangecheck.**
 7. **orangecheck holds no seat.**
-8. **Operators that are separate legal entities in 3 or more countries**, as a
-   signed independence attestation states.
+8. **Operators that are separate legal entities in 3 or more places with their
+   own laws**, as a signed independence attestation states.
 9. **An on-chain way out written into the charter**: its canonical bytes commit
    that every user can withdraw on-chain.
 10. **A fresh independence attestation**: no more than 30 days old, with a
@@ -77,14 +77,14 @@ Specifically:
 known. The seat count (1), the threshold (2) and the charter's hash and
 signatures (4, 5) are read from the federation's published record. A distinct
 key per seat (3) is a count of the published list of guardians until every seat
-has proved its key. Separate legal entities and countries (8) rest on a signed
-attestation, which cannot show that one person does not hold several keys, and
-(10) is its age. The exit clause (9) counts once a valid charter hash is
-recorded, since a charter made through the portal carries it. The gateway check
-(6) is not read from anything yet: it reads "orangecheck runs it today". And (7)
-counts as unmet until every seat is filled, every seat has proved its key and
-none is orangecheck's; even then it is declared, not proven, since nothing
-published shows who is behind a key.
+has proved its key. Separate legal entities and places with their own laws (8)
+rest on a signed attestation, which cannot show that one person does not hold
+several keys, and (10) is its age. The exit clause (9) counts once a valid
+charter hash is recorded, since a charter made through the portal carries it.
+The gateway check (6) is not read from anything yet: it reads "orangecheck runs
+it today". And (7) counts as unmet until every seat is filled, every seat has
+proved its key and none is orangecheck's; even then it is declared, not proven,
+since nothing published shows who is behind a key.
 
 A live federation's guardians also have to keep running. Each guardian's kit
 posts a signed note that it is running (a runtime attestation) every 5 minutes,

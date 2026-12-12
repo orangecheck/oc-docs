@@ -265,10 +265,12 @@ answers `403 earner_not_member`.
 
 Outside the project's [pay periods](/me/paying-users) both answer `200` with
 `earned: false` (`not_paying` per event in a batch) and record no event. Who
-earns and whether your project has the event are checked before that, so
-`403 earner_not_project_owner`, `403 earner_not_member` and
-`422 event_not_enabled` answer even while paying is Off. Paying users is
-optional. An event that pays nobody, other than a preview, answers `200` with
+earns and whether your project has the event are checked before that, so these
+answer even while paying is Off. `403 earner_not_project_owner` and
+`403 earner_not_member` refuse the whole call, on both endpoints. An event your
+project hasn't turned on answers `422 event_not_enabled` on the single endpoint,
+and gets a `rejected` entry with that code in a batch. Paying users is optional.
+An event that pays nobody, other than a preview, answers `200` with
 `earned: false`, `reason: not_billed` and the event: a test project's event,
 however it was billed, or one in preview from a project with no preview credit
 yet. A test project's event never earns. A live project's event billed from its

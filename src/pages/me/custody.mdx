@@ -1,22 +1,24 @@
 export const metadata = {
     title: 'ochk.app · Custody contract',
     description:
-        'Federation custody descriptor schema, M-of-N graduation envelopes, guardian rotation. Maps the v1.2-draft-1 oc-attest extension to the ochk.app product surface. Not live yet: no federation is bound and orangecheck holds user balances during bring-up.',
+        'Federation custody descriptor schema, the M-of-N envelope for moving to your own keys (graduation, in the spec), guardian rotation. Maps the v1.2-draft-1 oc-attest extension to the ochk.app product surface. Not live yet: no federation is connected on the real Bitcoin network, and orangecheck holds what users earn while the system is in testing.',
 };
 
 # ochk.app · Custody contract
 
-> **Status: this is the design, not today.** No guardian federation is bound in
-> production. [`/api/federations`](https://me.ochk.io/api/federations) is the
+> **Status: this is the design, not today.** A federation is a group of
+> guardians who hold bitcoin together, so moving it takes several of them
+> agreeing. No federation is connected to ochk.app on the real Bitcoin network.
+> [`/api/federations`](https://me.ochk.io/api/federations) is the
 > machine-readable answer. It lists two entries, neither with an invite, so no
-> client can join one: `oc-me-v1`, recruiting with no guardian seats, and
-> `oc-testnet-v1`, a single-key test federation on testnet that orangecheck
-> operates. **While it is in testing, orangecheck holds every user's accrued
+> client can join one: `oc-me-v1`, recruiting, with no guardians yet, and
+> `oc-testnet-v1`, a test federation on testnet that orangecheck runs with a
+> single key. **While it is in testing, orangecheck holds every user's earned
 > balance and is the party that moves it.** That is a stage, deliberately:
 > orangecheck operates every role until independent operators take them. Read
-> the descriptor schema, graduation envelope and rotation rules below as the
-> protocol's custody contract, and [ochk.app/custody](https://ochk.app/custody)
-> as the present tense.
+> the descriptor schema, the envelope for moving to your own keys and the
+> rotation rules below as the protocol's custody contract, and
+> [ochk.app/custody](https://ochk.app/custody) as the present tense.
 
 **In ochk.app's design, guardians hold the bitcoin and your earned sats reach
 you as a payout to a Lightning wallet you choose.** This page is the user-facing
@@ -31,30 +33,31 @@ and real on the BIP-322 path — that key never reaches OC. Self-custody of your
 
 ## What federation custody means in ochk.app
 
-Once a federation is bound, an M-of-N guardian set holds the bitcoin, and no
-single guardian can move it. orangecheck's executor holds your claim on it as
-ecash and pays you out to a Lightning wallet you choose; that payout is how your
-sats reach keys you hold. No app pays real sats yet, and
+Once a federation is connected to ochk.app, its guardians hold the bitcoin, any
+M of the N signing together (M-of-N), and no single guardian can move it.
+orangecheck's payout server holds your claim on it, as ecash it can spend, and
+pays you out to a Lightning wallet you choose; that payout is how your sats
+reach keys you hold. No app pays real sats yet, and
 [ochk.app/custody](https://ochk.app/custody) shows who holds each role today.
 
 The protocol's custody contract also describes recovery by re-proving your email
 and a sweep of your sats to a BIP-322 wallet. ochk.app builds neither.
 
 None of that is in force for real bitcoin. The production guardians that once
-ran this were torn down in July 2026. Guardian federations run today only on the
-[test stack](/me/operator/test-stack), on mutinynet, a signet: every seat so far
-is on hardware orangecheck provisions, and nothing there is real money. The
-browser-side Fedimint client that would have joined a federation was removed
-from `oc-me-web` in September 2026 — it could only ever reach its own error
-path.
+ran this were torn down in July 2026. Federations with guardians run today only
+on the [test stack](/me/operator/test-stack), on a practice Bitcoin network
+(mutinynet, a signet): every guardian so far runs on hardware orangecheck sets
+up, and nothing there is real money. The browser-side Fedimint client that would
+have joined a federation was removed from `oc-me-web` in September 2026 — it
+could only ever reach its own error path.
 
-## The three options at threshold
+## Three places your sats could go
 
-|                                          | how it works                                                                                                        | live today?                                                                                         |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| **federation custody** (the destination) | guardians collectively hold the bitcoin. orangecheck's executor pays you out to a Lightning wallet you choose.      | no. no federation is bound, so no client can join one — `/api/federations` publishes that state.    |
-| **fedimint client**                      | sweep to a fedimint federation you trust more (your community's, your country's, your own).                         | no. ochk.app has no browser-side Fedimint client, so a bound federation would not open this either. |
-| **self-custody**                         | sweep to any BIP-322-capable Bitcoin wallet (UniSat, Xverse, Leather, Sparrow, hardware wallet). only you can sign. | sign-in is live (in-place, no redirect) and the signing key is yours. the sat sweep is not built.   |
+|                                          | how it works                                                                                                        | live today?                                                                                                                      |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| **federation custody** (the destination) | guardians collectively hold the bitcoin. orangecheck's payout server pays you out to a Lightning wallet you choose. | no. no federation is connected on the real Bitcoin network, so no client can join one — `/api/federations` publishes that state. |
+| **fedimint client**                      | sweep to a fedimint federation you trust more (your community's, your country's, your own).                         | no. ochk.app has no browser-side Fedimint client, so a connected federation would not open this either.                          |
+| **self-custody**                         | sweep to any BIP-322-capable Bitcoin wallet (UniSat, Xverse, Leather, Sparrow, hardware wallet). only you can sign. | sign-in is live (in-place, no redirect) and the signing key is yours. the sat sweep is not built.                                |
 
 None of these is the `signing_method` on your session. That claim says only who
 holds your signing key: `bip322` once a BIP-322-verified Bitcoin address is
@@ -65,12 +68,13 @@ and where your sats sit never changes it.
 The protocol accommodates the round-trip back to federation custody via
 attestation re-issuance under the new custody descriptor.
 
-## Graduation envelope
+## The envelope for moving to your own keys
 
-Per the v1.2-draft-1 oc-attest extension, graduation publishes an envelope
-carrying both an M-of-N guardian quorum sig (federation releases custody) and a
-self-key sig (you prove you hold the key now). The envelope is anchored to a
-bitcoin block via OpenTimestamps so any verifier can confirm graduation happened
+Per the v1.2-draft-1 oc-attest extension, moving an address to its own keys
+(graduation, in the spec) publishes an envelope carrying both the signatures of
+M of the N guardians (the federation releasing custody) and a signature by the
+address's own key (you prove you hold the key now). The envelope is anchored to
+a bitcoin block via OpenTimestamps so any verifier can confirm the move happened
 at a specific time.
 
 ```json
@@ -90,12 +94,12 @@ at a specific time.
 }
 ```
 
-| Field             | Rule                                                                                                    |
-| ----------------- | ------------------------------------------------------------------------------------------------------- |
-| `from_federation` | Content hash of the federation custody descriptor releasing the address.                                |
-| `to`              | `"single-key"` (graduating to BIP-322). A move to a new descriptor is a [rotation](#guardian-rotation). |
-| `proof`           | M signatures from M of N declared guardians PLUS one self-key signature.                                |
-| `graduated_at`    | ISO-8601 timestamp; the OTS proof anchors this to a Bitcoin block.                                      |
+| Field             | Rule                                                                                                             |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `from_federation` | Content hash of the federation custody descriptor releasing the address.                                         |
+| `to`              | `"single-key"` (moving to your own BIP-322 key). A move to a new descriptor is a [rotation](#guardian-rotation). |
+| `proof`           | M signatures from M of N declared guardians PLUS one self-key signature.                                         |
+| `graduated_at`    | ISO-8601 timestamp; the OTS proof anchors this to a Bitcoin block.                                               |
 
 The envelope contract is a draft at the spec level, not yet normative. ochk.app
 does not build the sweep that would produce one.

@@ -296,9 +296,10 @@ the person claims it into an orangecheck account of their own, at ochk.app.
 
 Only an account whose person agreed can earn, and a live project names only
 people who acted toward it. For a Connect account, that is a call with
-`consent: true` that reached ochk.io while your project was live. Only what
-happens while the project is live counts: a consent sent while it was in test,
-or a claim on its own, does not let the project name the account. An event
+`consent: true` that reached ochk.io, or the person claiming the account. Both
+count while your project is still in test, so the account can be named once you
+go live. Before 12 December 2026 a consent sent in test did not count, and a
+claim counted nowhere: for such an account, send `consent: true` again. An event
 naming an account the project can't name is refused with `403 earner_not_member`
 (in test mode, `403 earner_not_project_owner` for anyone but you). One it can
 name, whose person never agreed, is refused with `403 connect_consent_required`.

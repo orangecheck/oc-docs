@@ -39,6 +39,8 @@ describe('the OC Attest API page says what /api/check could not read', () => {
         expect(fields).toContain("`key_holder` when attest.ochk.io's key-holder judge ran");
         expect(fields).toContain('`"accepted"`');
         expect(fields).toContain('`"report"`');
+        expect(fields).toContain('`"report"`: the judge did not accept the signature');
+        expect(fields).toContain('a record refuses it, or the read did not finish');
         expect(fields).toContain('blockstream.info');
         expect(fields).toContain('`identity_trust: "self_asserted"` when you asked by `identity`');
         expect(text).toMatch(/\| `sig_key_held` +\| error +\|/);

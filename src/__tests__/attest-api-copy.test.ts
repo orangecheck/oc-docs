@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { DEFAULT_RELAYS } from '@orangecheck/nostr-core';
 import { describe, expect, it } from 'vitest';
 
 const read = (p: string) => readFileSync(join(__dirname, '..', p), 'utf8');
@@ -44,5 +45,13 @@ describe('the OC Attest API page says what /api/check could not read', () => {
         expect(fields).toContain('blockstream.info');
         expect(fields).toContain('`identity_trust: "self_asserted"` when you asked by `identity`');
         expect(text).toMatch(/\| `sig_key_held` +\| error +\|/);
+    });
+
+    it('names the relays nostr-core reads, in its order, both times it lists them', () => {
+        const hosts = DEFAULT_RELAYS.map((u) => new URL(u).host);
+        expect(hosts.length).toBeGreaterThan(1);
+        const list = `${hosts.slice(0, -1).join(', ')} and ${hosts.at(-1)}`;
+        expect(text).toContain(`The records are read by address from ${list},`);
+        expect(text).toContain(`\`DEFAULT_RELAYS\`: ${list})`);
     });
 });

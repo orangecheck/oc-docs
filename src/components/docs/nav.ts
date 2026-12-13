@@ -167,6 +167,11 @@ export const DOCS_NAV: DocsSection[] = [
                 blurb: 'Back an account with bitcoin you already hold: one coin of at least the sats an app asks for, left in your wallet. Apps see floors and a per-site nullifier, never the coin.',
             },
             {
+                href: '/attest/wallet-links',
+                label: 'Wallet links',
+                blurb: 'Count the coins at a wallet you sign for toward your identity. Both keys sign the link, and anyone can check it offline.',
+            },
+            {
                 href: '/attest/scoring',
                 label: 'Scoring',
                 blurb: 'sats_bonded, days_unspent, score_v0. Advisory only.',

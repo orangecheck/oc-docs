@@ -1,0 +1,134 @@
+export const metadata = {
+    title: 'Wallet links: count a wallet’s coins for an identity',
+    description:
+        'An account that holds its own key can link a wallet it signs for, so that wallet’s coins count for the identity. Both keys sign the link, and anyone can check it offline. Spec: oc-attest-protocol KEY-HOLDER.md §2.6, §8.1.',
+};
+
+# Wallet links
+
+Every ochk.io account has its own identity address, and no money ever sits
+there. So on its own, an identity weighs nothing. A **wallet link** lets the
+coins at one of the person's wallet addresses count for the identity. The
+identity key and the wallet both sign it, and no issuer does, so anyone can
+check it from public records and the chain.
+
+Only a person who holds their own identity key can make one: they take it over
+on ochk.app, then add a wallet on `/me/keys`. An account orangecheck still holds
+never links. Nothing changes for sign-in: an app that signs people in never
+needs to read a link. Normative spec:
+[`KEY-HOLDER.md`](https://github.com/orangecheck/oc-attest-protocol/blob/main/KEY-HOLDER.md)
+§2.6, §2.7 and §8.1.
+
+A link is public. Anyone who reads it sees which wallet backs which identity. To
+back an account with a coin without publishing it, use a [bond](/attest/bonds)
+instead.
+
+## The records
+
+```
+oc-attest-key:wallet-link:v1          oc-attest-key:wallet-unlink:v1
+did_oc: did:oc:<32 hex>               did_oc: …
+address: bc1q…  (the identity)        address: bc1q…
+wallet: bc1q…   (another address)     wallet: bc1q…
+binding: <the identity's binding id>  link: <the link's id>
+since_height: <n>                     since_height: <n>
+since_block: <64 hex>                 since_block: <64 hex>
+ack: The coins at this wallet count for this identity until either key ends the link.
+```
+
+The envelope carries the record text, a BIP-322 signature by each key that
+signed it, and an OpenTimestamps proof:
+
+```json
+{ "record": "<text>", "address_sig": "…", "wallet_sig": "…", "ots": "…" }
+```
+
+- A link carries both signatures. An unlink carries either: ending a link only
+  ever refuses more, so either key may end it.
+- Both addresses are mainnet P2WPKH, and the wallet is never the identity.
+- Each record goes out as a kind-30078 event with `t` tags
+  `oc-attest-key:<wallet>`, `oc-attest-key:<identity>` and `oc-attest-key`
+  ([kind 30078](/ecosystem/nostr-kind-30078)). You read a wallet's links by `#t`
+  = `oc-attest-key:<wallet>`.
+
+## Verifying
+
+`@orangecheck/keys` holds the rules as pure functions. You bring three reads of
+kind 30078 by `#t`: the issuer tag, the identity's tag and the wallet's tag.
+Each copy carries the anchor its OpenTimestamps proof gives against your own
+block headers, or `null`. Say a read is `complete` only when enough relays
+answered in full (the floor in KEY-HOLDER.md §7).
+
+```ts
+import type { RecordLookup } from '@orangecheck/keys';
+
+import {
+    ISSUER_TAG,
+    judgeWalletLink,
+    resolveIssuers,
+    resolveKeyHolder,
+    resolveWalletLink,
+} from '@orangecheck/keys';
+
+declare function read(tag: string): Promise<RecordLookup>; // your relay read, anchors checked
+declare function blockHash(height: number): string | undefined; // from your node
+declare const identity: string; // the identity address
+declare const wallet: string; // the wallet whose coins you are about to count
+
+const FIRST_ISSUER = 'bc1qc65dc34e2dregjugefw4xzw9n4jgqm38hcetjx'; // KEY-HOLDER.md §5
+
+const issuers = resolveIssuers(FIRST_ISSUER, await read(ISSUER_TAG), blockHash);
+if (!issuers.ok) throw new Error(issuers.reason); // read again later
+const ctx = { issuers: issuers.terms, suspects: issuers.suspects, blockHash };
+
+const walletRecords = await read(`oc-attest-key:${wallet}`);
+const verdict = judgeWalletLink({
+    address: identity,
+    identity: resolveKeyHolder(
+        identity,
+        await read(`oc-attest-key:${identity}`),
+        ctx
+    ),
+    link: resolveWalletLink(wallet, walletRecords, ctx),
+    wallet: resolveKeyHolder(wallet, walletRecords, ctx),
+});
+// { accept: true, reason: 'linked' }, or { accept: false, reason: 'not_linked' | 'linked_elsewhere' | 'unread' | … }
+```
+
+`resolveWalletLink` takes an optional fourth argument, a block height, to ask
+which identity the wallet backed at that block instead of now.
+
+## What the answer means
+
+| reason                       | what happened                                                                     |
+| ---------------------------- | --------------------------------------------------------------------------------- |
+| `linked`                     | The wallet's coins count for this identity. `read: 'partial'` marks a short read. |
+| `not_linked`                 | The wallet backs no identity.                                                     |
+| `linked_elsewhere`           | The wallet backs another identity.                                                |
+| `unread`                     | A read was short, or a record is not anchored yet. Ask again later.               |
+| `link_mismatch`              | The link names another account or binding than the identity's.                    |
+| `before_takeover`            | The link is from before the person took over their key.                           |
+| `orangecheck_held`           | orangecheck held the identity key when the link was signed.                       |
+| `retired`                    | The identity's binding has ended.                                                 |
+| `wallet_key_refused`         | The wallet is itself an address whose key-holder records refuse its signature.    |
+| `unresolved`, `bad_evidence` | The records conflict, or the link's own dates do not fit. Refuse.                 |
+
+The rules behind it, in short:
+
+- **One identity at a time, in anchor order.** A link counts from its anchor. A
+  link anchored while another is in force never counts, not even after that one
+  ends.
+- **An unlink ends a link** at the unlink's anchor. Asked about now, any unlink
+  ends it, anchored or not.
+- **A complete read only.** A link or unlink you missed could only make another
+  link count wrongly, so a short read of the wallet refuses.
+
+## Counting the coins
+
+A linked wallet's coins weigh for the identity as they weigh for the wallet's
+own address: through an attestation by the wallet address, checked against the
+chain. OC Stamp (§8.1 step 7), OC Agent (§4.4, §8.4) and OC Pledge (§8) say
+where they accept one.
+
+The wallet can still sign as itself, so its coins weigh for both addresses. If
+you count people rather than addresses, treat a linked pair as one.

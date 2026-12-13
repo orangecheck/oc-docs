@@ -55,6 +55,7 @@
             "area": "home",
             "tests": [
                 "src/lib/unknown-api-route.test.ts",
+                "src/__tests__/attest-api-copy.test.ts",
                 "src/__tests__/doc-link-expect.test.ts",
                 "src/__tests__/federation-state-copy.test.ts",
                 "src/components/docs/DocsFrame.test.tsx",
@@ -208,7 +209,11 @@
             "entry": "src/pages/attest/index.mdx",
             "reach": "https://ochk.io/docs/attest",
             "area": "attest",
-            "tests": ["src/__tests__/doc-sources.test.ts", "src/components/docs/DocsFrame.test.tsx"]
+            "tests": [
+                "src/__tests__/attest-api-copy.test.ts",
+                "src/__tests__/doc-sources.test.ts",
+                "src/components/docs/DocsFrame.test.tsx"
+            ]
         },
         {
             "id": "page:/attest/api",
@@ -216,7 +221,10 @@
             "entry": "src/pages/attest/api.mdx",
             "reach": "https://ochk.io/docs/attest/api",
             "area": "attest",
-            "tests": ["src/components/docs/DocsFrame.test.tsx"]
+            "tests": [
+                "src/components/docs/DocsFrame.test.tsx",
+                "src/__tests__/attest-api-copy.test.ts"
+            ]
         },
         {
             "id": "page:/attest/bonds",
@@ -308,6 +316,14 @@
             "kind": "page",
             "entry": "src/pages/attest/verification.mdx",
             "reach": "https://ochk.io/docs/attest/verification",
+            "area": "attest",
+            "tests": []
+        },
+        {
+            "id": "page:/attest/wallet-links",
+            "kind": "page",
+            "entry": "src/pages/attest/wallet-links.mdx",
+            "reach": "https://ochk.io/docs/attest/wallet-links",
             "area": "attest",
             "tests": []
         },
@@ -755,6 +771,7 @@
             "area": "me",
             "tests": [
                 "src/__tests__/backing-copy.test.ts",
+                "src/__tests__/balance-statement-copy.test.ts",
                 "src/components/docs/DocsFrame.test.tsx",
                 "src/__tests__/ended-sessions-copy.test.ts",
                 "src/__tests__/federation-independence-copy.test.ts",
@@ -785,7 +802,10 @@
             "entry": "src/pages/me/balance-statement.mdx",
             "reach": "https://ochk.io/docs/me/balance-statement",
             "area": "me",
-            "tests": ["src/__tests__/federation-independence-copy.test.ts"]
+            "tests": [
+                "src/__tests__/balance-statement-copy.test.ts",
+                "src/__tests__/federation-independence-copy.test.ts"
+            ]
         },
         {
             "id": "page:/me/custody",
@@ -1058,6 +1078,7 @@
             "reach": "https://ochk.io/docs/sdk",
             "area": "sdk",
             "tests": [
+                "src/__tests__/attest-api-copy.test.ts",
                 "src/__tests__/ended-sessions-copy.test.ts",
                 "src/__tests__/federation-state-copy.test.ts",
                 "src/__tests__/internal-links.test.ts",

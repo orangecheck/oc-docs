@@ -102,10 +102,11 @@ scope: cosign:@<handle>
 ```
 
 So the attestation names this site and the profile's handle, and cannot be moved
-to another profile or site. cosign accepts only the exact message it handed out,
-signed within 30 minutes. It also asks its key-holder judge whether the
-address's own orangecheck records refuse the signature, as they do when
-orangecheck holds or has retired the key that signed
+to another profile or site. cosign accepts only a message in exactly the form it
+hands out (this site, this handle), issued within the last 30 minutes; it keeps
+no record of the nonce. It also asks its key-holder judge whether the address's
+own orangecheck records refuse the signature, as they do when orangecheck holds
+or has retired the key that signed
 ([KEY-HOLDER §8](https://github.com/orangecheck/oc-attest-protocol/blob/main/KEY-HOLDER.md#8-the-rule-every-verifier-applies)).
 In report mode the answer is only recorded; when the rule enforces, such a badge
 is refused (`key_held`), and a check that could not finish asks you to try

@@ -61,6 +61,19 @@ GET /api/check?identity=github:alice&min_sats=50000
 }
 ```
 
+Two fields are added when they apply:
+
+- `identity_trust: "self_asserted"` when you asked by `identity`. The handle is
+  a claim the address holder signed, not proof that the handle is theirs. Gate
+  on `addr` or `id` when the subject must be pinned.
+- `key_holder` when attest.ochk.io's key-holder judge ran and the signature
+  passed it. `"accepted"`: nothing in the address's orangecheck records refuses
+  the signature. `"report"`: the judge runs in report mode, and the site does
+  not act on what it found. The records are read by address from nos.lol,
+  relay.primal.net, nostr.mom, nostr-01.yakihonne.com and relay.ochk.io, and
+  their proofs are checked on block headers from blockstream.info. A refusal is
+  `ok: false` with `sig_key_held` in `reasons`.
+
 ### Response — below threshold (200, `ok: false`)
 
 ```json
@@ -102,8 +115,39 @@ in capitals, as a QR code carries it, answers 308 to its lowercase spelling.
 }
 ```
 
-A 200 is kept 60 s. A 404 is not kept: a lookup that no relay answered also
-finds nothing and answers 404, so ask again before you treat one as final.
+### Response — not read (503)
+
+When what the answer rests on could not be read, nothing is concluded: no 404,
+no sats, and `reasons` holds one `*_unread` code. The attestation's fields are
+there when one was found.
+
+```json
+{
+    "ok": false,
+    "attestation_id": "a3f5b8c2...",
+    "address": "bc1q...",
+    "identities": [{ "protocol": "github", "identifier": "alice" }],
+    "network": "mainnet",
+    "reasons": ["chain_unread"]
+}
+```
+
+| Code                      | What was not read                                                  |
+| ------------------------- | ------------------------------------------------------------------ |
+| `attestation_unread`      | The relays did not finish the read                                 |
+| `chain_unread`            | No chain API answered for the coins                                |
+| `utxo_cap_unread`         | The address holds more coins than the chain APIs list              |
+| `provider_refused_unread` | A chain API refused the lookup; `chain_status` says which          |
+| `stake_unread`            | The address's other attestations, for one address, one bond        |
+| `sig_key_unread`          | The address's key-holder records, behind a signature that verifies |
+
+It is sent with `Cache-Control: no-store`, and with `Retry-After: 30` except for
+`utxo_cap_unread` and `provider_refused_unread`, where asking again does not
+help. In your own code, `unreadReason()` from `@orangecheck/sdk` picks the code
+out of `reasons`.
+
+A 200 is kept 60 s. A 404 comes only after a read that finished, and is not
+kept.
 
 ## `POST /api/verify`
 
@@ -347,6 +391,7 @@ signed messages (declared, not checked against the chain). Cached 10 minutes;
 | `below_min_sats`         | error    | Policy threshold — `/api/check` only                                                 |
 | `below_min_days`         | error    | Policy threshold — `/api/check` only                                                 |
 | `stake_shared`           | error    | Address also backs another handle on the same protocol — `/api/check?identity=` only |
+| `sig_key_held`           | error    | The address's key-holder records refuse the signature                                |
 | `aud_mismatch`           | warn     | Signed audience ≠ expected (challenge flow)                                          |
 | `expired`                | error    | Signed `expires` passed or unreadable                                                |
 | `not_yet_valid`          | error    | Signed `issued_at` ahead of the clock                                                |
@@ -365,9 +410,10 @@ fields tell you what the verification found. Don't conflate them.
 | 400  | Request shape was wrong (missing `addr`, an address whose checksum fails, malformed JSON) |
 | 401  | `/api/auth/*` session rejected                                                            |
 | 403  | Cross-site POST to a browser-only endpoint                                                |
-| 404  | `/api/check` subject not found                                                            |
+| 404  | `/api/check` subject not found, after a read that finished                                |
 | 429  | Rate limit exceeded                                                                       |
 | 500  | Verifier crashed — file a bug                                                             |
+| 503  | `/api/check` or `/api/discover` could not finish the read: `reasons` holds a `*_unread`   |
 
 ## See also
 

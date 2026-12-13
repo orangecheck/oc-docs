@@ -68,8 +68,9 @@ Two fields are added when they apply:
   on `addr` or `id` when the subject must be pinned.
 - `key_holder` when attest.ochk.io's key-holder judge ran and the signature
   passed it. `"accepted"`: nothing in the address's orangecheck records refuses
-  the signature. `"report"`: the judge runs in report mode, and the site does
-  not act on what it found. The records are read by address from nos.lol,
+  the signature. `"report"`: the judge did not accept the signature (a record
+  refuses it, or the read did not finish), but it runs in report mode, so the
+  site does not act on that. The records are read by address from nos.lol,
   relay.primal.net, nostr.mom, nostr-01.yakihonne.com and relay.ochk.io, and
   their proofs are checked on block headers from blockstream.info. A refusal is
   `ok: false` with `sig_key_held` in `reasons`.

@@ -167,6 +167,17 @@ the MAX `unlock_block`** — as live. Stop checking in → the last deadline pas
   made to _fire_ but **not reliably suppressed** by a third party. That
   asymmetry is intended: a hostile party censoring your check-in is exactly when
   the switch should fire.
+- **Only the author's check-ins count.** A check-in counts toward its group only
+  when its device signature verifies under a key bound to its `from.address` and
+  that address is the author of the group's arm, so a group is one author's
+  check-ins under one `standing_id`. Another sender's check-in under the same
+  `standing_id` is a group of its own, and one whose signature does not verify
+  belongs to no group and never opens. A read answers only at OC Lock's read
+  floor, four of five relays answering in full, never on one relay's answer. A
+  check-in whose key no read has answered for yet is unchecked: it counts for
+  nothing and never opens, and while it names the group's author with a later
+  `unlock_block`, no earlier check-in of the group opens until a read answers
+  (OC Chat 0.8.0, vector `vc27`).
 - **Horizon + cadence.** v0 inherits the ~30-day horizon cap, so a single arm is
   ≤ 4320 blocks out and a live standing delivery **requires a check-in at least
   every ~30 days**; a missed window IS the trigger.

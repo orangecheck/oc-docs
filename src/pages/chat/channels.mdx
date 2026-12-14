@@ -59,6 +59,7 @@ Content-addressed.
     "description": "<=280>",
     "rules": "<=1000, optional>",
     "directory_opt_in": false,
+    "intake": true, // §8.5: an intake channel only; OMITTED otherwise (absent ⇒ ordinary)
     "created_at": 1733846400,
     "supersedes": null, // descriptor_id of the prior version, or null for genesis
 }
@@ -247,6 +248,18 @@ under a fresh throwaway identity; the org reads the public post and **replies
 privately** by gift-wrapping a [speak-now DM](/chat/modes) to the post's
 `author_inbox_pubkey`. The **inbound** submission is public; only the **reply**
 is E2EE.
+
+The descriptor says which channels take submissions: an intake channel's carries
+`"intake": true`, and every other channel's omits the field. A client treats a
+channel as an intake channel only when the version it resolves to carries the
+boolean `true` (OC Chat 0.8.0, vector `vc28`). There a source client posts by
+default under a fresh throwaway identity minted for that channel alone. It
+should keep that identity for the channel, so the org's reply reaches it, and
+may let the source post as the account instead, after saying the post then names
+them. On any other channel, open ones included, a client posts as its user. Only
+the founder makes a channel an intake channel or an ordinary one: an admin's
+version that changes it is `E_CH_UNAUTHORIZED`, since dropping the marker would
+have sources post as themselves.
 
 > **Honest boundary (S-M7-2):** the intake post is public and permanent — only
 > the org's reply is private. A conforming intake client warns the source at

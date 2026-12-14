@@ -210,6 +210,7 @@
             "reach": "https://ochk.io/docs/attest",
             "area": "attest",
             "tests": [
+                "src/__tests__/spec-mirrors.test.ts",
                 "src/__tests__/attest-api-copy.test.ts",
                 "src/__tests__/doc-sources.test.ts",
                 "src/components/docs/DocsFrame.test.tsx"
@@ -519,7 +520,7 @@
             "entry": "src/pages/ecosystem/index.mdx",
             "reach": "https://ochk.io/docs/ecosystem",
             "area": "ecosystem",
-            "tests": []
+            "tests": ["src/__tests__/spec-mirrors.test.ts"]
         },
         {
             "id": "page:/ecosystem/bip322",
@@ -543,7 +544,7 @@
             "entry": "src/pages/ecosystem/conformance.mdx",
             "reach": "https://ochk.io/docs/ecosystem/conformance",
             "area": "ecosystem",
-            "tests": []
+            "tests": ["src/__tests__/spec-mirrors.test.ts"]
         },
         {
             "id": "page:/ecosystem/nostr-kind-30078",
@@ -676,7 +677,7 @@
             "entry": "src/pages/lock/index.mdx",
             "reach": "https://ochk.io/docs/lock",
             "area": "lock",
-            "tests": []
+            "tests": ["src/__tests__/spec-mirrors.test.ts"]
         },
         {
             "id": "page:/lock/chat",
@@ -1160,7 +1161,7 @@
             "entry": "src/pages/stamp/index.mdx",
             "reach": "https://ochk.io/docs/stamp",
             "area": "stamp",
-            "tests": []
+            "tests": ["src/__tests__/spec-mirrors.test.ts"]
         },
         {
             "id": "page:/stamp/envelope",
@@ -1322,7 +1323,7 @@
             "entry": "src/pages/vote/index.mdx",
             "reach": "https://ochk.io/docs/vote",
             "area": "vote",
-            "tests": []
+            "tests": ["src/__tests__/spec-mirrors.test.ts"]
         },
         {
             "id": "page:/vote/api",
@@ -1391,7 +1392,7 @@
             "entry": "src/pages/vote/tally-algorithm.mdx",
             "reach": "https://ochk.io/docs/vote/tally-algorithm",
             "area": "vote",
-            "tests": []
+            "tests": ["src/__tests__/spec-mirrors.test.ts"]
         },
         {
             "id": "page:/vote/weight-modes",

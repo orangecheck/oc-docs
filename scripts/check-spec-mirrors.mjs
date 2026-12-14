@@ -20,7 +20,9 @@
  * from that release's tag. Pages outside the verb folders, the conformance page
  * among them, count each repo's main and are not read.
  *
- * Needs the network (raw.githubusercontent.com, codeload.github.com).
+ * Needs the network (raw.githubusercontent.com, codeload.github.com). A read that
+ * fails on the network, a 429 or a 5xx is tried again, as every network check
+ * here does (fetch-bytes.mjs), each try under its own timeout.
  *
  * Usage: node scripts/check-spec-mirrors.mjs
  */
@@ -28,6 +30,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
+
+import { fetchRetry } from './fetch-bytes.mjs';
 
 const PAGES = 'src/pages';
 const RAW = process.env.OC_SPEC_RAW ?? 'https://raw.githubusercontent.com/orangecheck';
@@ -140,25 +144,19 @@ function countsOn(verb) {
         });
 }
 
-async function get(url) {
-    let last = '';
-    for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-            const r = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-            if (r.ok) return r;
-            last = `HTTP ${r.status}`;
-            if (r.status < 500) break;
-        } catch (e) {
-            last = e instanceof Error ? e.message : String(e);
-        }
-    }
-    throw new Error(`${url}: ${last}`);
+async function get(url, read) {
+    const { res, body } = await fetchRetry(url, {
+        fetch: (u) => fetch(u, { signal: AbortSignal.timeout(TIMEOUT_MS) }),
+        read,
+    });
+    if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+    return body;
 }
 
-const changelog = async (repo) => (await get(`${RAW}/${repo}/main/CHANGELOG.md`)).text();
-const archive = async (repo, version) =>
-    Buffer.from(
-        await (await get(`${ARCHIVE}/${repo}/tar.gz/refs/tags/v${show(version)}`)).arrayBuffer()
+const changelog = (repo) => get(`${RAW}/${repo}/main/CHANGELOG.md`, (r) => r.text());
+const archive = (repo, version) =>
+    get(`${ARCHIVE}/${repo}/tar.gz/refs/tags/v${show(version)}`, async (r) =>
+        Buffer.from(await r.arrayBuffer())
     );
 
 async function main() {

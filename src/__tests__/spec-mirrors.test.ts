@@ -22,15 +22,24 @@ const ARCHIVE = 'https://archive.test/orangecheck';
 
 // Serves STUB_CHANGELOGS[repo] for each CHANGELOG URL; a number answers that status and 0 throws,
 // as a timeout does. A list gives one answer per request, in order. An archive URL is served from
-// STUB_ARCHIVES['<repo>@<ref>'], a .tar.gz path or a status; any other ref answers 404.
+// STUB_ARCHIVES['<repo>@<ref>'], a .tar.gz path or a status, after any statuses listed for it in
+// STUB_ARCHIVES_FIRST; any other ref answers 404. A request without a timeout answers 418. The
+// waits between tries take no time.
 const STUB = `
 import { readFileSync } from 'node:fs';
 const logs = JSON.parse(process.env.STUB_CHANGELOGS);
 const archives = JSON.parse(process.env.STUB_ARCHIVES);
-globalThis.fetch = async (url) => {
+const firsts = JSON.parse(process.env.STUB_ARCHIVES_FIRST);
+const wait = globalThis.setTimeout;
+globalThis.setTimeout = (fn, _ms, ...args) => wait(fn, 0, ...args);
+globalThis.fetch = async (url, init) => {
+    if (!(init?.signal instanceof AbortSignal)) return new Response('', { status: 418 });
     const parts = String(url).split('/');
     if (parts.includes('tar.gz')) {
-        const got = archives[parts.at(-5) + '@' + parts.at(-1)] ?? 404;
+        const key = parts.at(-5) + '@' + parts.at(-1);
+        const first = firsts[key]?.shift();
+        if (first !== undefined) return new Response('', { status: first });
+        const got = archives[key] ?? 404;
         if (typeof got === 'number') return new Response('', { status: got });
         return new Response(readFileSync(got), { status: 200 });
     }
@@ -89,17 +98,19 @@ const vectors = (n: number) =>
 type Extra = {
     files?: Record<string, string>;
     archives?: Record<string, string[] | number>;
+    archivesFirst?: Record<string, number[]>;
 };
 
 /**
  * Runs the checker over a tree where every mirror names its repo's latest release, with `pages`
  * (verb → page text, null to leave the page out) and `logs` (repo → stubbed answer) laid over it.
- * `files` adds pages by path under src/pages; `archives` serves '<repo>@<ref>' release archives.
+ * `files` adds pages by path under src/pages; `archives` serves '<repo>@<ref>' release archives,
+ * each after the statuses `archivesFirst` lists for it.
  */
 function run(
     pages: Record<string, string | null> = {},
     logs: Record<string, string | number | (string | number)[]> = {},
-    { files = {}, archives = {} }: Extra = {}
+    { files = {}, archives = {}, archivesFirst = {} }: Extra = {}
 ) {
     const dir = mkdtempSync(join(tmpdir(), 'spec-mirrors-'));
     for (const [verb, text] of Object.entries({ ...CURRENT_PAGES, ...pages })) {
@@ -136,6 +147,7 @@ function run(
                     OC_SPEC_ARCHIVE: ARCHIVE,
                     STUB_CHANGELOGS: JSON.stringify({ ...CURRENT_LOGS, ...logs }),
                     STUB_ARCHIVES: JSON.stringify(served),
+                    STUB_ARCHIVES_FIRST: JSON.stringify(archivesFirst),
                 },
             }
         );
@@ -202,17 +214,29 @@ describe('scripts/check-spec-mirrors.mjs', () => {
         }
     });
 
-    it('asks again once after a 5xx or a timeout, and only once', () => {
+    it('asks again after a 5xx, a 429 or a timeout, up to four tries in all', () => {
         const page = { pledge: card('oc-pledge-protocol', '2.0.0') };
-        for (const first of [503, 0]) {
+        for (const first of [503, 429, 0]) {
             const r = run(page, { 'oc-pledge-protocol': [first, log('2.0.0')] });
             expect(r.stdout).toContain('6 compared · 0 wrong');
             expect(r.status).toBe(0);
         }
-        const r = run(page, { 'oc-pledge-protocol': [503, 503, log('2.0.0')] });
+        const fourth = run(page, { 'oc-pledge-protocol': [503, 0, 429, log('2.0.0')] });
+        expect(fourth.stdout).toContain('6 compared · 0 wrong');
+        expect(fourth.status).toBe(0);
+        const r = run(page, { 'oc-pledge-protocol': [503, 503, 503, 503, log('2.0.0')] });
         expect(r.status).toBe(1);
         expect(r.stdout).toContain(
-            'could not be read (https://raw.test/orangecheck/oc-pledge-protocol/main/CHANGELOG.md: HTTP 503)'
+            'could not be read (https://raw.test/orangecheck/oc-pledge-protocol/main/CHANGELOG.md: HTTP 503 on all 4 tries)'
+        );
+    });
+
+    it('does not ask again after a refusal', () => {
+        const page = { pledge: card('oc-pledge-protocol', '2.0.0') };
+        const r = run(page, { 'oc-pledge-protocol': [404, log('2.0.0')] });
+        expect(r.status).toBe(1);
+        expect(r.stdout).toContain(
+            'could not be read (https://raw.test/orangecheck/oc-pledge-protocol/main/CHANGELOG.md: HTTP 404)'
         );
     });
 
@@ -293,6 +317,20 @@ describe('scripts/check-spec-mirrors.mjs vector counts', () => {
                 'src/pages/vote/x.mdx:1 says 2 vectors; oc-vote-protocol v1.0.0 has 3'
             );
         }
+    });
+
+    it('asks again for a release archive after a 5xx or a 429', () => {
+        const r = run(
+            {},
+            {},
+            {
+                files: COUNTS,
+                archives: { [VOTE]: vectors(3) },
+                archivesFirst: { [VOTE]: [503, 429] },
+            }
+        );
+        expect(r.stdout).toContain('oc-vote-protocol v1.0.0 has 3');
+        expect(r.status).toBe(0);
     });
 
     it('fails when the release archive cannot be read, as when the release has no tag', () => {

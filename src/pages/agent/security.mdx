@@ -16,15 +16,17 @@ detailed threat treatment see the upstream
 A full verification of an agent-action `A` against its cited delegation `D`
 establishes:
 
-| Check clean                  | Guarantee                                                                                                 |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `E_BAD_SIG` on D             | Holder of `D.principal.address`'s key at `issued_at` authorized this delegation.                          |
-| `E_REVOKED` absent           | No revocation is in effect now, and none predates the action's signed-at (modulo OTS anchoring).          |
-| `E_STALE` absent             | The action was signed within the verifier's bound of now (live verification).                             |
-| `E_BAD_ACTION_STAMP` clean   | Holder of `D.agent.address`'s key at `A.signed_at` authorized this action.                                |
-| `E_SCOPE_DENIED` absent      | The exercised scope is a legal narrowing of a granted scope.                                              |
-| `E_BOND_UNVERIFIED` absent   | The principal's declared bond is still staked on-chain, by an attestation of the principal's own address. |
-| `A.ots` confirmed + verified | Action's envelope id existed before the declared Bitcoin block.                                           |
+| Check clean                    | Guarantee                                                                                                                                                      |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `E_BAD_SIG` on D               | Holder of `D.principal.address`'s key at `issued_at` authorized this delegation.                                                                               |
+| `E_REVOKED` absent             | No revocation is in effect now, and none predates the action's signed-at (modulo OTS anchoring). In an audit, no revocation is placed at or before the action. |
+| `E_REVOCATION_UNPLACED` absent | Audit only: no revocation dated at or before the action is left without an order against it.                                                                   |
+| `E_STALE` absent               | The action was signed within the verifier's bound of now (live verification).                                                                                  |
+| `E_BAD_ACTION_STAMP` clean     | Holder of `D.agent.address`'s key at `A.signed_at` authorized this action.                                                                                     |
+| `E_SCOPE_DENIED` absent        | The exercised scope is a legal narrowing of a granted scope.                                                                                                   |
+| `E_BOND_UNVERIFIED` absent     | The principal's declared bond is still staked on-chain, by an attestation of the principal's address or of a wallet linked to it now.                          |
+| `E_KEY_HOLDER_REFUSED` absent  | When key holders are checked: the signer's key-holder records do not refuse the delegation's or the action's signature.                                        |
+| `A.ots` confirmed + verified   | The action's signature existed when the anchor block was mined (the proof covers its `anchor_digest`); it never fixes `signed_at`.                             |
 
 ## What OC Agent does NOT prove
 
@@ -42,6 +44,11 @@ establishes:
 - **Agent key rotation.** A compromised agent key requires a new delegation to a
   new agent address plus revocation of the old delegation. Prior actions remain
   signed by the original key.
+- **When an action was signed.** `signed_at` is the agent's claim. An anchor
+  bounds the signing from above, by its block, and never fixes it.
+- **When an envelope was published.** An anchor dates a signature. A revocation
+  signed, anchored and kept back orders before every action anchored after it
+  once it is published.
 - **Sender anonymity.** All addresses are plaintext.
 - **Post-quantum authenticity.** secp256k1 breaks under a cryptographically
   relevant quantum adversary. No PQ layer in v1.
@@ -50,22 +57,27 @@ establishes:
 
 ## Threat model (summary)
 
-| #   | Threat                       | Mitigation                                                                                                                |
-| --- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| T1  | Forged delegation            | BIP-322 under principal's key                                                                                             |
-| T2  | Forged agent-action          | BIP-322 under agent's key                                                                                                 |
-| T3  | Scope escalation             | Deterministic sub-scope algorithm                                                                                         |
-| T4  | Wrong-agent action           | `agent.address` ↔ `signer.address` equality check                                                                         |
-| T5  | Use after expiry             | Live verification checks the delegation at now, whatever `signed_at` says                                                 |
-| T6  | Replay across delegations    | `delegation_id` is a hash; unique per delegation                                                                          |
-| T7  | Revocation censorship        | Publish to ≥3 diverse relays; absence counts only from the relays that answer                                             |
-| T8  | Revocation forgery           | BIP-322 under the principal or the agent; any other signer is refused                                                     |
-| T9  | Priority manipulation        | Live: a revocation in effect refuses every action, and `signed_at` is bound to the verifier's clock. Audit: OTS anchoring |
-| T9a | Repeated action              | A verifier that acts on actions acts on each action id once                                                               |
-| T10 | Bond misrepresentation       | Attestation re-resolution against current chain state, and the attestation must be the principal's own                    |
-| T11 | Unregistered scope confusion | Strict mode rejects unknown; permissive never inflates to wildcard                                                        |
-| T12 | Scope-key confusion          | Strict mode rejects unknown keys; permissive accepts them and they still bind                                             |
-| T13 | Malicious relay              | Authenticity is BIP-322 in envelope; relays cannot forge                                                                  |
+| #   | Threat                       | Mitigation                                                                                                                                                                             |
+| --- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T1  | Forged delegation            | BIP-322 under principal's key                                                                                                                                                          |
+| T2  | Forged agent-action          | BIP-322 under agent's key                                                                                                                                                              |
+| T3  | Scope escalation             | Deterministic sub-scope algorithm                                                                                                                                                      |
+| T4  | Wrong-agent action           | `agent.address` ↔ `signer.address` equality check                                                                                                                                      |
+| T5  | Use after expiry             | Live verification checks the delegation at now, whatever `signed_at` says                                                                                                              |
+| T6  | Replay across delegations    | `delegation_id` is a hash; unique per delegation                                                                                                                                       |
+| T7  | Revocation censorship        | Publish to ≥3 diverse relays; absence counts only from the relays that answer                                                                                                          |
+| T8  | Revocation forgery           | BIP-322 under the principal or the agent; any other signer is refused                                                                                                                  |
+| T9  | Priority manipulation        | Live: a revocation in effect refuses every action, and `signed_at` is bound to the verifier's clock. Audit: an anchored revocation decides; anchor every revocation an audit may weigh |
+| T9a | Repeated action              | A verifier that acts on actions acts on each action id once                                                                                                                            |
+| T9b | Pre-stamped action text      | An anchor counts only over `anchor_digest`, which covers the signature                                                                                                                 |
+| T9c | Pre-stamped revocation text  | The same rule, for a revocation                                                                                                                                                        |
+| T9d | Backdated revocation         | In an audit a revocation with no anchor never refuses; dated at or before the action it is `E_REVOCATION_UNPLACED`                                                                     |
+| T9e | Withheld revocation          | Accepted: no protocol proves when an envelope was first published                                                                                                                      |
+| T9f | Claimed anchor               | An anchor counts only once the verifier has checked its proof against `anchor_digest` and the block header                                                                             |
+| T10 | Bond misrepresentation       | Attestation re-resolution against current chain state, by the principal's address or a wallet linked to it now                                                                         |
+| T11 | Unregistered scope confusion | Strict mode rejects unknown; permissive never inflates to wildcard                                                                                                                     |
+| T12 | Scope-key confusion          | Strict mode rejects unknown keys; permissive accepts them and they still bind                                                                                                          |
+| T13 | Malicious relay              | Authenticity is BIP-322 in envelope; relays cannot forge                                                                                                                               |
 
 ## Trust assumptions
 

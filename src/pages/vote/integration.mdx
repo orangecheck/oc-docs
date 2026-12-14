@@ -73,9 +73,10 @@ The CLI also casts a ballot:
 0.7.6 it exits 0 only once 2 relays serve the signed ballot back, and 2 while it
 isn't in yet. In an anchored poll the ballot's stamp has to be in too, since a
 final count needs it, and from vote-cli 0.7.7 a stamp that could not be made at
-all also exits 2. Neither version is on npm yet. A version before 0.7.6 can exit
-0 with the ballot missing, and one before 0.7.7 with its stamp missing, so a
-script on one should read the printed lines, not only the exit status.
+all also exits 2. A version before 0.7.6 can exit 0 with the ballot missing, and
+one before 0.7.7 with its stamp missing, so a script on one should read the
+printed lines, not only the exit status. Use vote-cli 0.9.0 or later: earlier
+versions stamp the ballot id, which anchors nothing since OC Vote 0.3.0.
 
 The CLI pulls the poll + ballots from Nostr (`--relay` to pick relays), verifies
 every BIP-322 signature with `@orangecheck/bip322`, reads the UTXOs confirmed by
@@ -191,7 +192,7 @@ console.log(JSON.stringify(result));
 ```
 
 For an anchored poll (deadline on or after 2026-11-15T00:00:00Z), also pass
-`tipHeight`, `closeHeight` and `anchorHeight`: see the
+`tipHeight`, `closeHeight` and `anchorOf`: see the
 [tally algorithm](/vote/tally-algorithm#anchored-and-clock-dated-polls).
 
 `queryEvents` reports which relays answered in `relayStatus`; a relay that did

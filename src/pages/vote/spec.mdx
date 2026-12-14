@@ -6,7 +6,7 @@ export const metadata = {
 
 # specification
 
-<SpecCard repo="oc-vote-protocol" kind="spec" version="v0.2.0" />
+<SpecCard repo="oc-vote-protocol" kind="spec" version="v0.4.0" />
 
 ## 1. poll object
 
@@ -84,10 +84,11 @@ Publication (SPEC §4.5): kind `30081`. Each ballot event has its own Nostr key,
 so relays keep a voter's earlier ballots; the tiebreak (§6 step 3 below) picks
 one. Talliers find ballots by `{"kinds":[30081],"#t":["<poll_id>"]}`. They
 verify each event under NIP-01, and each ballot's own signature, before
-de-duplicating by `ballot_id`, since `ballot_id` leaves `sig.value` out (SPEC
-§6.5, Discovering the ballots), and take them as complete only at the read floor
-(§10 below). A poll is rejected only when no copy of it verifies, and a reveal
-is taken from a copy that verifies (SPEC §10 item 1).
+de-duplicating by `ballot_id` (in an anchored poll keeping one verified copy per
+distinct signature bytes), since `ballot_id` leaves `sig.value` out (SPEC §6.5,
+Discovering the ballots), and take them as complete only at the read floor (§10
+below). A poll is rejected only when no copy of it verifies, and a reveal is
+taken from a copy that verifies (SPEC §10 item 1).
 
 ```
 kind    = 30081
@@ -107,32 +108,47 @@ content = canonical bytes of the ballot, sig.value included
 
 A poll whose `deadline` is on or after **2026-11-15T00:00:00Z** is an **anchored
 poll**: whether a ballot is in time is decided by the Bitcoin block that commits
-to its `ballot_id`. A poll with an earlier deadline is **clock-dated**: it is
+to the signed ballot. A poll with an earlier deadline is **clock-dated**: it is
 tallied by `created_at`, and its tally says so (§6 below). The poll's bytes are
 the same either way.
 
 **The anchor** is an [OC Stamp](/stamp/spec) v1 envelope (kind `30083`) over the
-ballot. The stamped bytes are the ballot's canonical bytes with `sig.value`
-emptied, the bytes `ballot_id` hashes.
+signed ballot: its canonical bytes with its signature in canonical text, nothing
+emptied (SPEC §7.4).
 
 ```
-content.hash   = "sha256:" || ballot_id
+canonical_sig(b) = base64(the signature bytes decoded from b.sig.value)  // RFC 4648 §4, padded, no prefix
+anchor_digest(b) = hex(SHA256(canonical_bytes(b with sig.value := canonical_sig(b))))
+
+content.hash   = "sha256:" || anchor_digest(b)
 content.length = length of those bytes
 content.mime   = "application/vnd.oc-vote.ballot+json"
 ```
 
-Any address may sign the stamp: the voter, the poll's creator, or anyone. The
-stamp proves only that `ballot_id` existed before its anchor block; who signed
-it says nothing about the ballot. Find the stamps over a ballot by
-`{"kinds":[30083],"#t":["sha256:<ballot_id>"]}`.
+`ballot_id` leaves `sig.value` out, so its bytes can exist before anyone signs
+them, and a stamp over them dates the text, not the voter's signature. A stamp
+over a `ballot_id` anchors nothing. Any address may sign the stamp: the voter,
+the poll's creator, or anyone. The stamp proves only that the signed ballot
+existed before its anchor block; who signed it says nothing about the ballot.
+Find the stamps over a copy by
+`{"kinds":[30083],"#t":["sha256:<anchor_digest>"]}`.
+
+**Copies.** Copies of one ballot share its `ballot_id` and can differ in
+`sig.value`. Verify each copy on its own before you group them: an `smp` prefix
+can make a copy fail whose bare text verifies. Verified copies whose signature
+decodes to the same bytes have one `anchor_digest`, and copies whose bytes
+differ each have their own. Compute it from the parsed ballot, and only for a
+copy whose signature verified. `canonicalSignature` in `@orangecheck/bip322`
+1.3.0 and later gives `canonical_sig`.
 
 **Anchor height.** `anchor_height(b)` is the lowest block height among the
-stamps over `b` whose OpenTimestamps anchor you verified yourself. A stamp
-counts toward it only if:
+stamps over the copies of `b` whose signature you verified, counting only
+anchors you verified yourself. A stamp counts toward it only if:
 
 - its id reconstructs (OC Stamp §8.1 step 3);
 - its `content.hash`, read from the rebuilt stamp, equals
-  `"sha256:" || ballot_id(b)`. You MUST check this: the `#t` tag that found the
+  `"sha256:" || anchor_digest(c)` for a copy `c` of `b` whose signature
+  verifies, never `ballot_id`. You MUST check this: the `#t` tag that found the
   stamp is relay metadata, outside the stamp id. `content.length` and
   `content.mime` do not bear on priority;
 - its proof walks from that id to a Bitcoin attestation whose block header you
@@ -140,9 +156,9 @@ counts toward it only if:
   earliest such attestation in the proof, never a declared `block_height` that
   disagrees.
 
-You MUST query several relays and keep every stamp over a ballot that any of
+You MUST query several relays and keep every stamp over each copy that any of
 them returns, never one per ballot or one per `d` tag: several stamps can cover
-one ballot, and copies of one stamp carry different proofs as calendars upgrade
+one copy, and copies of one stamp carry different proofs as calendars upgrade
 them. Take the lowest height you verified across all of them. The stamp's own
 signature does not bear on priority, and you MAY skip it. A ballot with no such
 stamp has no anchor height.
@@ -151,7 +167,7 @@ An anchor you could not check, because a block header could not be read, is not
 a missing anchor. Until you can check every stamp you hold, you MUST NOT produce
 a final tally.
 
-**What the anchor decides.** Whether a ballot's bytes existed in time, and
+**What the anchor decides.** Whether a signed ballot existed in time, and
 nothing else. When the ballot was published does not bear on it.
 
 **Close.** `H_close` is the greatest block height whose `median_time_past` ≤
@@ -176,10 +192,13 @@ usually mined about an hour after `deadline`. A ballot dated at or before
 
 **Who anchors.**
 
-- A voter's client SHOULD stamp each ballot it publishes, submit the stamp id to
-  at least two calendars, publish the stamp, and republish it once upgraded. As
-  the deadline nears it SHOULD tell its voter when their ballot has no confirmed
-  anchor yet.
+- A client SHOULD publish `sig.value` in standard padded base64 with no
+  whitespace and no prefix. An anchorer stamps the `anchor_digest` of a copy
+  whose signature it verified, never the bytes of a copy as it was published.
+- A voter's client SHOULD stamp each ballot it publishes, once signed, submit
+  the stamp id to at least two calendars, publish the stamp, and republish it
+  once upgraded. As the deadline nears it SHOULD tell its voter when their
+  ballot has no confirmed anchor yet.
 - Anyone may anchor any ballot they can see. vote.ochk.io runs a convenience
   anchorer that stamps every ballot it observes for an open anchored poll and
   publishes the stamps. A voter may rely on it for liveness; it is never
@@ -249,12 +268,14 @@ Reference: RFC 8785.
 ## 6. tally algorithm (SPEC §8)
 
 Pure function over (poll, ballots, UTXO snapshot, chain tip, and, for an
-anchored poll, `H_close` and each ballot's anchor height):
+anchored poll, `H_close` and `anchor_of`, a digest's lowest verified anchor):
 
 1. Drop ballots whose `poll_id` ≠ target, whose `created_at` is not
    `iso8601_utc` or is after `deadline`, and, in a final tally of an anchored
    poll, whose anchor is not at or below `H_close + G` (`E_NOT_ANCHORED`).
-2. Verify every `voter` BIP-322 signature (unless skipped).
+2. Verify every `voter` BIP-322 signature (unless skipped), each copy on its
+   own. In an anchored poll a ballot's anchor height is the lowest
+   `anchor_of(anchor_digest(c))` over its copies `c` that verify.
 3. De-duplicate per voter using `poll.tiebreak` (`latest` or `first`). The key
    is `(anchor_height, created_at, ballot_id)` in an anchored poll and
    `(created_at, ballot_id)` in a clock-dated one; `latest` picks the greater,
@@ -270,11 +291,15 @@ anchored poll, `H_close` and each ballot's anchor height):
 7. For each voter: compute `weight = weight_for_mode(utxos_at(voter, H))`.
 8. Sum weights per option.
 
-Returns `{state, snapshot_block, turnout, tallies, counted}`. `state` is
-`tallied` once the tally is final, and `provisional` for an anchored poll whose
-`H_close` is unknown or whose chain tip is below `H_close + G + 6`. A
-provisional result adds `unanchored`: how many counted ballots have no anchor at
-or below `H_close + G` yet (no anchor at all while `H_close` is `none`).
+Returns `{state, snapshot_block, turnout, tallies, counted}`. A counted voter
+whose coins could not be read leaves the tally `unread`: no count, and each such
+voter listed once with its reason (`chain_unread`, `utxo_cap_unread`,
+`provider_refused_unread`). A client MUST show an `unread` tally as one that
+could not be completed, never as a result. `state` is `tallied` once the tally
+is final, and `provisional` for an anchored poll whose `H_close` is unknown or
+whose chain tip is below `H_close + G + 6`. A provisional result adds
+`unanchored`: how many counted ballots have no anchor at or below `H_close + G`
+yet (no anchor at all while `H_close` is `none`).
 
 - `basis` is on every result, `awaiting_reveal` and `deferred` included:
   `"anchored"` or `"voter_clocks"`. A client MUST show a `"voter_clocks"` tally
@@ -292,6 +317,21 @@ shows the earlier tally SHOULD show it apart, and MUST NOT fold it into that
 tally's figures. See [tally algorithm](/vote/tally-algorithm) for the full
 walk-through.
 
+**Key holders (optional, SPEC §10 items 10–11).** A tallier MAY judge the poll's
+signature for `creator` under OC Attest
+[KEY-HOLDER.md](https://github.com/orangecheck/oc-attest-protocol/blob/main/KEY-HOLDER.md)
+§8 with no evidence, and each ballot's for `voter` with its anchor height in an
+anchored poll. A refused poll is rejected with `E_KEY_HOLDER_REFUSED`, and a
+refused ballot is dropped. A ballot whose voter's key holder could not be read
+is pending: never dropped and never counted. The tally names a result only if it
+holds for every subset of the pending ballots, taken per voter; it then lists
+those voters under `unread` (`key_holder_unread`) beside settled figures, which
+a client MUST NOT show as final counts. Otherwise the state is `unread`. A poll
+whose creator's key holder could not be read is `unread` with
+`"poll": "key_holder_unread"` and no count. A tallier that skips the step
+tallies as before and MUST NOT report key holders as checked; the step becomes a
+MUST at 1.0.0.
+
 ## 7. weight modes (SPEC §5)
 
 Given `U = qualifying UTXOs at snapshot H, aged ≥ min_days`:
@@ -305,18 +345,19 @@ See [weight modes](/vote/weight-modes) for when to pick which.
 
 ## 8. error codes (SPEC §9)
 
-| code                 | meaning                                                                        |
-| -------------------- | ------------------------------------------------------------------------------ |
-| `E_BAD_SIG`          | BIP-322 did not verify                                                         |
-| `E_WRONG_POLL`       | ballot's poll_id does not match                                                |
-| `E_PAST_DEADLINE`    | created_at > deadline                                                          |
-| `E_UNKNOWN_OPTION`   | ballot's option not in poll.options                                            |
-| `E_COMMIT_MISMATCH`  | revealed option does not match commit                                          |
-| `E_BELOW_THRESHOLD`  | voter weight = 0 (below min_sats/min_days)                                     |
-| `E_NO_REVEAL`        | secret-mode poll past deadline, no reveal                                      |
-| `E_NOT_ANCHORED`     | anchored poll: no anchor at or below `H_close + G`; dropped from a final tally |
-| `E_REORG`            | snapshot block not yet known or < 6 confirmations; tally deferred              |
-| `E_UNSUPPORTED_MODE` | client does not implement weight_mode                                          |
+| code                   | meaning                                                                                                                |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `E_BAD_SIG`            | BIP-322 did not verify                                                                                                 |
+| `E_WRONG_POLL`         | ballot's poll_id does not match                                                                                        |
+| `E_PAST_DEADLINE`      | created_at > deadline                                                                                                  |
+| `E_UNKNOWN_OPTION`     | ballot's option not in poll.options                                                                                    |
+| `E_COMMIT_MISMATCH`    | revealed option does not match commit                                                                                  |
+| `E_BELOW_THRESHOLD`    | voter weight = 0 (below min_sats/min_days)                                                                             |
+| `E_NO_REVEAL`          | secret-mode poll past deadline, no reveal                                                                              |
+| `E_NOT_ANCHORED`       | anchored poll: no anchor at or below `H_close + G`; dropped from a final tally                                         |
+| `E_REORG`              | snapshot block not yet known or < 6 confirmations; tally deferred                                                      |
+| `E_UNSUPPORTED_MODE`   | client does not implement weight_mode                                                                                  |
+| `E_KEY_HOLDER_REFUSED` | key holders checked: the poll's signature is refused and the poll rejected; a refused ballot is dropped without a code |
 
 ## 9. nostr kinds
 
@@ -350,8 +391,9 @@ A client is v0 compliant iff it:
 - in an anchored poll, verifies ballot anchors against block headers, counts
   only ballots anchored at or below `H_close + G` in a final tally, and labels a
   tally provisional until the tip reaches `H_close + G + 6`
-- in an anchored poll, keeps every stamp over each ballot from every relay,
-  checks each rebuilt stamp's `content.hash` against `ballot_id`, takes the
+- in an anchored poll, keeps every stamp over each copy of a ballot from every
+  relay, checks each rebuilt stamp's `content.hash` against the `anchor_digest`
+  of a copy whose signature verified, never against `ballot_id`, takes the
   lowest anchor it verified, and produces no final tally while any anchor cannot
   be checked
 - labels a clock-dated tally as dated by the voters' own clocks, and reports
@@ -360,6 +402,10 @@ A client is v0 compliant iff it:
   apart from it
 - never reveals partial secret-mode tallies before a valid reveal event
 - verifies `secret.commit` at reveal time
+- when it checks key holders, rejects a poll and drops a ballot that OC Attest
+  KEY-HOLDER.md §8 refuses, judging a ballot with its anchor in an anchored
+  poll, and names a result over pending ballots only when every subset of them
+  leaves it standing
 - emits the spec's error codes
 
 ## 11. read the real spec

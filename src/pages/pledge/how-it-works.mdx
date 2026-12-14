@@ -46,8 +46,9 @@ nonce: 7af3b2c149e87fa1c6d2eb5403f8a0d9
 Canonical-serialization rules (see
 [SPEC §3](https://github.com/orangecheck/oc-pledge-protocol/blob/main/SPEC.md)):
 UTF-8, LF only, no trailing whitespace, exact field order, decimal integers
-without leading zeros, ISO-8601 UTC `Z` timestamps, addresses in their canonical
-bech32 / legacy form. **Byte-exact serialization is a conformance requirement.**
+without leading zeros, ISO-8601 UTC `Z` timestamps that name a real second (no
+30 February, hour 24 or second 60), addresses in their canonical bech32 / legacy
+form. **Byte-exact serialization is a conformance requirement.**
 
 ```
 pledge_id := sha256(canonical_message_bytes)   // hex-lowercase

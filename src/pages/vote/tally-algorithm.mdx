@@ -26,9 +26,13 @@ function tally(opts: {
     tipHeight?: number;
     // Anchored polls only, and required for them: H_close, or null while unknown.
     closeHeight?: number | null;
-    // Anchored polls only: a ballot's verified anchor height, or null. See
-    // anchorHeightFromStamps(); throw when an anchor cannot be checked.
-    anchorHeight?: (ballotId: string) => Promise<number | null> | number | null;
+    // Anchored polls only: the lowest verified anchor over a stamp whose
+    // content.hash is sha256:<anchorDigest>, or null. See anchorHeightFromStamps();
+    // throw when an anchor cannot be checked. Asked only for copies that verify.
+    anchorOf?: (anchorDigest: string) => Promise<number | null> | number | null;
+    // Optional key-holder check (SPEC §10 items 10-11), such as
+    // @orangecheck/keys keyHolderJudge(...).judge. It widens the result type.
+    keyHolder?: KeyHolderJudge;
     // Secret-mode polls: returns a ballot's option once the reveal key is published.
     unseal?: (ballot: Ballot) => Promise<string | null> | string | null;
     // Preferred: named arguments can't be swapped.
@@ -53,9 +57,9 @@ function tally(opts: {
 rejects on a clock-dated `"deadline"` poll without `snapshotBlock`: resolve the
 block with `resolvePollSnapshot(poll, mempoolBlockTimeSource())` (or your own
 node) and pass `snapshotBlock: snap.height`. An anchored poll needs `tipHeight`,
-`closeHeight` (from `resolveCloseBlock(poll.deadline, source)`) and
-`anchorHeight`; its `"deadline"` snapshot is `closeHeight`. This is
-`@orangecheck/vote-core` 2.0.0 and later.
+`closeHeight` (from `resolveCloseBlock(poll.deadline, source)`) and `anchorOf`;
+its `"deadline"` snapshot is `closeHeight`. `anchorOf` is
+`@orangecheck/vote-core` 3.0.0 and later, and `keyHolder` 3.1.0 and later.
 
 The function is async only because `utxosAt` and the verifier may be. Everything
 else is deterministic synchronous computation.
@@ -64,10 +68,10 @@ else is deterministic synchronous computation.
 
 A poll whose `deadline` is on or after `2026-11-15T00:00:00Z` is an **anchored
 poll** (SPEC §4.6). Whether a ballot is in time is decided by the Bitcoin block
-that anchors its ballot id, through an [OC Stamp](/stamp) over the ballot. A
-poll with an earlier deadline is **clock-dated**: it is tallied by `created_at`,
-which each voter's own clock sets, and its result says so. The poll's bytes are
-the same either way.
+that anchors the signed ballot, through an [OC Stamp](/stamp) over its signed
+bytes. A poll with an earlier deadline is **clock-dated**: it is tallied by
+`created_at`, which each voter's own clock sets, and its result says so. The
+poll's bytes are the same either way.
 
 An anchored tally takes three more inputs: your chain tip, `H_close`, and each
 ballot's anchor height.
@@ -84,24 +88,33 @@ ballot's anchor height.
 
 ### Anchor height
 
-A ballot's anchor height is the lowest block height among the stamps over it
-whose OpenTimestamps anchor you verified yourself. Find the stamps with
-`{"kinds":[30083],"#t":["sha256:<ballot_id>"]}`. A stamp counts only if:
+A stamp anchors a ballot over its `anchor_digest`: the SHA-256 of the ballot's
+canonical bytes with its signature re-encoded as standard padded base64 (SPEC
+§7.4; `ballotAnchorDigest()`). A stamp over the `ballot_id` anchors nothing,
+since the id leaves the signature out. Copies of one ballot can differ in
+`sig.value`: verify each copy on its own, and compute the digest only for a copy
+whose signature verified. Copies whose signature decodes to the same bytes have
+one digest.
+
+A ballot's anchor height is the lowest block height among the stamps over its
+verified copies whose OpenTimestamps anchor you verified yourself. Find the
+stamps with `{"kinds":[30083],"#t":["sha256:<anchor_digest>"]}`. A stamp counts
+only if:
 
 - its id reconstructs (OC Stamp §8.1 step 3);
 - its `content.hash`, read from the rebuilt stamp, equals
-  `"sha256:" || ballot_id`. Check it: the `#t` tag that found the stamp is relay
-  metadata, outside the stamp id;
+  `"sha256:" || anchor_digest` of a verified copy. Check it: the `#t` tag that
+  found the stamp is relay metadata, outside the stamp id;
 - its proof walks from that id to a Bitcoin attestation whose block header you
   checked yourself. The height is that of the earliest such attestation in the
   proof, never a declared `block_height` that disagrees.
 
-Query several relays. Keep every stamp over a ballot that any of them returns,
-never one per ballot or one per `d` tag: several stamps can cover one ballot,
-and copies of one stamp carry different proofs as calendars upgrade them. Take
-the lowest height you verified across all of them. Who signed a stamp does not
-bear on its height, and you may skip checking the stamp's own signature. A
-ballot with no such stamp has no anchor height.
+Query several relays. Keep every stamp over each copy that any of them returns,
+never one per ballot or one per `d` tag: several stamps can cover one copy, and
+copies of one stamp carry different proofs as calendars upgrade them. Take the
+lowest height you verified across all of them. Who signed a stamp does not bear
+on its height, and you may skip checking the stamp's own signature. A ballot
+with no such stamp has no anchor height.
 
 An anchor you could not check, because a block header could not be read, is not
 a missing anchor. Until you can check every stamp you hold, produce no final
@@ -116,7 +129,8 @@ tally.
   fails, the whole tally fails with `E_BAD_SIG`.
 - Drop a ballot whose `poll_id` is not this poll's, whose `voter` is not a
   mainnet address, whose `created_at` is not `iso8601_utc` or is after
-  `poll.deadline`, or whose signature over its ballot id does not verify.
+  `poll.deadline`, or whose signature over its ballot id does not verify. Verify
+  each copy of a ballot on its own.
 - In a final tally of an anchored poll, also drop a ballot with no anchor at or
   below `H_close + G` (`E_NOT_ANCHORED`). A provisional tally keeps it.
 - Public polls: drop a ballot whose `option` is null or is neither `"withdraw"`
@@ -125,6 +139,20 @@ tally.
 
 Invalid ballots are **silently dropped** (not failing the whole tally). This is
 important: nobody can block a tally by publishing a bad ballot.
+
+**Key holders (optional).** With `keyHolder`, the poll's signature is judged for
+`creator` under OC Attest
+[KEY-HOLDER.md](https://github.com/orangecheck/oc-attest-protocol/blob/main/KEY-HOLDER.md)
+§8 with no evidence, and each ballot's for `voter` with its anchor height in an
+anchored poll. A refused poll is rejected with `E_KEY_HOLDER_REFUSED`, and a
+refused ballot is dropped. A ballot whose voter's key holder could not be read
+is pending: never dropped and never counted. A voter whose pending ballots could
+change its option is left out of `turnout`, `tallies` and `counted`; the result
+keeps its state only if the leading option holds whichever of them are read, and
+lists those voters under `unread` with the reason `key_holder_unread` beside
+settled figures that are not final counts. Otherwise the state is `unread`. A
+poll whose creator's key holder could not be read is `unread` with
+`"poll": "key_holder_unread"`. Without `keyHolder` the tally is as before.
 
 ### 2. One ballot per voter
 
@@ -184,15 +212,17 @@ can supply their own `utxosAt` and compute the tally fully offline.
 
 ## States
 
-| `state`           | When                                                                                                                                                                                     |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tallied`         | The final result. For an anchored poll, only once `H_close` is known and your chain tip is at least `H_close + G + 6`.                                                                   |
-| `provisional`     | An anchored poll before that. It counts every ballot that passes the other checks, anchored or not, and reports in `unanchored` how many are not yet anchored at or below `H_close + G`. |
-| `awaiting_reveal` | A secret poll with no accepted reveal.                                                                                                                                                   |
-| `deferred`        | The snapshot block is not yet known or has fewer than six confirmations. The result carries `"code": "E_REORG"`.                                                                         |
+| `state`           | When                                                                                                                                                                                                                                     |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tallied`         | The final result. For an anchored poll, only once `H_close` is known and your chain tip is at least `H_close + G + 6`.                                                                                                                   |
+| `provisional`     | An anchored poll before that. It counts every ballot that passes the other checks, anchored or not, and reports in `unanchored` how many are not yet anchored at or below `H_close + G`.                                                 |
+| `awaiting_reveal` | A secret poll with no accepted reveal.                                                                                                                                                                                                   |
+| `deferred`        | The snapshot block is not yet known or has fewer than six confirmations. The result carries `"code": "E_REORG"`.                                                                                                                         |
+| `unread`          | No count: a counted voter's coins could not be read (`chain_unread`, `utxo_cap_unread`, `provider_refused_unread`), or, with key holders checked, pending ballots could change the result or the creator's key holder could not be read. |
 
-A client must show a `provisional` tally as not yet final, and a
-`"voter_clocks"` tally as dated by the voters.
+A client must show a `provisional` tally as not yet final, a `"voter_clocks"`
+tally as dated by the voters, and an `unread` tally as one that could not be
+completed, never as a result.
 
 ## Output shape
 
@@ -248,10 +278,11 @@ ballot from another tally, whoever publishes it.
 
 ## Conformance
 
-The 24 canonical vectors in `oc-vote-protocol/test-vectors/`. In anchored-poll
+The 40 canonical vectors in `oc-vote-protocol/test-vectors/`. In anchored-poll
 vectors, `inputs.chain` gives the chain tip and `H_close`, and `inputs.anchors`
-gives each anchored ballot's verified anchor height; a ballot not listed has no
-anchor.
+gives the verified anchor height for each `anchor_digest`; a copy not listed has
+no anchor. Vectors v31–v40 carry a `key_holder_check` block; their
+`tally_with_utxos` is what a tallier that skips the step gives.
 
 | Vector | What it pins                                                                                                       |
 | ------ | ------------------------------------------------------------------------------------------------------------------ |
@@ -279,10 +310,26 @@ anchor.
 | `v22`  | The same from a P2TR key-path address                                                                              |
 | `v23`  | `v21` with one byte of the ballot's signature flipped: the ballot fails `E_BAD_SIG` and is dropped from the tally  |
 | `v24`  | `v21` with one byte of the poll's signature flipped: the poll fails `E_BAD_SIG`, and the tally refuses the poll    |
+| `v25`  | Anchored poll — a stamp over a `ballot_id` anchors nothing; the ballot is dropped (`E_NOT_ANCHORED`)               |
+| `v26`  | Anchored poll — a stamp over a copy whose signature fails anchors nothing                                          |
+| `v27`  | Anchored poll — two copies the voter signed apart, each anchored by its own digest; the lower anchor counts        |
+| `v28`  | Anchored poll — one signature in four base64 texts has one `anchor_digest`                                         |
+| `v29`  | Anchored poll — a BIP-137 signature and a malleated form: two digests, the lower anchor counts                     |
+| `v30`  | Anchored poll — a BIP-137 signature with `smp` in front fails, and bare verifies: one digest, the ballot counts    |
+| `v31`  | Key holder — a ballot anchored at the takeover's block, when orangecheck held the key: dropped                     |
+| `v32`  | Key holder — a ballot anchored below the custodial binding: plain Bitcoin, counted                                 |
+| `v33`  | Key holder — orangecheck holds the creator's key: the poll is rejected (`E_KEY_HOLDER_REFUSED`)                    |
+| `v34`  | Key holder — the creator's records read short of the floor: `unread`, no count                                     |
+| `v35`  | Key holder — pending ballots that could change the result: `unread`                                                |
+| `v36`  | Key holder — pending ballots that cannot change the leader: settled figures, pending voters under `unread`         |
+| `v37`  | Key holder — a pending ballot that could tie the poll: `unread`                                                    |
+| `v38`  | Key holder, `latest` — a pending later ballot could displace the voter's read one                                  |
+| `v39`  | Key holder, `first` — a pending later ballot never displaces the read one: tallied                                 |
+| `v40`  | Key holder, `latest` — a pending later ballot with the same option: counted by the read ballot                     |
 
 The `@orangecheck/vote-core` suite loads this directory and checks every vector
 byte for byte. A reimplementation in another language is conformant iff it
-passes all 24.
+passes all 40.
 
 ## Edge cases
 

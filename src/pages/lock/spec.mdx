@@ -6,7 +6,7 @@ export const metadata = {
 
 # Specification
 
-**Status:** stable · **Version:** 2.6.0 · **Supersedes:** LOCK v1.0 (adaptor
+**Status:** stable · **Version:** 2.7.0 · **Supersedes:** LOCK v1.0 (adaptor
 signatures), v1.1 (Proof-of-Access)
 
 This page summarises the OC Lock specification. The normative text is
@@ -211,8 +211,26 @@ cut off it does not count at all: the result is unchecked, never "no
 revocation". A sender without the floor, or with any relay cut off, MUST NOT
 seal, and reports `E_RELAY_UNREACHABLE`.
 
+**The key holder (optional).** A reader MAY judge the address's binds under OC
+Attest
+[`KEY-HOLDER.md`](https://github.com/orangecheck/oc-attest-protocol/blob/main/KEY-HOLDER.md)
+§8, the rule for an address whose identity key orangecheck may hold. It reads
+the address's key-holder records from the relays it queries for the device
+records, to the same read floor. A bind carries no evidence of when it was
+signed, so every bind of the address gets one verdict:
+
+- **Refused** — no bind is live; a sender MUST NOT seal and reports
+  `E_KEY_HOLDER_REFUSED`.
+- **Unread** — no bind is live yet; a sender MUST NOT seal and reports
+  `E_KEY_HOLDER_UNREAD`, never a refusal.
+- **Accepted**, or no record — the rules above decide which binds are live.
+
+A revocation is not judged: it only ends what its signer granted. A reader that
+skips the step MUST NOT report a bind's key holder as checked. From the spec's
+next major version the step is a MUST.
+
 Conforming senders MUST seal only to live binds, and report `E_REVOKED` when
-none is left.
+none is left, or the key-holder step's code when that step left none live.
 
 **Dating a revocation.** Sign `revoked_at` no earlier than your clock and no
 earlier than the latest signed `created_at` among that device's binds you hold,
@@ -297,7 +315,10 @@ A sealed vault is a canonical JSON object. File extension `.lock`, MIME
    verification for self-seals.) A client that skips it, or opens an envelope
    whose `sig.value` is empty, MUST NOT show `from.address` as the authenticated
    sender, and MUST NOT take `from.address` equal to its own address as proof
-   that it sent the envelope.
+   that it sent the envelope. A client that applies §3.5's key-holder step
+   judges the sender the same way; when it refuses or leaves the key holder
+   unread, the envelope still opens and `from.address` is not shown as the
+   authenticated sender.
 3. Find recipient entry matching local `device_id`. If none — `E_NOT_ADDRESSED`.
 4. `shared = X25519(device_sk, eph_pk)`.
 5. `kek = HKDF(shared, salt=nonce_ct, info="oc-lock/v2/kek:" || device_id, L=32)`.
@@ -310,7 +331,8 @@ A sealed vault is a canonical JSON object. File extension `.lock`, MIME
 Replaces step 4 in §4.2 with a single "recipient" that is the named relay. The
 unseal flow requires the recipient to authenticate to the relay (via orangecheck
 sign-in) and submit a confirmed payment tx; the relay then unwraps the content
-key and re-wraps for the recipient's device.
+key and re-wraps for the recipient's device. A relay that applies §3.5's
+key-holder step accepts no sign-in that step refuses or leaves unread.
 
 The relay is a trust anchor. Clients MUST display the relay URL prominently
 before accepting payment-mode vaults.
@@ -346,16 +368,18 @@ and each `recipients[*].wrapped_key` to `""`, with `sig.alg` `"bip322"` and
 
 ## §6 Errors
 
-| Code                  | Meaning                                                     |
-| --------------------- | ----------------------------------------------------------- |
-| `E_NO_DEVICE`         | No device key found for this browser.                       |
-| `E_NOT_ADDRESSED`     | Envelope does not include the recipient's `device_id`.      |
-| `E_BAD_SIG`           | Sender BIP-322 signature did not verify.                    |
-| `E_BAD_TAG`           | AEAD authentication failed (tampered or wrong key).         |
-| `E_EXPIRED`           | `expires_at` is in the past.                                |
-| `E_REVOKED`           | No device record for the address is live (§3.5).            |
-| `E_PAYMENT_UNMET`     | Relay could not verify required payment.                    |
-| `E_RELAY_UNREACHABLE` | Too few relays answered in full, or one was cut off (§3.5). |
+| Code                   | Meaning                                                                                |
+| ---------------------- | -------------------------------------------------------------------------------------- |
+| `E_NO_DEVICE`          | No device key found for this browser.                                                  |
+| `E_NOT_ADDRESSED`      | Envelope does not include the recipient's `device_id`.                                 |
+| `E_BAD_SIG`            | Sender BIP-322 signature did not verify.                                               |
+| `E_BAD_TAG`            | AEAD authentication failed (tampered or wrong key).                                    |
+| `E_EXPIRED`            | `expires_at` is in the past.                                                           |
+| `E_REVOKED`            | No device record for the address is live (§3.5).                                       |
+| `E_PAYMENT_UNMET`      | Relay could not verify required payment.                                               |
+| `E_RELAY_UNREACHABLE`  | Too few relays answered in full, or one was cut off (§3.5).                            |
+| `E_KEY_HOLDER_REFUSED` | The key-holder step refuses the address's binds, so none is live (§3.5).               |
+| `E_KEY_HOLDER_UNREAD`  | The address's key holder could not be read, so no bind is live yet; read again (§3.5). |
 
 OC Chat adds `E_BLOCK_UNMET`, `E_BEACON_UNAVAILABLE`, `E_NO_POSTAGE`,
 `E_BAD_POSTAGE` and `E_THREAD_GAP` ([OC Chat errors](/chat/spec#errors-9)).
@@ -375,6 +399,8 @@ OC Chat adds `E_BLOCK_UNMET`, `E_BEACON_UNAVAILABLE`, `E_NO_POSTAGE`,
 - Delivery — transport is your problem.
 - Metadata privacy — `from.address`, `recipients[*].address`, `hint`,
   `payment.address` are plaintext.
+- Who held the key when a device was bound — a bind carries no evidence of when
+  it was signed, so the key-holder step judges it as its address stands now.
 
 **Trust assumptions:**
 
@@ -414,6 +440,10 @@ A client is OC Lock v2 compliant iff:
   timestamps, retiring every bind of the device for one that signs no readable
   `revoked_at`, and treats a bind dated ahead of its clock as not live yet
   (§3.5).
+- When it checks key holders, holds back every bind of an address the key-holder
+  step refuses (`E_KEY_HOLDER_REFUSED`) or could not read
+  (`E_KEY_HOLDER_UNREAD`), never judges a revocation, and presents no refused or
+  unread sender as authenticated (§3.5, §4.3).
 - Dates a revocation it signs no earlier than its clock and the latest
   `created_at` among that device's binds (§3.5).
 - Files a revocation it publishes under `oc-lock:device:<addr>`: a

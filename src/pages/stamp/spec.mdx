@@ -15,7 +15,7 @@ export const meta = {
 <SpecCard
     repo="oc-stamp-protocol"
     kind="spec"
-    version="v1.1.0"
+    version="v1.2.0"
     note="This page is a summary keyed to the same section numbers, so you can navigate between the two. The authoritative copy lives in the spec repo."
 />
 
@@ -26,7 +26,8 @@ export const meta = {
   (optional).
 - **§2 Identities** — signer = Bitcoin address (P2WPKH, P2SH-P2WPKH, P2TR,
   P2PKH). Optional `stake.attestation_id` points at an orangecheck attestation.
-  It is not signed; verifiers re-resolve it and bind it to the signer's address.
+  It is not signed; verifiers re-resolve it and bind it to the signer's address,
+  or to a wallet linked to it.
 - **§3 Canonical message** — six lines, LF-separated, no trailing LF,
   `oc-stamp:v1` as domain separator.
 - **§4 Envelope format** — `.stamp` / `application/vnd.oc-stamp+json`.
@@ -34,10 +35,10 @@ export const meta = {
   bytes serialize the envelope; the id is over §3's message, never these.
 - **§6 OpenTimestamps integration** — submit → pending → upgrade → confirmed.
 - **§7 Nostr directory** — kind-30083 (optional).
-- **§8 Verification algorithm** — seven steps.
-- **§10 Errors** — nine codes, all prefixed `E_`.
+- **§8 Verification algorithm** — eight steps.
+- **§10 Errors** — ten codes, all prefixed `E_`.
 - **§11 Security model** — what OC Stamp proves / does not prove.
-- **§12 Compliance checklist** — fourteen boxes.
+- **§12 Compliance checklist** — fifteen boxes.
 
 ## Canonical message (§3)
 
@@ -104,29 +105,40 @@ See [envelope format](/stamp/envelope) for field-by-field rules.
 5. Anchor verify       — walk OTS proof to Bitcoin header.      → E_BAD_ANCHOR / E_NO_ANCHOR
 6. Content bytes       — optional, hash and compare.            → E_BAD_CONTENT
 7. Stake check         — optional, re-resolve attestation;
-                         its address must be signer.address.    → E_STAKE_UNMET
+                         its address must be signer.address,
+                         or a wallet linked to it now.          → E_STAKE_UNMET
+8. Key holder          — optional, judge step 4's signature
+                         under OC Attest KEY-HOLDER.md §8.      → E_KEY_HOLDER_REFUSED
 ```
 
-A minimal verifier skips steps 5, 6, 7 and reports "authentic but not anchored /
-content not checked." That's the right mode for preview UIs that only care about
-authorship.
+A minimal verifier skips steps 5 to 8 and reports "authentic but not anchored /
+content not checked / key holder not checked." That's the right mode for preview
+UIs that only care about authorship.
 
-Full verification runs all seven and requires a block-headers source (full node,
+Step 8 reads the signer's key-holder records from the relays it asks for stamps.
+A stamp carries no evidence of when it was signed, and the anchor covers only
+the id, so the verdict is the address's as its records stand at verification
+time. A key holder that could not be read leaves the stamp signed and its key
+holder unchecked, never refused. A verifier that skips the step MUST NOT report
+the key holder as checked.
+
+Full verification runs all eight and requires a block-headers source (full node,
 SPV client, or a pre-computed snapshot). **No ochk.io endpoint is required.**
 
 ## Errors (§10)
 
-| Code                     | Meaning                                                                   |
-| ------------------------ | ------------------------------------------------------------------------- |
-| `E_UNSUPPORTED_VERSION`  | Envelope `v` is unknown.                                                  |
-| `E_MALFORMED`            | Invalid shape / field types / required fields.                            |
-| `E_BAD_ID`               | Reconstructed canonical does not hash to declared `id`.                   |
-| `E_BAD_SIG`              | BIP-322 signature did not verify.                                         |
-| `E_BAD_ANCHOR`           | OTS proof does not chain to declared Bitcoin block.                       |
-| `E_NO_ANCHOR`            | Policy requires confirmed anchor; envelope has pending or missing `ots`.  |
-| `E_BAD_CONTENT`          | Content bytes hash does not match `content.hash`.                         |
-| `E_STAKE_UNMET`          | No stake, or no attestation by the signer that meets the caller's policy. |
-| `E_CALENDAR_UNREACHABLE` | Upgrade required a calendar fetch that failed.                            |
+| Code                     | Meaning                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------- |
+| `E_UNSUPPORTED_VERSION`  | Envelope `v` is unknown.                                                                          |
+| `E_MALFORMED`            | Invalid shape / field types / required fields.                                                    |
+| `E_BAD_ID`               | Reconstructed canonical does not hash to declared `id`.                                           |
+| `E_BAD_SIG`              | BIP-322 signature did not verify.                                                                 |
+| `E_BAD_ANCHOR`           | OTS proof does not chain to declared Bitcoin block.                                               |
+| `E_NO_ANCHOR`            | Policy requires confirmed anchor; envelope has pending or missing `ots`.                          |
+| `E_BAD_CONTENT`          | Content bytes hash does not match `content.hash`.                                                 |
+| `E_STAKE_UNMET`          | No stake, or no attestation by the signer that meets the caller's policy.                         |
+| `E_KEY_HOLDER_REFUSED`   | The key-holder step refuses the signature (§8.1 step 8); an unread key holder is never this code. |
+| `E_CALENDAR_UNREACHABLE` | Upgrade required a calendar fetch that failed.                                                    |
 
 ## Compliance checklist (§12)
 
@@ -145,7 +157,11 @@ A client is OC Stamp v1 compliant if and only if:
 - Queries relays with the §7.1 filters only, whole values in `#d` and `#t`, and
   treats a relay that did not answer as not heard back, per §7.3.
 - When enforcing a stake policy, re-resolves `stake` and requires the
-  attestation's address to equal `signer.address` (§8.1 step 7).
+  attestation's address to equal `signer.address`, or to be a wallet linked to
+  it under OC Attest `KEY-HOLDER.md` §8.1 (§8.1 step 7).
+- When it checks the key holder, judges step 4's signature under OC Attest
+  `KEY-HOLDER.md` §8 with no evidence, and reports an unread key holder as
+  unchecked, never refused or checked (§8.1 step 8).
 - Produces error codes per §10.
 - Rejects unknown `v`; preserves unknown fields on relay.
 - Passes every committed test vector in

@@ -15,13 +15,13 @@ canonicalization, BIP-322 identity binding — is **unchanged from
 <SpecCard
     repo="oc-chat-protocol"
     kind="spec"
-    version="v0.5.0"
+    version="v0.7.0"
     note="This page mirrors the structure of the full normative document, which lives in the spec repo."
 />
 
 The key words MUST, MUST NOT, SHOULD, MAY are per RFC 2119.
 
-> **Status: 0.5.0 (2026-11-21).** Before 1.0, a minor version can change the
+> **Status: 0.7.0 (2026-12-02).** Before 1.0, a minor version can change the
 > wire, and the spec's CHANGELOG says when it does. New `kind` values and new
 > optional blocks (`postage`, `seal` sub-fields) are additive; clients MUST
 > preserve unknown fields when relaying and MAY ignore them when decrypting.
@@ -192,6 +192,15 @@ the key. An address merely linked to the account, or bound to a different key,
 never steps a message up. Vector `vc18`. Normative text:
 [SPEC §8.6](https://github.com/orangecheck/oc-chat-protocol/blob/main/SPEC.md#86-session-devices-didoc--normative).
 
+**The key holder (optional).** A reader that applies OC Lock's key-holder step
+([OC Lock](/lock/spec) 2.7.0, §3.5) binds no inbox key of an address whose binds
+that step refuses, and none yet while it could not read the address's key
+holder. The directory, a post's author, a descriptor's `binding` and the step-up
+all read binds this way. An unread key holder is a read with no answer, never a
+refusal: the directory reports `E_DIR_UNRESOLVED`, a post stays unchecked, a
+message stays session. A reader that skips the step must not report a key holder
+as checked. Vector `vc26`.
+
 ## Errors (§9)
 
 In addition to [OC Lock §6 codes](/lock/spec):
@@ -293,10 +302,12 @@ A client is OC Chat v0 compliant iff it:
   reads every key the founder and admins have bound, revoked ones included, one
   key per read, walks forward by `#s` only from versions those reads returned,
   reports a read cut off at its bound as not read unless those reads were
-  complete, validates the governance hash-chain over them (earlier versions by
-  their binding, the last version only while its binding is live; `status` and
+  complete, validates the governance hash-chain over them (every version, the
+  genesis included, counted only by a copy whose binding is live; `status` and
   `successor_channel_id` changed by the founder only), picks the tip as §8.3.1
-  orders it, re-signs before revoking a device, rejects a non-empty
+  orders it, before revoking a device copies from a live device each version it
+  signed on the path to the version the user confirms, as a founder copies each
+  version on its path that no live founder copy carries, rejects a non-empty
   `recipients[]` channel post, verifies `utxo-floor` proofs against public chain
   data (deduped per outpoint, failing closed), renders non-rooted channels in
   the muted "via ochk.io" tier, honors tombstones, and reproduces `vc14`–`vc17`,
@@ -315,6 +326,11 @@ A client is OC Chat v0 compliant iff it:
   a message up to "verified · `address`" only when the signing key resolves to
   that address (`vc18`), and never asks for a new vouch for a device it has read
   a revocation of.
+- If it checks key holders: binds no key of an address the key-holder step
+  refuses, judges a `utxo-floor` post's `control_sig` with `madeAfter` its
+  anchor block, steps a message up only on a bind it accepts, and treats an
+  unread key holder as a read with no answer (`E_DIR_UNRESOLVED`, an unchecked
+  post, a `session` message), never a refusal.
 - Emits the §9 + OC Lock §6 error codes.
 
 ## Source documents
@@ -328,5 +344,5 @@ A client is OC Chat v0 compliant iff it:
 - [`SECURITY.md`](https://github.com/orangecheck/oc-chat-protocol/blob/main/SECURITY.md)
   → mirrored at [Security posture](/chat/security).
 - [`test-vectors/`](https://github.com/orangecheck/oc-chat-protocol/tree/main/test-vectors)
-  — reproducible fixtures `vc01`–`vc25`, including `vc04` (re-wrap `id`/tag
+  — reproducible fixtures `vc01`–`vc26`, including `vc04` (re-wrap `id`/tag
   stability) and `vc05` (preimage verification).

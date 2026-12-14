@@ -125,9 +125,10 @@ The `seal` block carries `unlock_block`, `anchor` (`beacon`|`cltv`),
 secret tlock'd to a drand round, with a **hard chain gate** (the recipient MUST
 independently confirm `chain_tip ≥ unlock_block + confirmations` before
 surfacing the body). The beacon-device re-wrap path (§7.2–7.3) is the named
-upgrade target. Standing delivery (§7.7) is a max-wins composition. The
-`anchor="cltv"` consensus path (§7.4) is reserved. Detail:
-[Seal-til-block](/chat/seal).
+upgrade target; on it, a beacon that checks key holders releases nothing to a
+sign-in KEY-HOLDER §8 refuses or leaves unread (§7.3). Standing delivery (§7.7)
+is a max-wins composition. The `anchor="cltv"` consensus path (§7.4) is
+reserved. Detail: [Seal-til-block](/chat/seal).
 
 ## Transport (§8)
 
@@ -164,9 +165,8 @@ holders treats a post whose author's key holder could not be read as unchecked,
 never `E_CH_UNAUTHORIZED`: it does not render it, and reads it again later. When
 whether a channel version counts turns on a copy whose signer's key holder could
 not be read, the channel is unchecked: the resolver does not fall back to an
-earlier version or another branch, and reads again later. A beacon that checks
-key holders releases nothing to a sign-in KEY-HOLDER §8 refuses or leaves
-unread. Detail: [Channels](/chat/channels).
+earlier version or another branch, and reads again later. Detail:
+[Channels](/chat/channels).
 
 ## Session devices (§8.6)
 

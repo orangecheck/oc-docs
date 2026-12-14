@@ -25,6 +25,7 @@
         "check:kinds": "node scripts/check-kinds.mjs",
         "check:sample-imports": "node scripts/check-sample-imports.mjs",
         "check:snippets": "node scripts/check-snippets.mjs",
+        "check:spec-mirrors": "node scripts/check-spec-mirrors.mjs",
         "pretype-check": "node scripts/ds-guard.mjs && node scripts/gen-doc-sources.mjs"
     },
     "dependencies": {

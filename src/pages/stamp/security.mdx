@@ -34,10 +34,13 @@ for the full reporting protocol.
   `content.mime`, `signer.address`, or `signed_at` invalidates `id` and
   therefore `sig.value`.
 - **Stake** _(when declared and re-verified)_. At the moment a verifier resolves
-  `stake.attestation_id`, the attestation was signed by `signer.address` and its
-  bond holds against current chain state. `stake` is outside the id and the
-  signature, so anyone relaying the envelope can strip or swap it; the address
-  check is what stops a swap.
+  `stake.attestation_id`, the attestation was signed by `signer.address`, or by
+  a wallet linked to it then, and its bond holds against current chain state.
+  `stake` is outside the id and the signature, so anyone relaying the envelope
+  can strip or swap it. The address check, or a link only the holders of both
+  keys can make, is what stops a swap.
+- **Key holder** _(when checked)_. As the signer's key-holder records stand at
+  verification time, its key is the user's, or no record names it.
 
 ## What OC Stamp does NOT protect
 
@@ -53,6 +56,12 @@ for the full reporting protocol.
 - **Post-quantum confidentiality / authenticity.** secp256k1 and SHA-256 have
   finite lifetimes under sufficiently large quantum computers. No PQ layer in
   v1.
+- **Who held the key when a stamp was signed.** A stamp carries no anchor of its
+  own signature, so a key-holder check judges it as the address stands at
+  verification time. A stamp made while orangecheck held an address's key is
+  accepted once that address's takeover exists. That key signs nothing but its
+  own binding, so such a stamp is misconduct, the residual OC Attest
+  KEY-HOLDER.md §10 names.
 
 ## Assumptions
 
@@ -81,7 +90,9 @@ A conformant implementation MUST:
    `ots.status === "confirmed"` and the caller attaches legal/economic weight.
 4. **Re-resolve any stake claim.** Never trust the declared `sats_bonded` /
    `days_unspent` — fetch the attestation, and accept it only if its address is
-   `signer.address` (`checkStake` in `@orangecheck/stamp-core`).
+   `signer.address`, or a wallet linked to it now (SPEC §8.1 step 7).
+   `checkStake` in `@orangecheck/stamp-core` reads no wallet links, so it
+   accepts only the signer's own.
 5. **Reject unknown `envelope.v`** values. Preserve unknown optional fields on
    relay.
 6. **Produce byte-identical canonical messages** for identical inputs across
@@ -120,14 +131,14 @@ An aggregator is trusted for **liveness only**. stamp.ochk.io is not one: its
 server only forwards each calendar call from your browser, and its verify page
 upgrades proofs in the browser. The same table applies to that forwarding.
 
-| Attack                                      | Mitigation                                                               |
-| ------------------------------------------- | ------------------------------------------------------------------------ |
-| Aggregator refuses service                  | Submit directly to calendars                                             |
-| Aggregator drops submission                 | Re-submit; OTS is idempotent                                             |
-| Aggregator delays pending proof             | Re-query calendar directly                                               |
-| Aggregator returns fraudulent pending proof | Caught at upgrade; the "pending" proof cannot chain to any Bitcoin block |
-| Aggregator modifies a signed field          | Invalidates id, fails signature verification on relay                    |
-| Aggregator strips or swaps `stake`          | Not signed; the stake check accepts only the signer's own attestation    |
+| Attack                                      | Mitigation                                                                                  |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Aggregator refuses service                  | Submit directly to calendars                                                                |
+| Aggregator drops submission                 | Re-submit; OTS is idempotent                                                                |
+| Aggregator delays pending proof             | Re-query calendar directly                                                                  |
+| Aggregator returns fraudulent pending proof | Caught at upgrade; the "pending" proof cannot chain to any Bitcoin block                    |
+| Aggregator modifies a signed field          | Invalidates id, fails signature verification on relay                                       |
+| Aggregator strips or swaps `stake`          | Not signed; the stake check accepts only the signer's own attestation, or a linked wallet's |
 
 ## Dependency posture
 

@@ -82,10 +82,17 @@ Conforming implementations MUST:
 
 ## caveats
 
-- Signature malleability: Schnorr (P2TR) signatures are non-malleable. ECDSA
-  (P2PKH) is technically malleable, but `ballot_id` is bound into the signed
-  message and is itself a hash of canonical bytes, so malleated reissues still
-  require the voter's private key.
+- Signature malleability: `ballot_id` is bound into the signed message and is
+  itself a hash of the canonical bytes, so another form of a signature signs the
+  same ballot and changes nothing in it. On the reference verifier,
+  `@orangecheck/bip322`, a BIP-322 simple signature (P2WPKH, P2SH-P2WPKH, P2TR)
+  has no second form. A legacy BIP-137 signature has up to eight forms that
+  verify: four header bytes carry one signature, and each also verifies with S
+  replaced by n − S. In an anchored poll each form is another copy with its own
+  `anchor_digest`, so a ballot has at most eight anchor lookups per signature.
+  Each is made only after the signature it comes from, so it never anchors the
+  ballot earlier. A tallier verifies each copy before it groups copies by their
+  signature bytes. Test vectors v29 and v30 pin both.
 - Nonce randomness relies on platform CSPRNG.
 - No side-channel guarantees — JS crypto libs are best-effort constant-time.
 - No post-quantum layer — secp256k1 and X25519 both break under a sufficiently

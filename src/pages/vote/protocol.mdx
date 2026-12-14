@@ -139,10 +139,11 @@ defined by the spec's pure tally function, not by any server.
   UTXO snapshot.
 - **OC Lock** — every secret-mode ballot is an OC Lock envelope addressed to the
   poll's `reveal_pk`. The envelope format is unchanged.
-- **OC Stamp** — in an anchored poll, an OC Stamp over each ballot's `ballot_id`
-  decides whether the ballot is in time. Separately, a `vote_resolves` envelope
-  can be stamped + OTS-anchored to give the resolved tally durable Bitcoin-block
-  priority for archival.
+- **OC Stamp** — in an anchored poll, an OC Stamp over each signed ballot (its
+  `anchor_digest`; a stamp over its `ballot_id` anchors nothing) decides whether
+  the ballot is in time. Separately, a `vote_resolves` envelope can be stamped +
+  OTS-anchored to give the resolved tally durable Bitcoin-block priority for
+  archival.
 - **OC Agent** — `vote:cast(poll_id=…)` is a registered agent scope, but a
   ballot counts only when its `voter` signed it: OC Vote v0 has no delegated
   ballots (spec §13, future work). An agent votes with its own address.

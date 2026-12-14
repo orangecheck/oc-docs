@@ -189,9 +189,9 @@ for a short time, a minute for example, and only when it met that rule.
 ## Checking calls later
 
 A log of past calls is an audit. `verifyActionAsOfSignedAt` checks each action
-as of its own `signed_at` and says, in `asOf.anchored`, whether that time is
-fixed by a verified OTS anchor or is only the agent's claim. The command line
-does the same with
+as of its own `signed_at`, which stays the agent's claim, and reports in
+`asOf.anchor` the block a verified anchor shows its signature existed by, or
+`null`. The command line does the same with
 `npx @orangecheck/agent-cli verify pair.json --as-of-signed-at --revocations revs.json`,
 where `pair.json` is `[delegation, action]`; it does not check the content
 binding, which needs the invocation.

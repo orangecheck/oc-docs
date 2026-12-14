@@ -9,7 +9,7 @@ export const metadata = {
 <SpecCard
     repo="oc-agent-protocol"
     kind="spec"
-    version="v1.11.1"
+    version="v2.1.0"
     note="This page is a shortened reference for implementers who already understand the protocol. The complete text — notation, test vectors, compliance checklist — lives in the spec repo."
 />
 
@@ -79,6 +79,16 @@ reason's content and the envelope's `v`, `id`, `kind`, `sig.pubkey` and
 out or `null` is `""`. A reason shown to a person has its control, bidi and
 invisible characters escaped (agent-core `shownReason`).
 
+## Anchors (§SPEC 5.5, 5.6)
+
+An action's or a revocation's OTS anchor covers `anchor_digest`: the SHA-256 of
+its canonical message, a line feed, and a `sig: ` line holding the signature
+re-encoded as standard padded base64. A proof over the `id` anchors nothing,
+since the id leaves the signature out and its bytes can exist before anyone
+signs. An anchor shows the signature existed when its block was mined; it never
+fixes `signed_at`. In `@orangecheck/agent-core`, `actionAnchorDigest` and
+`revocationAnchorDigest` compute it. A delegation carries no anchor.
+
 ## Signing
 
 All three envelopes sign the **hex-encoded ASCII id** (64 bytes) via BIP-322
@@ -118,6 +128,8 @@ verify(D):
   3. reconstruct canonical → id' == D.id else E_BAD_ID
   4. scopes parse + validate else E_BAD_SCOPE_GRAMMAR
   5. BIP-322(D.principal, D.id) verifies else E_BAD_SIG
+  5a. optional: key holder of D.principal (OC Attest KEY-HOLDER §8),
+      no evidence, else E_KEY_HOLDER_REFUSED
   6. now ∈ [issued_at, expires_at), for D and every link of a chain,
      else E_NOT_YET_VALID / E_EXPIRED
   7. no revocation targeting D.id in effect at or before now, and none
@@ -125,7 +137,10 @@ verify(D):
 
 verify(A, D):
       verify(D) clean, at now
-  8. base stamp checks on A else E_BAD_ACTION_STAMP
+  8. base stamp checks on A, proof walked from anchor_digest(A),
+     else E_BAD_ACTION_STAMP
+  8a. optional: key holder of A.signer, with A's verified anchor as
+      evidence, else E_KEY_HOLDER_REFUSED
   9. A.delegation_id == D.id else E_DELEGATION_MISMATCH
  10. A.signer.address == D.agent.address else E_AGENT_MISMATCH
  11. A.signed_at ∈ [D.issued_at, D.expires_at) else E_OUT_OF_WINDOW
@@ -140,15 +155,20 @@ optional bond check:
  13. D.bond non-null else E_NO_BOND
  14. D.bond.sats >= threshold else E_BOND_UNMET
  15. resolve(D.bond.attestation_id) now: its id matches, its address is
-     D.principal.address, and its sats and days still meet the policy,
+     D.principal.address or a wallet linked to it now, and its sats and
+     days still meet the policy,
      else E_BOND_UNVERIFIED
 ```
 
 `A.signed_at` is chosen by the agent. Live, steps 6, 7 and 11a make it
 irrelevant to whether the delegation is in force or revoked. An **audit** (§SPEC
-8.6) skips steps 6, 11a and 11b, refuses only a revocation effective before
-`A.signed_at`, and MUST report that time as the agent's claim unless a checked
-OTS anchor fixes it. An audit never decides whether to act now. In
+8.6) skips steps 6, 11a and 11b and orders each revocation against the action
+(§SPEC 9.3): an anchored revocation revokes an action anchored in its block or
+later, or not anchored at all; a revocation with no anchor never revokes in an
+audit, and one dated at or before the action gives `E_REVOCATION_UNPLACED`,
+which neither accepts nor refuses it. `A.signed_at` stays the agent's claim: the
+audit reports the block a verified anchor shows the signature existed by, or
+that there is none. An audit never decides whether to act now. In
 `@orangecheck/agent-core`, `verifyAction` is the live check and
 `verifyActionAsOfSignedAt` the audit.
 
@@ -160,6 +180,9 @@ OTS anchor fixes it. An audit never decides whether to act now. In
 `E_SCOPE_DENIED` · `E_BAD_ACTION_STAMP` · `E_NO_BOND` · `E_BOND_UNMET` ·
 `E_BOND_UNVERIFIED` · `E_REVOKER_UNAUTHORIZED` · `E_CALENDAR_UNREACHABLE`
 
+**2.0.0:** `E_REVOCATION_UNPLACED` (audit only). **2.1.0:**
+`E_KEY_HOLDER_REFUSED` (when key holders are checked).
+
 **v1.1 (sub-delegation):** `E_SUBDELEGATION_DEPTH_EXCEEDED` ·
 `E_SUBDELEGATION_PRINCIPAL_MISMATCH` · `E_SUBDELEGATION_EXPIRES_EXTENDED` ·
 `E_SUBDELEGATION_SCOPE_ESCALATED`. See [sub-delegation](/agent/sub-delegation)
@@ -169,6 +192,11 @@ for the chain-walking algorithm.
 · `E_SCOPES_UNREADABLE` · `E_BAD_LOCK_ENVELOPE`. See
 [private scope](/agent/private-scope) for the confidential-mode verifier
 extension.
+
+**Federation principals:** `E_FEDERATION_DESCRIPTOR_MISMATCH` ·
+`E_FEDERATION_THRESHOLD_MISMATCH` · `E_FEDERATION_BELOW_THRESHOLD` ·
+`E_FEDERATION_UNKNOWN_GUARDIAN` · `E_FEDERATION_DUPLICATE_GUARDIAN`, from
+[`FEDERATION.md`](https://github.com/orangecheck/oc-agent-protocol/blob/main/FEDERATION.md).
 
 ## Canonicalization (§SPEC 6)
 

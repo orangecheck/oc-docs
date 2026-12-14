@@ -148,14 +148,17 @@ flowchart LR
     class BAD bad;
 ```
 
-The verifier compares the action's OTS anchor block to the revocation's. If the
-action predates the revocation, it stands. If the action isn't OTS-anchored but
-a revocation exists that predates its declared `signed_at`, the verifier treats
-the action as suspect — the agent's "I signed this before you revoked" claim is
-not provable against Bitcoin.
+In an audit the verifier compares anchors, each over the signed envelope's
+`anchor_digest` (a proof over the `id` anchors nothing). A revocation anchored
+in the action's block or earlier revokes it, and so does an anchored revocation
+against an action with no anchor: that action cannot show it existed first. A
+revocation with no anchor never revokes in an audit. Dated at or before the
+action, it leaves the action `E_REVOCATION_UNPLACED`, shown as "revocation time
+unknown"; dated after it, it has no effect. Live verification is simpler: a
+revocation in effect refuses every action, whatever its `signed_at`.
 
 This is why OC Agent **strongly recommends OTS anchoring** of actions whose
-authority might later be disputed.
+authority might later be disputed, and of the revocations that end them.
 
 ## Composing with the rest of the stack
 

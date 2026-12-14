@@ -152,8 +152,9 @@ answered, you have not checked: refuse rather than act.
 
 Reading a log of past actions is an audit, not a live check. Use
 `verifyActionAsOfSignedAt`: it checks each action as of its own `signed_at`, and
-its result's `asOf.anchored` says whether that time is fixed by a verified OTS
-anchor or is only the agent's claim. Never use it to decide whether to act.
+that time stays the agent's claim, and its result's `asOf.anchor` is the block a
+verified anchor shows the signature existed by, or `null`. Never use it to
+decide whether to act.
 
 ## 4. Revoke (optional)
 
@@ -162,6 +163,7 @@ If you need to burn the delegation early:
 ```ts
 import type { DelegationEnvelope, SignerRef } from '@orangecheck/agent-signer';
 
+import { revocationAnchorDigest } from '@orangecheck/agent-core';
 import { revoke } from '@orangecheck/agent-signer';
 import { submitToCalendars, toStampOts } from '@orangecheck/stamp-ots'; // optional anchoring
 
@@ -174,9 +176,11 @@ const rev = await revoke({
     reason: 'agent key rotated',
 });
 
-// Anchor for priority ordering (optional but recommended):
-// pending until a Bitcoin block confirms it; upgradeProof() fetches the confirmation later.
-rev.ots = toStampOts(await submitToCalendars(rev.id));
+// Anchor for priority ordering (optional but recommended), over the signed
+// revocation's anchor_digest: a proof over rev.id anchors nothing.
+// Pending until a Bitcoin block confirms it; upgradeProof() fetches the confirmation later.
+const digest = revocationAnchorDigest(rev);
+if (digest) rev.ots = toStampOts(await submitToCalendars(digest));
 
 // Publish to Nostr kind-30085 (optional but recommended):
 await nostr.publish({
@@ -194,9 +198,10 @@ await nostr.publish({
 
 A verifier passing `revocations: [rev]` to `verifyAction()` returns `E_REVOKED`
 for every action from the moment the revocation is in effect. An audit with
-`verifyActionAsOfSignedAt()` compares the two times instead: the revocation's
-effective time (a verified OTS anchor if present, else `signed_at`) against the
-action's.
+`verifyActionAsOfSignedAt()` orders the two instead (SPEC §9.3): an anchored
+revocation revokes an action anchored in its block or later, or not anchored at
+all. A revocation with no anchor never revokes in an audit; one dated at or
+before the action gives `E_REVOCATION_UNPLACED` ("revocation time unknown").
 
 ## From the shell
 

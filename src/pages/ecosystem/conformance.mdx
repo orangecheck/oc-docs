@@ -35,12 +35,14 @@ same files.
 
 | Protocol  | Spec repo path                                                                                                 | # vectors                                    |
 | --------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| OC Attest | [`oc-attest-protocol/test-vectors/`](https://github.com/orangecheck/oc-attest-protocol/tree/main/test-vectors) | 37 (`tv01`–`tv37`)                           |
-| OC Lock   | [`oc-lock-protocol/test-vectors/`](https://github.com/orangecheck/oc-lock-protocol/tree/main/test-vectors)     | 4 (`v01`–`v04`), plus 8 in `device-binding/` |
-| OC Stamp  | [`oc-stamp-protocol/test-vectors/`](https://github.com/orangecheck/oc-stamp-protocol/tree/main/test-vectors)   | 16 (`v01`–`v16`)                             |
-| OC Vote   | [`oc-vote-protocol/test-vectors/`](https://github.com/orangecheck/oc-vote-protocol/tree/main/test-vectors)     | 24 (`v01`–`v24`)                             |
-| OC Agent  | [`oc-agent-protocol/test-vectors/`](https://github.com/orangecheck/oc-agent-protocol/tree/main/test-vectors)   | 80 (`v01`–`v80`)                             |
-| OC Pledge | [`oc-pledge-protocol/test-vectors/`](https://github.com/orangecheck/oc-pledge-protocol/tree/main/test-vectors) | 66 (`v01`–`v66`)                             |
+| OC Attest | [`oc-attest-protocol/test-vectors/`](https://github.com/orangecheck/oc-attest-protocol/tree/main/test-vectors) | 41 (`tv01`–`tv41`)                           |
+| OC Lock   | [`oc-lock-protocol/test-vectors/`](https://github.com/orangecheck/oc-lock-protocol/tree/main/test-vectors)     | 5 (`v01`–`v05`), plus 9 in `device-binding/` |
+| OC Stamp  | [`oc-stamp-protocol/test-vectors/`](https://github.com/orangecheck/oc-stamp-protocol/tree/main/test-vectors)   | 22 (`v01`–`v22`)                             |
+| OC Vote   | [`oc-vote-protocol/test-vectors/`](https://github.com/orangecheck/oc-vote-protocol/tree/main/test-vectors)     | 40 (`v01`–`v40`)                             |
+| OC Agent  | [`oc-agent-protocol/test-vectors/`](https://github.com/orangecheck/oc-agent-protocol/tree/main/test-vectors)   | 102 (`v01`–`v102`)                           |
+| OC Pledge | [`oc-pledge-protocol/test-vectors/`](https://github.com/orangecheck/oc-pledge-protocol/tree/main/test-vectors) | 78 (`v01`–`v83`, five numbers unused)        |
+
+Counts are at each spec's latest release.
 
 The OC Attest SDKs vendor `conformance/vectors/` verbatim
 (`sdk/src/__tests__/vectors/` and `sdk-py/tests/vectors/`). Each other reference
@@ -50,7 +52,7 @@ locally), so it keeps no copy. Every vector runs on each CI push.
 
 ## Vector categories (OC Attest example)
 
-The 37 OC Attest vectors are organized by test category:
+The 41 OC Attest vectors are organized by test category:
 
 | Category            | Count | What they pin                                                                                                                                          |
 | ------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -59,7 +61,7 @@ The 37 OC Attest vectors are organized by test category:
 | `attestation_id`    | 2     | `sha256(canonical_bytes)` matches                                                                                                                      |
 | `score_v0`          | 4     | Scoring formula output (`tv10`–`tv13`)                                                                                                                 |
 | `reject`            | 4     | MUST-reject cases — malformed identifiers, wrong header, etc.                                                                                          |
-| `bip322_signature`  | 3     | Real BIP-322 signatures against fixed addresses                                                                                                        |
+| `bip322_signature`  | 7     | Real BIP-322 signatures against fixed addresses                                                                                                        |
 | `bond_*`            | 7     | The bond extension: message, signature (3), nullifier, floors, extension                                                                               |
 | `canonical_form`    | 1     | Signed messages that are not attestations in canonical form are `decode_error` (`tv30`)                                                                |
 | `challenge_form`    | 1     | Sign-in challenges: canonical form, and a signature over the text with or without its final LF (`tv31`)                                                |
@@ -70,7 +72,7 @@ The 37 OC Attest vectors are organized by test category:
 | `signed_text`       | 1     | A signature over the message or the message without its final LF verifies, and over no other text (`tv36`)                                             |
 
 The categories exist so a developer debugging a specific failure can skim to the
-relevant block rather than re-reading all 37.
+relevant block rather than re-reading all 41.
 
 ## How the CI gate works
 
@@ -78,8 +80,8 @@ Each reference SDK has a `test:conformance` target (or a dedicated test file)
 that loads the vector JSON and asserts every expected output. A typical flow:
 
 ```bash
-cd oc-packages/sdk      && yarn test   # TS passes all 37 vectors
-cd oc-packages/sdk-py   && pytest      # Python runs all 37 vectors
+cd oc-packages/sdk      && yarn test   # TS passes all 41 vectors
+cd oc-packages/sdk-py   && pytest      # Python runs all 41 vectors
 ```
 
 The Python SDK has no attestation or challenge verifier, so for `tv30`–`tv36`

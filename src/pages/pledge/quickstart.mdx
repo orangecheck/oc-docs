@@ -134,8 +134,8 @@ selection).
 ## 5. Record and classify the outcome
 
 pledge-core does not fetch public state. Once `resolves_at` has passed, you (or
-any observer) evaluate the mechanism — here, look for the named OC Stamp — and
-record what you found as an outcome envelope:
+any observer) evaluate the mechanism — here, fetch the URL and hash its body —
+and record what you found as an outcome envelope:
 
 ```ts
 import type { PledgeEnvelope } from '@orangecheck/pledge-core';

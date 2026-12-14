@@ -40,12 +40,13 @@ ballot set, and every reference impl produces it.
 ## Anchoring
 
 A poll whose deadline is on or after 2026-11-15T00:00:00Z is **anchored**.
-Whether a ballot is in time is decided by the Bitcoin block that anchors its
-ballot id, through an [OC Stamp](/stamp) over the ballot. A final tally counts
-only ballots anchored at or below `H_close + G`: `H_close` is the greatest block
-whose median time past is at or before the deadline, and `G` is 36 blocks. Until
-the chain tip reaches `H_close + G + 6`, the tally is provisional. A poll with
-an earlier deadline is clock-dated, and its tally says so. The
+Whether a ballot is in time is decided by the Bitcoin block that anchors the
+signed ballot, through an [OC Stamp](/stamp) over its signed bytes (a stamp over
+the ballot id anchors nothing). A final tally counts only ballots anchored at or
+below `H_close + G`: `H_close` is the greatest block whose median time past is
+at or before the deadline, and `G` is 36 blocks. Until the chain tip reaches
+`H_close + G + 6`, the tally is provisional. A poll with an earlier deadline is
+clock-dated, and its tally says so. The
 [tally algorithm](/vote/tally-algorithm#anchored-and-clock-dated-polls) has the
 rules.
 
@@ -93,7 +94,7 @@ See [SDK overview](/sdk).
 - [Canonical message format](/ecosystem/canonical-message) — what polls and
   ballots are signed as
 - [BIP-322 signing](/ecosystem/bip322) — how voters sign ballots
-- [Conformance vectors](/ecosystem/conformance) — `v01`–`v24` test fixtures
+- [Conformance vectors](/ecosystem/conformance) — `v01`–`v40` test fixtures
 - [Security model](/ecosystem/security)
 
 ## Spec + implementation
@@ -102,8 +103,9 @@ See [SDK overview](/sdk).
   [`oc-vote-protocol`](https://github.com/orangecheck/oc-vote-protocol) (MIT)
 - Reference impl: `@orangecheck/vote-core`, `vote-cli` in
   [`oc-packages`](https://github.com/orangecheck/oc-packages)
-- Conformance vectors: 24 fixtures covering minimal public poll, sats weighting,
+- Conformance vectors: 40 fixtures covering minimal public poll, sats weighting,
   `sats_days` with cap, vote-change semantics, secret-ballot commit-reveal,
   ballot times, anchored and clock-dated polls, provisional and deferred
-  tallies, the order of `counted`, the 32-level nesting limit, and a poll and
-  ballot signed from each address type
+  tallies, the order of `counted`, the 32-level nesting limit, a poll and ballot
+  signed from each address type, stamps over the signed ballot and its copies,
+  and the optional key-holder step

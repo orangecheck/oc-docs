@@ -59,7 +59,7 @@ block with `resolvePollSnapshot(poll, mempoolBlockTimeSource())` (or your own
 node) and pass `snapshotBlock: snap.height`. An anchored poll needs `tipHeight`,
 `closeHeight` (from `resolveCloseBlock(poll.deadline, source)`) and `anchorOf`;
 its `"deadline"` snapshot is `closeHeight`. `anchorOf` is
-`@orangecheck/vote-core` 3.0.0 and later, and `keyHolder` 3.1.0 and later.
+`@orangecheck/vote-core` 3.0.1 and later, and `keyHolder` 3.1.0 and later.
 
 The function is async only because `utxosAt` and the verifier may be. Everything
 else is deterministic synchronous computation.

@@ -129,7 +129,8 @@ verify(D):
   4. scopes parse + validate else E_BAD_SCOPE_GRAMMAR
   5. BIP-322(D.principal, D.id) verifies else E_BAD_SIG
   5a. optional: key holder of D.principal (OC Attest KEY-HOLDER §8),
-      no evidence, else E_KEY_HOLDER_REFUSED
+      no evidence, else E_KEY_HOLDER_REFUSED; unread fails for now
+      or is unchecked, never refused
   6. now ∈ [issued_at, expires_at), for D and every link of a chain,
      else E_NOT_YET_VALID / E_EXPIRED
   7. no revocation targeting D.id in effect at or before now, and none
@@ -140,7 +141,8 @@ verify(A, D):
   8. base stamp checks on A, proof walked from anchor_digest(A),
      else E_BAD_ACTION_STAMP
   8a. optional: key holder of A.signer, with A's verified anchor as
-      evidence, else E_KEY_HOLDER_REFUSED
+      evidence, else E_KEY_HOLDER_REFUSED; unread fails for now
+      or is unchecked, never refused
   9. A.delegation_id == D.id else E_DELEGATION_MISMATCH
  10. A.signer.address == D.agent.address else E_AGENT_MISMATCH
  11. A.signed_at ∈ [D.issued_at, D.expires_at) else E_OUT_OF_WINDOW
@@ -181,7 +183,9 @@ that there is none. An audit never decides whether to act now. In
 `E_BOND_UNVERIFIED` · `E_REVOKER_UNAUTHORIZED` · `E_CALENDAR_UNREACHABLE`
 
 **2.0.0:** `E_REVOCATION_UNPLACED` (audit only). **2.1.0:**
-`E_KEY_HOLDER_REFUSED` (when key holders are checked).
+`E_KEY_HOLDER_REFUSED` (when key holders are checked). A key holder that could
+not be read is not a refusal: the verifier fails for now or reports the result
+as unchecked for key holder, never `E_KEY_HOLDER_REFUSED`.
 
 **v1.1 (sub-delegation):** `E_SUBDELEGATION_DEPTH_EXCEEDED` ·
 `E_SUBDELEGATION_PRINCIPAL_MISMATCH` · `E_SUBDELEGATION_EXPIRES_EXTENDED` ·

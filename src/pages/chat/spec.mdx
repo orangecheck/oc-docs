@@ -15,13 +15,13 @@ canonicalization, BIP-322 identity binding — is **unchanged from
 <SpecCard
     repo="oc-chat-protocol"
     kind="spec"
-    version="v0.7.0"
+    version="v0.8.0"
     note="This page mirrors the structure of the full normative document, which lives in the spec repo."
 />
 
 The key words MUST, MUST NOT, SHOULD, MAY are per RFC 2119.
 
-> **Status: 0.7.0 (2026-12-02).** Before 1.0, a minor version can change the
+> **Status: 0.8.0 (2026-12-14).** Before 1.0, a minor version can change the
 > wire, and the spec's CHANGELOG says when it does. New `kind` values and new
 > optional blocks (`postage`, `seal` sub-fields) are additive; clients MUST
 > preserve unknown fields when relaying and MAY ignore them when decrypting.
@@ -160,9 +160,10 @@ Bitcoin-priced write gate. v1 ships **public** channels. Exactly one
 `write.policy` with a matching `rooted` flag; only `utxo-floor` is
 Bitcoin-load-bearing. Five roles enforced offline by signature; moderation by
 forward-effective tombstone. Private channels (§8.3.7) are reserved behind the
-same descriptor. Source-intake (§8.5) is a composition. A reader that checks key
-holders treats a post whose author's key holder could not be read as unchecked,
-never `E_CH_UNAUTHORIZED`: it does not render it, and reads it again later. When
+same descriptor. Source-intake (§8.5) is a composition on a channel whose
+descriptor carries `"intake": true`. A reader that checks key holders treats a
+post whose author's key holder could not be read as unchecked, never
+`E_CH_UNAUTHORIZED`: it does not render it, and reads it again later. When
 whether a channel version counts turns on a copy whose signer's key holder could
 not be read, the channel is unchecked: the resolver does not fall back to an
 earlier version or another branch, and reads again later. Detail:
@@ -201,11 +202,12 @@ never steps a message up. Vector `vc18`. Normative text:
 **The key holder (optional).** A reader that applies OC Lock's key-holder step
 ([OC Lock](/lock/spec) 2.7.0, §3.5) binds no inbox key of an address whose binds
 that step refuses, and none yet while it could not read the address's key
-holder. The directory, a post's author, a descriptor's `binding` and the step-up
-all read binds this way. An unread key holder is a read with no answer, never a
-refusal: the directory reports `E_DIR_UNRESOLVED`, a post stays unchecked, a
-message stays session. A reader that skips the step must not report a key holder
-as checked. Vector `vc26`.
+holder. The directory, a post's author, a descriptor's `binding`, the step-up
+and a standing delivery's check-in all read binds this way. An unread key holder
+is a read with no answer, never a refusal: the directory reports
+`E_DIR_UNRESOLVED`, a post stays unchecked, a message stays session, a check-in
+stays unchecked. A reader that skips the step must not report a key holder as
+checked. Vector `vc26`.
 
 ## Errors (§9)
 
@@ -240,14 +242,18 @@ because chat is a mode of the lock verb. The transport gift-wrap stays kind-1059
 (NIP-59); device records stay kind-30078; relay AUTH uses kind-22242 (NIP-42,
 ephemeral, never stored).
 
-| Kind  | Object                                     | `d`-tag prefix       | Status   |
-| ----- | ------------------------------------------ | -------------------- | -------- |
-| 30110 | channel descriptor (addressable)           | `oc-lock-chat-ch:`   | v1       |
-| 30111 | channel post (`chat-channel`, addressable) | `oc-lock-chat-msg:`  | v1       |
-| 30112 | seal / block-height anchor descriptor      | `oc-lock-chat-seal:` | draft    |
-| 30113 | group-key rotation (private channels)      | `oc-lock-chat-*:`    | reserved |
-| 30114 | discoverability directory (addressable)    | `oc-lock-chat-dir:`  | v1       |
-| 30115 | postage-policy record (`pay-to-post`)      | `oc-lock-chat-*:`    | reserved |
+| Kind  | Object                                     | `d`-tag prefix       | Status    |
+| ----- | ------------------------------------------ | -------------------- | --------- |
+| 30110 | channel descriptor (addressable)           | `oc-lock-chat-ch:`   | v1        |
+| 30111 | channel post (`chat-channel`, addressable) | `oc-lock-chat-msg:`  | v1        |
+| 30112 | seal / block-height anchor descriptor      | `oc-lock-chat-seal:` | not in v0 |
+| 30113 | group-key rotation (private channels)      | `oc-lock-chat-*:`    | reserved  |
+| 30114 | discoverability directory (addressable)    | `oc-lock-chat-dir:`  | v1        |
+| 30115 | postage-policy record (`pay-to-post`)      | `oc-lock-chat-*:`    | reserved  |
+
+Kind 30112 is specified and not shipped in v0: a v0 seal rides inside the
+ciphertext (§7.6), and v0 publishes no 30112 event. The kind and its prefix stay
+claimed.
 
 The family registry is the public
 [Nostr kind registry](/ecosystem/nostr-kind-30078). This spec (§10 and §14) is
@@ -297,8 +303,12 @@ A client is OC Chat v0 compliant iff it:
   target.
 - If it offers standing delivery (§7.7): carries `standing_id` inside the
   encrypted seal body, opens only the check-in with the highest `unlock_block`
-  for a `standing_id`, and tells the author that a second check-in channel is
-  recommended and not enforced.
+  for a `standing_id` and never a superseded one, counts a check-in only when
+  its device signature verifies under a key bound to its `from.address` and that
+  address is the author of the group's arm, never opens a check-in that belongs
+  to no group, opens no check-in of a group while an unchecked one that names
+  its author has a later `unlock_block`, reproduces `vc27`, and tells the author
+  that a second check-in channel is recommended and not enforced.
 - Surfaces every trust anchor (beacon id/url, relay, any redundant beacon) and
   the early-release / brick risks at compose time.
 - Operates **no OC payment rail** for postage.
@@ -309,21 +319,23 @@ A client is OC Chat v0 compliant iff it:
   key per read, walks forward by `#s` only from versions those reads returned,
   reports a read cut off at its bound as not read unless those reads were
   complete, validates the governance hash-chain over them (every version, the
-  genesis included, counted only by a copy whose binding is live; `status` and
-  `successor_channel_id` changed by the founder only), picks the tip as §8.3.1
-  orders it, before revoking a device copies from a live device each version it
-  signed on the path to the version the user confirms, as a founder copies each
-  version on its path that no live founder copy carries, rejects a non-empty
-  `recipients[]` channel post, verifies `utxo-floor` proofs against public chain
-  data (deduped per outpoint, failing closed), renders non-rooted channels in
-  the muted "via ochk.io" tier, honors tombstones, and reproduces `vc14`–`vc17`,
-  `vc19` and `vc20`.
+  genesis included, counted only by a copy whose binding is live; `status`,
+  `successor_channel_id` and whether the channel is an intake channel changed by
+  the founder only), picks the tip as §8.3.1 orders it, before revoking a device
+  copies from a live device each version it signed on the path to the version
+  the user confirms, as a founder copies each version on its path that no live
+  founder copy carries, rejects a non-empty `recipients[]` channel post,
+  verifies `utxo-floor` proofs against public chain data (deduped per outpoint,
+  failing closed), renders non-rooted channels in the muted "via ochk.io" tier,
+  honors tombstones, and reproduces `vc14`–`vc17`, `vc19` and `vc20`.
 - If it supports an `auth-required` relay: completes the kind-22242 handshake,
   signs with a fresh per-connection ephemeral key by default, surfaces the relay
   as a named trust anchor, and never presents AUTH as making a relay trustless.
-- If it offers source-intake: warns the source the post is public + permanent,
-  defaults to a fresh throwaway identity, never claims SecureDrop-grade
-  anonymity.
+- If it offers source-intake: treats a channel as an intake channel only when
+  the version it resolves to carries `"intake": true` (`vc28`), warns the source
+  there that the post is public + permanent, defaults the source to a fresh
+  throwaway identity minted for that channel, posts as its user on any other
+  channel, and never claims SecureDrop-grade anonymity.
 - If it offers a named-Fedimint postage fallback: surfaces the federation as a
   named custodian before the sender pays, lets the sender decline, keeps OC out
   of custody, and gates on a money-transmitter analysis.
@@ -350,5 +362,5 @@ A client is OC Chat v0 compliant iff it:
 - [`SECURITY.md`](https://github.com/orangecheck/oc-chat-protocol/blob/main/SECURITY.md)
   → mirrored at [Security posture](/chat/security).
 - [`test-vectors/`](https://github.com/orangecheck/oc-chat-protocol/tree/main/test-vectors)
-  — reproducible fixtures `vc01`–`vc26`, including `vc04` (re-wrap `id`/tag
+  — reproducible fixtures `vc01`–`vc28`, including `vc04` (re-wrap `id`/tag
   stability) and `vc05` (preimage verification).

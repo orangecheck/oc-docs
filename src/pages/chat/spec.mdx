@@ -159,8 +159,14 @@ Bitcoin-priced write gate. v1 ships **public** channels. Exactly one
 `write.policy` with a matching `rooted` flag; only `utxo-floor` is
 Bitcoin-load-bearing. Five roles enforced offline by signature; moderation by
 forward-effective tombstone. Private channels (§8.3.7) are reserved behind the
-same descriptor. Source-intake (§8.5) is a composition. Detail:
-[Channels](/chat/channels).
+same descriptor. Source-intake (§8.5) is a composition. A reader that checks key
+holders treats a post whose author's key holder could not be read as unchecked,
+never `E_CH_UNAUTHORIZED`: it does not render it, and reads it again later. When
+whether a channel version counts turns on a copy whose signer's key holder could
+not be read, the channel is unchecked: the resolver does not fall back to an
+earlier version or another branch, and reads again later. A beacon that checks
+key holders releases nothing to a sign-in KEY-HOLDER §8 refuses or leaves
+unread. Detail: [Channels](/chat/channels).
 
 ## Session devices (§8.6)
 

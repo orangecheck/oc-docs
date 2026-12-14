@@ -83,11 +83,11 @@ Normative rules a conforming client MUST honor:
   reader also reads the versions the founder's keys signed (`#t` with
   `authors`), then walks forward from each by `#s`, with each key of the founder
   and the admins that version names. It reads every key those addresses have
-  ever bound, revoked ones included, one key per read: an earlier version stands
-  on its binding whatever became of the key since. It walks forward only from
-  versions those reads returned. When an open read stops at its bound, the
-  reader says the channel could not be read, never that it does not exist,
-  unless a chain resolves and those reads were complete.
+  ever bound, revoked ones included, one key per read, so a client can show its
+  user what a revoked device signed; those versions no longer count (below). It
+  walks forward only from versions those reads returned. When an open read stops
+  at its bound, the reader says the channel could not be read, never that it
+  does not exist, unless a chain resolves and those reads were complete.
 - **The descriptor is a governance hash-chain.** Every change (add admin, raise
   the floor, change policy) is a new kind-30110 version with `supersedes` → the
   prior `descriptor_id`. A client MUST validate the new descriptor's signing
@@ -99,32 +99,41 @@ Normative rules a conforming client MUST honor:
   event, outside `descriptor_id`, so one descriptor can arrive in events under
   different keys. A resolver keeps every such event and accepts the descriptor
   if any one copy is authored as above (OC Chat 0.2.1).
-- **Each version carries its signer's binding; the last version needs a live
-  key.** The `binding` tag holds the device record that binds the event's key:
+- **Each version carries its signer's binding, and every version needs a live
+  copy.** The `binding` tag holds the device record that binds the event's key:
   an OC Lock v3 record for a Bitcoin address, or a session record with its
-  ochk.io vouch for a `did:oc`. A version with a later version after it stands
-  on that binding. The last version of a chain also needs it to be live, with no
-  revocation seen on any relay; otherwise the chain ends at the version before
-  it (OC Chat 0.3.0).
-- **At a fork, the founder's live branch wins.** Versions on chains that resolve
-  and supersede the same parent, and the geneses of one channel, rank:
-  founder-signed with a live binding first, founder-signed with a binding since
-  revoked second, any other third. Branches through a lower rank are overruled.
-  Among the tips left (a tip is a version nothing supersedes), a closed tip
-  wins, then the longest chain, then the freshest signed `created_at`, then the
-  lowest `descriptor_id`, so every reader holding the same versions shows the
-  same channel (OC Chat 0.3.2).
+  ochk.io vouch for a `did:oc`. A copy of a version counts only while that
+  binding is live, with no revocation seen on any relay, for every version of a
+  chain, the genesis included. A version with no such copy does not count, nor
+  does any version built on it, so a revocation withdraws everything the revoked
+  key signed, however it is dated, until a live device publishes a copy (OC Chat
+  0.6.0).
+- **At a fork, the founder's branch wins.** Versions on chains that resolve and
+  supersede the same parent, and the geneses of one channel, rank:
+  founder-signed first, any other second, counting only copies whose binding is
+  live. Branches through a lower rank are overruled. Among the tips left (a tip
+  is a version nothing supersedes), a closed tip wins, then the longest chain,
+  then the freshest signed `created_at`, then the lowest `descriptor_id`, so
+  every reader holding the same versions shows the same channel (OC Chat 0.6.0).
 - **Close is founder-only and forward-effective.** A close is a version with
   `status:"closed"`: it stops new posts and erases nothing. Only the founder
   changes `status` or `successor_channel_id`; an admin's version that changes
   either is `E_CH_UNAUTHORIZED`. To re-open, the founder supersedes every closed
   tip.
-- **Revoking a device.** A device that was replaced has the channels it signed
-  last re-signed, as they stand, from a live device. A device that may be in
-  someone else's hands is never re-signed as it stands: the client shows every
-  version it signed, republishes from a live device the ones on the way to the
-  version you confirm, and publishes that version again. If it held the
-  channel's inbox key, the client starts a new genesis instead.
+- **Revoking a device keeps its channels.** Before any revocation, the client
+  shows every version the device signed, on any branch, and you confirm the
+  version each channel should stand at: its tip for a routine rotation, the last
+  version you recognize when the device may be in someone else's hands. It
+  copies from a live device each version the device signed on the way there,
+  never one you have not confirmed, and only then publishes the revocation. If
+  the device held the channel's inbox key, the client starts a new genesis
+  instead.
+- **A founder's client copies what the founder's versions stand on.** Before it
+  publishes a version, it publishes from the same device a copy of each version
+  on that version's path that no live founder copy carries, so what the founder
+  built on keeps the founder's rank at a fork. On load it does the same for the
+  path to the latest version its own key signed, and asks first when the copies
+  would change the tip or how a founder's version stands.
 - **A founder can re-sign a channel.** When no version verifies, or the device
   holding the inbox key is revoked: a new genesis for the same `channel_id`,
   from a bound device, with the settings carried over. Posts are keyed by

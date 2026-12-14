@@ -20,20 +20,27 @@ const RAW = 'https://raw.test/orangecheck';
 
 const ARCHIVE = 'https://archive.test/orangecheck';
 
-// Serves STUB_CHANGELOGS[repo] for each CHANGELOG URL; a number answers that status and 0 throws,
-// as a timeout does. A list gives one answer per request, in order. An archive URL is served from
-// STUB_ARCHIVES['<repo>@<ref>'], a .tar.gz path or a status, after any statuses listed for it in
-// STUB_ARCHIVES_FIRST; any other ref answers 404. A request without a timeout answers 418. The
-// waits between tries take no time.
+// Serves STUB_CHANGELOGS[repo] for each CHANGELOG URL; a number answers that status, 0 throws,
+// as a timeout does, and -1 answers 200 with a body cut off mid-read. A list gives one answer per
+// request, in order. An archive URL is served from STUB_ARCHIVES['<repo>@<ref>'], a .tar.gz path
+// or a status, after any statuses listed for it in STUB_ARCHIVES_FIRST; any other ref answers 404.
+// A request without a timeout, or with one an earlier request carried, answers 418. The waits
+// between tries take no time, and each one of a second or more is written to stderr as 'wait <ms>'.
 const STUB = `
 import { readFileSync } from 'node:fs';
 const logs = JSON.parse(process.env.STUB_CHANGELOGS);
 const archives = JSON.parse(process.env.STUB_ARCHIVES);
 const firsts = JSON.parse(process.env.STUB_ARCHIVES_FIRST);
 const wait = globalThis.setTimeout;
-globalThis.setTimeout = (fn, _ms, ...args) => wait(fn, 0, ...args);
+globalThis.setTimeout = (fn, ms, ...args) => {
+    if (ms >= 1000) process.stderr.write('wait ' + ms + '\\n');
+    return wait(fn, 0, ...args);
+};
+const seen = new WeakSet();
 globalThis.fetch = async (url, init) => {
-    if (!(init?.signal instanceof AbortSignal)) return new Response('', { status: 418 });
+    const signal = init?.signal;
+    if (!(signal instanceof AbortSignal) || seen.has(signal)) return new Response('', { status: 418 });
+    seen.add(signal);
     const parts = String(url).split('/');
     if (parts.includes('tar.gz')) {
         const key = parts.at(-5) + '@' + parts.at(-1);
@@ -46,6 +53,10 @@ globalThis.fetch = async (url, init) => {
     const repo = parts.at(-3);
     const log = Array.isArray(logs[repo]) ? logs[repo].shift() : logs[repo];
     if (log === 0) throw new Error('timed out');
+    if (log === -1) {
+        const cut = new ReadableStream({ pull: (c) => c.error(new Error('connection reset')) });
+        return new Response(cut, { status: 200 });
+    }
     if (typeof log === 'number') return new Response('', { status: log });
     return new Response(log ?? '', { status: log === undefined ? 404 : 200 });
 };
@@ -156,6 +167,10 @@ function run(
     }
 }
 
+/** The waits between tries, in ms, as the stub wrote them to stderr. */
+const waits = (r: ReturnType<typeof run>) =>
+    [...r.stderr.matchAll(/^wait (\d+)$/gm)].map((m) => Number(m[1]));
+
 describe('scripts/check-spec-mirrors.mjs', () => {
     it('passes when every mirror names its repo’s latest release', () => {
         const r = run(
@@ -214,21 +229,29 @@ describe('scripts/check-spec-mirrors.mjs', () => {
         }
     });
 
-    it('asks again after a 5xx, a 429 or a timeout, up to four tries in all', () => {
+    // The stub refuses a timeout signal it has seen, so each try passes only under its own.
+    it('asks again after a 5xx, a 429, a timeout or a body cut off, each try under its own timeout', () => {
         const page = { pledge: card('oc-pledge-protocol', '2.0.0') };
-        for (const first of [503, 429, 0]) {
+        for (const first of [503, 429, 0, -1]) {
             const r = run(page, { 'oc-pledge-protocol': [first, log('2.0.0')] });
             expect(r.stdout).toContain('6 compared · 0 wrong');
             expect(r.status).toBe(0);
+            expect(waits(r)).toEqual([5_000]);
         }
-        const fourth = run(page, { 'oc-pledge-protocol': [503, 0, 429, log('2.0.0')] });
+    });
+
+    it('waits 5, 10 and 15 s between tries, and gives up after the fourth', () => {
+        const page = { pledge: card('oc-pledge-protocol', '2.0.0') };
+        const fourth = run(page, { 'oc-pledge-protocol': [503, 0, -1, log('2.0.0')] });
         expect(fourth.stdout).toContain('6 compared · 0 wrong');
         expect(fourth.status).toBe(0);
+        expect(waits(fourth)).toEqual([5_000, 10_000, 15_000]);
         const r = run(page, { 'oc-pledge-protocol': [503, 503, 503, 503, log('2.0.0')] });
         expect(r.status).toBe(1);
         expect(r.stdout).toContain(
             'could not be read (https://raw.test/orangecheck/oc-pledge-protocol/main/CHANGELOG.md: HTTP 503 on all 4 tries)'
         );
+        expect(waits(r)).toEqual([5_000, 10_000, 15_000]);
     });
 
     it('does not ask again after a refusal', () => {
@@ -238,6 +261,7 @@ describe('scripts/check-spec-mirrors.mjs', () => {
         expect(r.stdout).toContain(
             'could not be read (https://raw.test/orangecheck/oc-pledge-protocol/main/CHANGELOG.md: HTTP 404)'
         );
+        expect(waits(r)).toEqual([]);
     });
 
     it('skips OC Attest, which has no spec page, and still compares the other six', () => {
@@ -331,6 +355,7 @@ describe('scripts/check-spec-mirrors.mjs vector counts', () => {
         );
         expect(r.stdout).toContain('oc-vote-protocol v1.0.0 has 3');
         expect(r.status).toBe(0);
+        expect(waits(r)).toEqual([5_000, 10_000]);
     });
 
     it('fails when the release archive cannot be read, as when the release has no tag', () => {

@@ -119,6 +119,12 @@ carries the first bound, in seconds, as `record_within_seconds`. The manifest:
   `sha256(salt + address + ':' + sats)` over UTF-8 text, with the salt in
   lowercase hex and the sats in decimal. Every line has a salt of its own, and
   each recipient is given only their own salts, with their proof;
+- both trees are built the same way: the leaves, in lowercase hex, are sorted as
+  text and paired in that order; each parent is the `sha256` of its two
+  children's raw bytes, left then right (not their hex text), and a node left
+  without a partner moves up a level unchanged. A tree with no leaves has the
+  `sha256` of no bytes as its root. A proof gives each sibling on the way up
+  with the side it sits on, `left` or `right`;
 - every salt is made from a secret of the window's that stays on orangecheck's
   server. No one without it can test a guess about anyone else against either
   root; orangecheck, which holds it, can;
@@ -131,7 +137,9 @@ carries the first bound, in seconds, as `record_within_seconds`. The manifest:
 Render + live-verify at `ochk.app/verify/<manifest_id>`; raw canonical bytes at
 `me.ochk.io/api/envelope/<manifest_id>` (add `?format=wrapped` for a
 self-contained record). Signed-in earners fetch their inclusion proof from
-`GET /api/me/drops/proof?window_id=…`.
+`GET /api/me/drops/proof?window_id=…`: it always proves their payout line, and
+up to 50 of their events; `event_count` counts them all, and
+`event_proofs_truncated` says when there were more.
 
 Named trust, stated plainly: the _completeness_ of the member set is OC's
 assembly from its event store — inclusion is provable, omission is not. That is

@@ -111,11 +111,21 @@ carries the first bound, in seconds, as `record_within_seconds`. The manifest:
 
 - the **id is the sha256** of the canonical bytes; the Ed25519 signature
   verifies against me.ochk.io's published envelope JWKS;
-- `events_root` is a Merkle root over the member events' canonical digests — any
-  member event opens against it with a log-size proof;
-- `recipients_root` is a Merkle root over per-window-salted `(address, sats)`
-  leaves — each recipient can prove their line without the cohort being
-  enumerable;
+- `events_root` is a Merkle root over the member events, each leaf
+  `sha256(salt + digest)` taken over UTF-8 text: the event's salt, then its
+  canonical digest, both in lowercase hex. Every event has a salt of its own,
+  and a member event opens against the root with its salt and a log-size proof;
+- `recipients_root` is a Merkle root over the payout lines, each leaf
+  `sha256(salt + address + ':' + sats)` over UTF-8 text, with the salt in
+  lowercase hex and the sats in decimal. Every line has a salt of its own, and
+  each recipient is given only their own salts, with their proof;
+- every salt is made from a secret of the window's that stays on orangecheck's
+  server. No one without it can test a guess about anyone else against either
+  root; orangecheck, which holds it, can;
+- the manifest's `v` says which form its leaves take, and the proof endpoint
+  returns it as `manifest_v`. The form above is `v: 2`. In a `v: 1` manifest the
+  event leaves are the bare canonical digests, and every payout line in the
+  batch shares one salt;
 - the sealed block height and its source are named.
 
 Render + live-verify at `ochk.app/verify/<manifest_id>`; raw canonical bytes at

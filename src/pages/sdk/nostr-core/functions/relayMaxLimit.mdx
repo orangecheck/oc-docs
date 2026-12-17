@@ -15,12 +15,15 @@ export const metadata = {
 function relayMaxLimit(url: string, timeoutMs?: number): Promise<number | undefined>;
 ```
 
-Defined in: [pages.ts:374](https://github.com/orangecheck/oc-packages/blob/main/nostr-core/src/pages.ts#L374)
+Defined in: [pages.ts:389](https://github.com/orangecheck/oc-packages/blob/main/nostr-core/src/pages.ts#L389)
 
 The `max_limit` relay `url`'s NIP-11 document declares, or undefined when it
 declares none or the document cannot be read. A redirect is not followed: it
-is a document that cannot be read. A declared limit is kept for the life of
-the process; a failed read is tried again next time.
+is, as any answer but a 2xx, a document that cannot be read. What a read
+found is kept for the life of the process; a failed read is tried again next
+time. A process's callers share one read per relay while it is under way,
+except on Cloudflare Workers, where each call reads its own until one has
+read it, so no call waits on a read another request started.
 
 ## Parameters
 

@@ -1,0 +1,25 @@
+export const metadata = {
+    title: "Function: requestScopedSockets()",
+    description: "Auto-generated API reference for Function: requestScopedSockets(). Source: TypeScript types in oc-packages.",
+};
+
+[**@orangecheck/nostr-core**](../README)
+
+***
+
+[@orangecheck/nostr-core](../README) / requestScopedSockets
+
+# Function: requestScopedSockets()
+
+```ts
+function requestScopedSockets(): boolean;
+```
+
+Defined in: [pages.ts:359](https://github.com/orangecheck/oc-packages/blob/main/nostr-core/src/pages.ts#L359)
+
+Whether a socket or fetch belongs to the request that opened it, as on
+Cloudflare Workers: another request cannot use it, nor wait on it.
+
+## Returns
+
+`boolean`

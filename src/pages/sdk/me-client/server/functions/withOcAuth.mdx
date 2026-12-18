@@ -15,7 +15,7 @@ export const metadata = {
 function withOcAuth<Req, Res>(handler: (req: WithOcSession<Req>, res: Res) => unknown, options?: WithOcAuthOptions): (req: Req, res: Res) => Promise<unknown>;
 ```
 
-Defined in: [me-client/src/server.ts:843](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/server.ts#L843)
+Defined in: [me-client/src/server.ts:853](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/server.ts#L853)
 
 Wrap a Next.js Pages-Router API route handler. Adds `req.ocSession` —
 the verified SessionPayload, or null when unauthenticated.
@@ -27,11 +27,13 @@ import { withOcAuth } from '@orangecheck/me-client/server';
 export default withOcAuth(async (req, res) => {
   if (!req.ocSession) return res.status(401).json({ ok: false });
   res.status(200).json({ account: { address: req.ocSession.did_oc } });
-}, { required: true, audience: 'https://your-site.example' });
+}, { required: true, audience: process.env.OC_AUDIENCE || 'https://your-site.example' });
 ```
 
 `audience` is your own origin. The sign-in popup issues each site a token
 bound to it; a site on *.ochk.io that reads the family cookie omits it.
+Read it from your server's config, never from the request's Origin or Host;
+on localhost set OC_AUDIENCE to the address you open, like http://localhost:3000.
 
 `Cache-Control: no-store, private` and `Vary: Cookie, Authorization`
 are set on every authenticated response — without them a cached 401

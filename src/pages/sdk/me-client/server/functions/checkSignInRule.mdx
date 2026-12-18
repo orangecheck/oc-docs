@@ -15,7 +15,7 @@ export const metadata = {
 function checkSignInRule(session: SessionPayload, options: SignInRuleOptions): Promise<SignInRuleCheck>;
 ```
 
-Defined in: [me-client/src/server.ts:796](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/server.ts#L796)
+Defined in: [me-client/src/server.ts:804](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/server.ts#L804)
 
 Apply your project's "who can sign in" rule to a session you have already
 verified, for a site whose own session replaces the token: `checkOcToken`
@@ -30,7 +30,8 @@ that starts your session, where you hold the verified one. It also throws
 on a missing rule or an option it does not read.
 
 ```
-const session = await verifyOcToken(token, { audience: 'https://your-site.example' });
+const audience = process.env.OC_AUDIENCE || 'https://your-site.example';
+const session = await verifyOcToken(token, { audience });
 if (!session) return res.status(401).json({ ok: false });
 const checked = await checkSignInRule(session, { projectKey: process.env.OC_PROJECT_KEY! });
 if (!checked.ok) return res.status(checked.status).json(checked.body);

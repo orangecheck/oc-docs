@@ -149,8 +149,8 @@ read short of the floor, or with a relay cut off, is not taken as an answer.
 | [vault.ochk.io](/vault/protocol#the-bitcoin-device-tier)         | the five                                                         | 2 of the five | yes: device labels, the vault key hand-off, the `.lock` export                     |
 | [chat.ochk.io](/chat/how-it-works#1-identity--a-bitcoin-address) | your relays and the five (chat's own four relays are among them) | 2 of the five | yes: sending to an address, bindings and the directory key                         |
 
-OC Attest key-holder records (kind 30078, `t` tag `oc-attest-key:<address>`)
-count by a stricter rule of their own
+OC Attest key-holder records (kind 30078, `t` tag `oc-attest-key:<address>`, or
+`oc-attest-key-issuer` for an issuer record) count by a rule of their own
 ([KEY-HOLDER.md](https://github.com/orangecheck/oc-attest-protocol/blob/main/KEY-HOLDER.md)
 §7 and §9). Their write quorum is 3: a record is published once three of the
 relays asked serve it back. Their read floor follows from it: three of five.

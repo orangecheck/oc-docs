@@ -30,12 +30,15 @@ type OcPopupOutcome =
 };
 ```
 
-Defined in: [popup.ts:97](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/popup.ts#L97)
+Defined in: [popup.ts:102](https://github.com/orangecheck/oc-packages/blob/main/me-client/src/popup.ts#L102)
 
 How a sign-in popup ended:
   - `signed_in` · the person signed in; `account` and `token` as from signInWithOc.
   - `blocked`   · the browser refused to open the window. Ask the person to
                   allow pop-ups for your site, then try again from a click.
-  - `closed`    · the person closed the window without signing in.
+  - `closed`    · the person closed the window without signing in. Also what a
+                  page served with `Cross-Origin-Opener-Policy: same-origin` sees
+                  at once, since that header cuts it off from the window it opened
+                  (the console says so).
   - `aborted`   · your AbortSignal fired.
   - `failed`    · not in a browser, or the popup's answer was malformed.

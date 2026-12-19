@@ -1,13 +1,13 @@
 export const metadata = {
     title: 'OC Vault · Developer platform',
     description:
-        'The oc-vault CLI, the @orangecheck/vault-core SDK, ocv:// secret references, access tokens, and the GitHub Action — programmatic, zero-knowledge access to your encrypted vault.',
+        'The oc-vault CLI, the @orangecheck/vault-core SDK, ocv:// secret references, access tokens, and the GitHub Action — programmatic access to your encrypted vault, opened only where your passphrase is.',
 };
 
 # OC Vault · Developer platform
 
-Reach your vault from a script, an app, or a CI job — without a browser, and
-without surrendering zero-knowledge. The developer platform is one CLI, one SDK,
+Reach your vault from a script, an app, or a CI job, without a browser; it still
+opens only where your passphrase is. The developer platform is one CLI, one SDK,
 one `ocv://` reference syntax, and a GitHub Action.
 
 ## The model — why a leaked token is not a leaked vault
@@ -18,8 +18,8 @@ let a headless process read secrets without breaking that, so oc-vault **splits
 the credential in two**:
 
 - **An access token** authorizes _transport_ — it lets a caller fetch your
-  encrypted blobs. It carries **no key material**. A leaked token yields only
-  ciphertext, exactly what the server already holds.
+  encrypted blobs. It carries **no key material**. A leaked token fetches your
+  sealed entries and opens none of them.
 - **The passphrase** unwraps the vault key and performs _decryption_,
   client-side. It is never sent anywhere.
 

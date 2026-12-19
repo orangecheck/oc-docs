@@ -6,7 +6,7 @@ export const metadata = {
 
 # OC Vault
 
-**Encrypted secrets storage that orangecheck cannot read.**
+**Encrypted secrets storage whose entries orangecheck cannot open.**
 [vault.ochk.io](https://vault.ochk.io) is a commercial product of orangecheck,
 parallel to [ochk.app](/me/). Every entry is encrypted in your browser, your
 extension or your CLI under one vault key, which a passphrase only you hold
@@ -16,9 +16,11 @@ export an entry as a signed `.lock` envelope sealed to your own OC Lock devices,
 and bind a browser to your address
 ([Protocol](/vault/protocol#signed-lock-export)).
 
-The pitch is one sentence: **a password manager that physically cannot read your
-data.** OC holds ciphertext and nothing else. Even with full database access
-there is no entry name, no type, no payload to read.
+The pitch is one sentence: **a password manager that cannot open your entries.**
+Your entries and the keys that open them reach orangecheck only encrypted: even
+with full database access there is no entry name, no type, no payload to read.
+Team names, members and payments are kept in plain text, and
+[vault.ochk.io/security](https://vault.ochk.io/security) lists every field.
 
 ## Three structural differences from a conventional password manager
 
@@ -68,8 +70,8 @@ Every type but **file** also takes arbitrary **custom fields**.
   propagates through cloud sync.
 - **Password history** — superseded password values are retained per entry.
 - **One-time share links** — send any entry via a URL whose fragment carries the
-  decryption key; the server stores only ciphertext and the row self-destructs
-  on first retrieval.
+  decryption key; the server keeps the sealed entry and which account sent it,
+  and the row self-destructs on first retrieval.
 
 ## Team vaults · share with people you trust
 
@@ -95,11 +97,11 @@ The same encrypted vault, three surfaces:
 
 - **[Browser extension](/vault/extension)** — Manifest V3 for Chromium browsers,
   with a Manifest V2 build for Firefox. Autofill, capture, your full vault one
-  toolbar click away. The vault key never leaves the extension. It is not in a
-  browser store; you build it and load it from source.
+  toolbar click away. The unlocked vault key never leaves the extension. It is
+  not in a browser store; you build it and load it from source.
 - **[`oc-vault` CLI](/vault/developer)** — `oc-vault read ocv://…`, `run`,
-  `inject`, `export`, `item list/get`. Zero-knowledge: the passphrase unwraps
-  the key in memory and is never stored.
+  `inject`, `export`, `item list/get`. The passphrase unwraps the key in memory
+  and is never stored.
 - **[`@orangecheck/vault-core`](/sdk/vault-core/README) SDK** — the crypto, the
   entry model, the `ocv://` resolver, and a transport-agnostic API client. Build
   your own integration on top.
@@ -107,8 +109,8 @@ The same encrypted vault, three surfaces:
   references into a CI job's environment, masked in logs.
 
 Headless access uses an **access token** that authorizes transport only — it
-carries no key material, so a leaked token yields only ciphertext. The
-passphrase still does the decrypting, in-process.
+carries no key material, so a leaked token opens no entry. The passphrase still
+does the decrypting, in-process.
 
 ## Pricing
 
@@ -127,9 +129,10 @@ The free tier is forever.
 | **Extra team seat** | 40,000 sats / 365 days · seat | Family Circle teams beyond the included 10 seats                             |
 
 The free tier is genuine: local storage and a portable export work with no
-payment. Paid tiers add the OC-hosted, ciphertext-only cloud blob store so
-encrypted entries sync across every device that signs in to the same orangecheck
-account. Family Circle also unlocks team vaults — see [Teams](/vault/teams).
+payment. Paid tiers add the OC-hosted cloud store, which keeps each entry only
+encrypted, so entries sync across every device that signs in to the same
+orangecheck account. Family Circle also unlocks team vaults — see
+[Teams](/vault/teams).
 
 ## Sub-pages in this section
 

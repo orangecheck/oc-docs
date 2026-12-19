@@ -1,0 +1,33 @@
+export const metadata = {
+    title: "Function: getAddress()",
+    description: "Auto-generated API reference for Function: getAddress(). Source: TypeScript types in oc-packages.",
+};
+
+[**@orangecheck/wallet-adapter**](../README)
+
+***
+
+[@orangecheck/wallet-adapter](../README) / getAddress
+
+# Function: getAddress()
+
+```ts
+function getAddress(wallet: AddressWalletId): Promise<string>;
+```
+
+Defined in: [wallet-adapter/src/address.ts:29](https://github.com/orangecheck/oc-packages/blob/main/wallet-adapter/src/address.ts#L29)
+
+The wallet's active payment address, after the wallet's own connect prompt:
+the address a site names in the text it then asks `getSigner` to sign. A
+declined prompt throws `WalletRejectedError`, a missing wallet
+`WalletNotFoundError`. `manual` and `orangecheck` hold no address to give.
+
+## Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `wallet` | [`AddressWalletId`](../type-aliases/AddressWalletId) |
+
+## Returns
+
+`Promise`\&lt;`string`\>

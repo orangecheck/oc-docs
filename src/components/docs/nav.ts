@@ -353,7 +353,7 @@ export const DOCS_NAV: DocsSection[] = [
             {
                 href: '/vote/quickstart',
                 label: 'Quickstart',
-                blurb: 'Create a poll, cast a ballot, tally — all cross-impl-testable.',
+                blurb: 'Create a poll, cast a ballot, verify the tally.',
             },
             {
                 href: '/vote/weight-modes',
@@ -363,7 +363,7 @@ export const DOCS_NAV: DocsSection[] = [
             {
                 href: '/vote/tally-algorithm',
                 label: 'Tally algorithm',
-                blurb: 'Deterministic, pure, cross-impl-testable.',
+                blurb: 'Deterministic and pure: every implementation gets the same count.',
             },
             {
                 href: '/vote/secret-ballot',
@@ -410,7 +410,7 @@ export const DOCS_NAV: DocsSection[] = [
             {
                 href: '/agent/why',
                 label: 'Why OC Agent',
-                blurb: 'Delegating to scripts / bots without surrendering the principal key.',
+                blurb: 'Let scripts and bots sign without handing over your own key.',
             },
             {
                 href: '/agent/quickstart',

@@ -1,7 +1,7 @@
 export const metadata = {
     title: 'OC Vault · Browser extension',
     description:
-        'The OC Vault browser extension — autofill for any site, save new logins as you create them, your full vault one toolbar click away. Manifest V3, zero-knowledge: the vault key never leaves the extension.',
+        'The OC Vault browser extension — autofill for any site, save new logins as you create them, your full vault one toolbar click away. Manifest V3; the unlocked vault key never leaves the extension.',
 };
 
 # OC Vault · Browser extension
@@ -11,8 +11,8 @@ Vivaldi). Autofills logins, captures new ones, and gives you the full vault one
 toolbar click away — all against the same end-to-end-encrypted
 [vault.ochk.io](https://vault.ochk.io) you already use.
 
-**Zero-knowledge by construction.** The service worker is the only component
-that holds the vault key. The popup shows metadata; the content script (the part
+**The page never sees the key.** The service worker is the only component that
+holds the vault key. The popup shows metadata; the content script (the part
 adjacent to a hostile page) gets the username and password of the login you
 pick, at fill time, and nothing else. It cannot ask for any other field, a TOTP
 seed included. The vault key never touches disk and never reaches the page. See

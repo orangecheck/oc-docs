@@ -321,12 +321,13 @@ Sharing a single entry does not reuse the vault key. The share flow:
 
 1. draws a fresh 32-byte AES key and 12-byte nonce,
 2. encrypts the chosen entry's fields under that key,
-3. uploads only the ciphertext to `/api/share`, and
+3. uploads the ciphertext, without its key, to `/api/share`, and
 4. hands the user a URL whose **fragment** (`#…`) carries the AES key.
 
-Because URL fragments are never sent to a server, vault.ochk.io sees ciphertext
-only. The row is retrieve-once: it self-destructs on first successful read or at
-TTL expiry (1 h / 24 h / 7 d).
+Because URL fragments are never sent to a server, vault.ochk.io never sees the
+key: it keeps the sealed entry and which account sent it. The row is
+retrieve-once: it self-destructs on first successful read or at TTL expiry (1 h
+/ 24 h / 7 d).
 
 ## SDK surface
 

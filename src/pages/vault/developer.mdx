@@ -12,10 +12,10 @@ one `ocv://` reference syntax, and a GitHub Action.
 
 ## The model — why a leaked token is not a leaked vault
 
-OC Vault is zero-knowledge: `vault.ochk.io` stores only ciphertext, and the
-vault key is unwrapped with your passphrase. A developer surface has to let a
-headless process read secrets without breaking that, so oc-vault **splits the
-credential in two**:
+Your entries and the keys that open them reach `vault.ochk.io` only encrypted,
+and the vault key is unwrapped with your passphrase. A developer surface has to
+let a headless process read secrets without breaking that, so oc-vault **splits
+the credential in two**:
 
 - **An access token** authorizes _transport_ — it lets a caller fetch your
   encrypted blobs. It carries **no key material**. A leaked token yields only

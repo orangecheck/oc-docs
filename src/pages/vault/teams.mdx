@@ -19,10 +19,10 @@ teams as people invite you to.
 
 ## The structural invariants
 
-The same "OC cannot read your data" claim applies, with one extra wrinkle: the
-team key is shared, so the people on the membership list can read what the team
-has. Everyone _outside_ the membership list — including OC — sees ciphertext
-only.
+The personal vault's rule holds: entries and the keys that open them reach OC
+only encrypted. One thing changes: the team key is shared, so the people on the
+membership list can read what the team has. Everyone _outside_ the membership
+list, OC included, sees the team's entries only encrypted.
 
 | Property               | Personal vault                                                                      | Team vault                                                                                 |
 | ---------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |

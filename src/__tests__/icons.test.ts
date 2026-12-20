@@ -16,14 +16,21 @@ describe("the docs' icons", () => {
         expect(readFileSync(join(FAVICONS, f)).equals(readFileSync(join(MARK, f)))).toBe(true);
     });
 
-    it('the pages and the manifest ask for one version of the set', () => {
-        const text = ['src/pages/_document.tsx', 'public/favicons/site.webmanifest'].map((p) =>
-            readFileSync(join(process.cwd(), p), 'utf8')
-        );
-        const versions = new Set(
-            text.flatMap((t) => [...t.matchAll(/\?v=(\d+)/g)].map((m) => m[1]))
-        );
+    it('every icon the pages and the manifest name carries the one version of the set', () => {
+        const doc = readFileSync(join(process.cwd(), 'src/pages/_document.tsx'), 'utf8');
+        const manifest = JSON.parse(readFileSync(join(FAVICONS, 'site.webmanifest'), 'utf8')) as {
+            icons: { src: string }[];
+        };
+        const urls = [
+            ...[
+                ...doc.matchAll(/\/favicons\/[\w.-]+\.(?:svg|ico|png|webmanifest)(?:\?v=\d+)?/g),
+            ].map((m) => m[0]),
+            ...manifest.icons.map((i) => i.src),
+        ];
         expect(markFiles.length).toBeGreaterThanOrEqual(8);
-        expect([...versions]).toHaveLength(1);
+        expect(urls.length).toBeGreaterThanOrEqual(8);
+        const versions = urls.map((u) => /\?v=(\d+)$/.exec(u)?.[1] ?? `none in ${u}`);
+        expect(new Set(versions)).toEqual(new Set([versions[0]]));
+        expect(versions[0]).toMatch(/^\d+$/);
     });
 });

@@ -23,7 +23,9 @@ describe("the docs' icons", () => {
         };
         const urls = [
             ...[
-                ...doc.matchAll(/\/favicons\/[\w.-]+\.(?:svg|ico|png|webmanifest)(?:\?v=\d+)?/g),
+                ...doc.matchAll(
+                    /\/favicons\/[\w.-]+\.(?:svg|ico|png|webmanifest)(?:\?v=[^"'`\s>]*)?/g
+                ),
             ].map((m) => m[0]),
             ...manifest.icons.map((i) => i.src),
         ];

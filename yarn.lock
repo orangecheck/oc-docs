@@ -835,9 +835,9 @@
   integrity sha512-nn5ozdjYQpUCZlWGuxcJY/KpxkWQs4DcbMCmKojjyrYDEAGy4Ce19NN4v5MduafTwJlbKc99UA8YhSVqq9yPZA==
 
 "@orangecheck/app-design@^2.19.0":
-  version "2.20.3"
-  resolved "https://registry.yarnpkg.com/@orangecheck/app-design/-/app-design-2.20.3.tgz#128c0ed8dd501e8d2595e6ff16b601c0042c15f1"
-  integrity sha512-zBaMR6FFaUxqjRMVFAju5tfrwL9qJVarvOrNVSwzxTTvzemjhdlvNvZellrgeBJvGJIDBWm/+sTqY7EPFBqQnQ==
+  version "2.20.4"
+  resolved "https://registry.yarnpkg.com/@orangecheck/app-design/-/app-design-2.20.4.tgz#238ec3abc109a01d519622394d9d1c6d9cc56924"
+  integrity sha512-ccBEMOM4HNunU62G9/Le7qD2xeKghUvB2SpGWkp8Rf5khR0gf5NQ8tEm1atT4DHckp/+xJMYwLCJvL8zLmNAdQ==
   dependencies:
     "@orangecheck/mark" "^0.4.0"
     "@radix-ui/react-checkbox" "^1.3.3"
@@ -886,9 +886,9 @@
     "@scure/base" "^1.2.6"
 
 "@orangecheck/keys@^0.10.0":
-  version "0.10.0"
-  resolved "https://registry.yarnpkg.com/@orangecheck/keys/-/keys-0.10.0.tgz#9215de906b65c92534b9a69a58c79e9fc2ef0e81"
-  integrity sha512-B+5LMTIUCKR16EvLVmU123VuDQwPmoMBuJwrdVW8BeLs6+9c7F2LpChnO0hoBpvSJos7fdPRq88IymNI1eqfhg==
+  version "0.10.5"
+  resolved "https://registry.yarnpkg.com/@orangecheck/keys/-/keys-0.10.5.tgz#817d83bae7798313944510d1d999bf79c78b2f32"
+  integrity sha512-FXUPl07J/lMECeEMiKTyODJZizashkVIvGbhwz0bLH+e+GNkpxoktd8SijVP9cTBnpisva9UYmEVPVsh5F1xCQ==
   dependencies:
     "@hpke/core" "1.10.1"
     "@hpke/dhkem-x25519" "1.8.1"
@@ -897,7 +897,7 @@
     "@noble/hashes" "^1.8.0"
     "@orangecheck/auth-core" "^2.35.0"
     "@orangecheck/bip322" "^1.2.0"
-    "@orangecheck/nostr-core" "^0.9.3"
+    "@orangecheck/nostr-core" "^0.9.4"
     "@orangecheck/stamp-ots" "^0.7.0"
     "@scure/base" "^1.2.6"
     "@scure/bip32" "^1.7.0"
@@ -915,7 +915,7 @@
   dependencies:
     "@orangecheck/auth-core" "^2.34.0"
 
-"@orangecheck/nostr-core@^0.9.3":
+"@orangecheck/nostr-core@^0.9.3", "@orangecheck/nostr-core@^0.9.4":
   version "0.9.4"
   resolved "https://registry.yarnpkg.com/@orangecheck/nostr-core/-/nostr-core-0.9.4.tgz#b1a85af2a61357d1f516e71162255e75b5fdac12"
   integrity sha512-gln/+BUkgqT7KzFFglddWC9U2eRNc4vprvQbhG4gBEmtK3PVsNnhAYYxi00zp+Z1NIYEoY+piI2UjCJRUuXi1g==
@@ -944,9 +944,9 @@
     "@orangecheck/stamp-core" "^1.0.0"
 
 "@orangecheck/wallet-adapter@^0.9.0":
-  version "0.9.3"
-  resolved "https://registry.yarnpkg.com/@orangecheck/wallet-adapter/-/wallet-adapter-0.9.3.tgz#f81ab2edabb84509fa2965dba8b7773d172831b1"
-  integrity sha512-l0Q7WBcVtyfsPWkU2tim8XzBRK0Zc02+Bigb3SSiGtpOfuwq/44ce2nVrW+3Szed5msXPIlxvQLl/BISsmE/DA==
+  version "0.9.4"
+  resolved "https://registry.yarnpkg.com/@orangecheck/wallet-adapter/-/wallet-adapter-0.9.4.tgz#bc39cebb969a5c076e7ff6eb2c6e4c4198aa15ac"
+  integrity sha512-G42F1wnX5SBkExktroM4kMfGYWp+Pw/IJVmDdN7pjTOTpH8bH/QgP4eKDxMVqMcSKoCrD0SIOkuKXGi+GexP5Q==
   dependencies:
     "@orangecheck/bip322" "^1.2.0"
     "@orangecheck/keys" "^0.10.0"

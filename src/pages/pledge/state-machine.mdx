@@ -41,8 +41,6 @@ stateDiagram-v2
     resolvable --> broken: outcome verified<br/>(final after dispute window)
     resolvable --> disputed: counter-claim, or the resolver's<br/>contradiction inside its window
     resolvable --> expired_unresolved: now ≥ expires_at<br/>no outcome
-    disputed --> kept: dispute mechanism resolves
-    disputed --> broken: dispute mechanism resolves
     disputed --> expired_unresolved: no dispute mechanism,<br/>at expires_at
     kept --> [*]
     broken --> [*]

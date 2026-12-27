@@ -78,9 +78,9 @@ date in an outcome or counter-claim is its signer's own claim and can be
 backdated, so a counter-claim counts at any time before `expires_at`, whatever
 window the counterparty set. A swearer can always turn a counterparty `broken`
 into `disputed`, or into `expired_unresolved` at `expires_at` when the pledge
-names no dispute mechanism. A counter-claim never settles the pledge. Only a
-named dispute mechanism gives the counterparty's outcome finality against the
-swearer.
+names no dispute mechanism. A counter-claim never settles the pledge. Nothing in
+the state gives the counterparty's outcome finality against the swearer: a named
+dispute mechanism gives an answer beside the pledge.
 
 ### Bond-draining attacks
 

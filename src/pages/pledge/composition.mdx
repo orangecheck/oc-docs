@@ -170,8 +170,9 @@ dispute: {
 ```
 
 The OC Vote poll uses standard [weight modes](/vote/weight-modes) and a
-deterministic [tally](/vote/tally-algorithm); the dispute resolves `kept` if the
-poll crosses the threshold for the `kept` option, `broken` otherwise.
+deterministic [tally](/vote/tally-algorithm). The poll's answer is whether the
+`kept` option crosses the threshold. A reader may show it beside the pledge; the
+pledge's state stays `disputed`.
 
 ## Agent-delegated pledges
 

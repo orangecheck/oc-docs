@@ -117,8 +117,9 @@ A pledge is `disputed` when the resolver contradicts itself inside the earliest
 settling outcome's window, or, on a `counterparty_signs` pledge, when the
 swearer counter-claims against the counterparty's outcome at any time before
 `expires_at`. A counter-claim never settles a pledge. A disputed pledge that
-names a dispute mechanism stays disputed until that mechanism resolves it. One
-that names none times out to `expired_unresolved` at `expires_at`.
+names a dispute mechanism stays disputed; a reader may show the mechanism's
+answer beside it. One that names none times out to `expired_unresolved` at
+`expires_at`.
 
 ## The abandonment envelope
 

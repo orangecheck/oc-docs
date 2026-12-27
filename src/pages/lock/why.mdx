@@ -24,20 +24,25 @@ Sender and recipient never coordinate out of band. Sender looks your address up
 on Nostr, verifies your device binding, encrypts, hands off. That's the whole
 flow.
 
-## One signature. Every message after is zero-click.
+## One binding ceremony per device. Opening is zero-click.
 
-First-run in a browser costs you one wallet signature. After that:
+First-run in a browser costs you one wallet signature, which binds the device.
+After that:
 
-- **Sending** a chat message or sealing a file: no wallet prompt needed. The
-  envelope can optionally carry a BIP-322 signature for sender authentication,
-  but the crypto works without it.
+- **Sending an OC Chat message** (chat.ochk.io): no wallet prompt. OC Chat
+  authenticates the send with the device's keys and does not sign each message
+  with BIP-322.
+- **Sealing an envelope** (a file, or a message in lock.ochk.io's own chat): one
+  wallet signature over its id authenticates the sender (SPEC §4.2 step 6).
+  Without it the envelope still opens, shown as unauthenticated (§4.3 step 2).
 - **Receiving**: zero clicks. The Nostr subscription auto-decrypts incoming
   envelopes with your local device key.
 - **Decrypting a share link or `.lock` file**: zero clicks. Click the URL, read
   the message.
 
-The old "sign each transaction" pattern is gone. Identity is a one-time cost,
-not a per-message tax.
+Identity is a one-time cost per device, not a per-message tax: OC Chat never
+asks the wallet per message, and lock.ochk.io asks only to sign what it seals or
+to revoke a device.
 
 ## Nothing touches the blockchain
 

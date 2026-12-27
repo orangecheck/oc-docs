@@ -16,10 +16,11 @@ number, no custody.
 It is **not a new verb.** OC Chat is a _mode of [OC Lock](/lock/)_ — it reuses
 OC Lock's envelope crypto (X25519 ECDH + AES-256-GCM, BIP-322 identity binding,
 RFC 8785 canonicalization) verbatim and adds a thin threading / postage / seal
-layer. The spec also defines new envelope `kind` values as its upgrade target;
-chat.ochk.io sends every message as a base OC Lock `identity` envelope with
-`hint: "oc-chat/v1"` ([Envelope](/chat/envelope)). chat.ochk.io is OC Lock plus
-threads, postage and a block-height seal.
+layer. The spec also defines new envelope `kind` values: `chat` and `chat-seal`
+are its upgrade target, and chat.ochk.io sends every direct message as a base OC
+Lock `identity` envelope with `hint: "oc-chat/v1"` ([Envelope](/chat/envelope)).
+Public channel posts use `chat-channel` ([Channels](/chat/channels)).
+chat.ochk.io is OC Lock plus threads, postage and a block-height seal.
 
 ## The three send modes
 
@@ -45,13 +46,13 @@ device key, ochk.io vouches for it, and its record is published to Nostr
 it to a Bitcoin address. To message someone, you fetch their device keys by
 `did:oc` or Bitcoin address, seal an OC Lock envelope to them, and gift-wrap it
 over Nostr (NIP-59) so a relay sees a throwaway key, your contact's inbox key
-and a minute-rounded time, never the sender or the content. Threading lives
-inside the ciphertext as a hash-chain. A stranger attaches a Lightning preimage
-(paid to your own wallet) to reach you. To seal a message for the future, you
-timelock its key to a **named** beacon's round, and the client shows it only
-once the chain reaches a block height — and the protocol is honest that, until
-the CLTV-witness upgrade ships, that beacon is a trust anchor, not the chain.
-Full tour in [How it works](/chat/how-it-works).
+and a minute-rounded time, never the sender's keys or the content. Threading
+lives inside the ciphertext as a hash-chain. A stranger attaches a Lightning
+preimage (paid to your own wallet) to reach you. To seal a message for the
+future, you timelock its key to a **named** beacon's round, and the client shows
+it only once the chain reaches a block height — and the protocol is honest that,
+until the CLTV-witness upgrade ships, that beacon is a trust anchor, not the
+chain. Full tour in [How it works](/chat/how-it-works).
 
 ## The layers
 
@@ -133,9 +134,10 @@ early never loses days.
   roles, moderation, source-intake.
 - [Transport & durable inbox](/chat/transport) — gift-wrap, the v2 encrypted
   wrap, opaque per-conversation queue routing, relay AUTH.
-- [Envelope & content addressing](/chat/envelope) — the v0 wire, and the upgrade
-  target's two new kinds and recipient-exclusion `id`/AAD rule that makes
-  re-wrap safe.
+- [Envelope & content addressing](/chat/envelope) — the v0 wire, the three new
+  kinds (`chat-channel` ships with v1 channels; `chat` and `chat-seal` are the
+  upgrade target) and the recipient-exclusion `id`/AAD rule that makes re-wrap
+  safe.
 - [Protocol walkthrough](/chat/protocol) — the six flows, narrated end to end.
 - [Security posture](/chat/security) — the threat model and the nineteen+ named
   non-protections.

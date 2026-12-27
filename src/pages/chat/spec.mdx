@@ -91,8 +91,9 @@ entry** merged locally, never a recompute of the signed `id`. Proven by vector
   recipient.
 - **`seal-til-block`** (§4.3) — `kind="chat-seal"` + a `seal` block. In v0 the
   key is timelocked to a **named beacon**'s round and the client shows the body
-  only once the chain passes `unlock_block`; the upgrade target wraps it to a
-  beacon device. **Beacon-enforced, not consensus** — "trustless" is forbidden.
+  only once the chain reaches `unlock_block + confirmations`; the upgrade target
+  wraps it to a beacon device. **Beacon-enforced, not consensus** — "trustless"
+  is forbidden.
 
 In v0 the three modes share the `identity` kind, and `postage` and `seal` ride
 inside the encrypted body. Detail: [The three send modes](/chat/modes).
@@ -101,10 +102,11 @@ inside the encrypted body. Detail: [The three send modes](/chat/modes).
 
 Thread state is inside the encrypted payload:
 `{body, conversation_id, seq, parent_id, recv_queue?}`. **`parent_id` MUST equal
-the `chat_envelope_id` of the parent** (or `null`); clients order by the
-hash-chain and MUST NOT trust `created_at`. Attachments (§5.1) ride E2EE inside
-the payload (inline v0 profile: readers accept up to ~100 KiB, chat.ochk.io
-sends up to 32 KiB; blob-store upgrade for larger). Detail:
+the parent's id** (or `null`): its base OC Lock `id` in v0, its
+`chat_envelope_id` in the upgrade target; clients order by the hash-chain and
+MUST NOT trust `created_at`. Attachments (§5.1) ride E2EE inside the payload
+(inline v0 profile: readers accept up to ~100 KiB, chat.ochk.io sends up to 32
+KiB; blob-store upgrade for larger). Detail:
 [Threading & attachments](/chat/threading).
 
 ## Postage (§6)
@@ -250,7 +252,7 @@ ephemeral, never stored).
 | 30112 | seal / block-height anchor descriptor      | `oc-lock-chat-seal:` | not in v0 |
 | 30113 | group-key rotation (private channels)      | `oc-lock-chat-*:`    | reserved  |
 | 30114 | discoverability directory (addressable)    | `oc-lock-chat-dir:`  | v1        |
-| 30115 | postage-policy record (`pay-to-post`)      | `oc-lock-chat-*:`    | reserved  |
+| 30115 | `pay-to-post` (postage per channel post)   | `oc-lock-chat-*:`    | reserved  |
 
 Kind 30112 is specified and not shipped in v0: a v0 seal rides inside the
 ciphertext (§7.6), and v0 publishes no 30112 event. The kind and its prefix stay

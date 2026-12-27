@@ -1,16 +1,17 @@
 export const metadata = {
     title: 'Envelope & content addressing · OC Chat',
     description:
-        'The v0 wire chat.ochk.io sends, the envelope kinds OC Chat defines as its upgrade target, and the one cryptographic rule that differs — the recipient-exclusion id/AAD rule that lets a held envelope be re-keyed after the fact without breaking the signature or the ciphertext tag.',
+        'The v0 wire chat.ochk.io sends, the three envelope kinds OC Chat defines (chat-channel ships with v1 channels; chat and chat-seal are its upgrade target), and the one cryptographic rule that differs — the recipient-exclusion id/AAD rule that lets a held envelope be re-keyed after the fact without breaking the signature or the ciphertext tag.',
 };
 
 # Envelope & content addressing
 
 OC Chat does **not** restate OC Lock's cryptography — read the
-[OC Lock envelope reference](/lock/envelope) first. The spec's upgrade target
-adds two `kind` values and **one** cryptographic rule that differs from base OC
-Lock. v0, which is what chat.ochk.io sends, uses neither: it rides base OC Lock
-envelopes, as the next section says.
+[OC Lock envelope reference](/lock/envelope) first. The spec adds three `kind`
+values. `chat-channel` ships with v1 channels. `chat` and `chat-seal`, with
+**one** cryptographic rule that differs from base OC Lock, are the upgrade
+target. A v0 direct message, which is what chat.ochk.io sends, uses neither: it
+rides a base OC Lock envelope, as the next section says.
 
 ## The v0 wire (what chat.ochk.io sends)
 
@@ -31,8 +32,9 @@ OC Lock envelope:
 
 ## The envelope kinds
 
-The spec's upgrade target introduces new values for the OC Lock envelope `kind`
-field, alongside the existing `"identity"` and `"payment"`:
+The spec introduces three values for the OC Lock envelope `kind` field,
+alongside the existing `"identity"` and `"payment"`. `"chat-channel"` ships with
+v1 channels; `"chat"` and `"chat-seal"` are the upgrade target:
 
 | `kind`           | Mode                                  | New fields                               |
 | ---------------- | ------------------------------------- | ---------------------------------------- |

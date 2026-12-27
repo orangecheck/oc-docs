@@ -123,7 +123,9 @@ Highlights:
 - **`content.ref` returns attacker-controlled bytes** — _mitigated_. Verifiers
   fetching via ref MUST re-hash.
 - **Key compromise of signer** — _accepted_. Same trust model as BIP-322
-  everywhere. Rotate to a new address; past stamps remain valid via anchor.
+  everywhere. Rotate to a new address. Past stamps still verify, but an anchor
+  shows the text existed by its block, not that its signature came before the
+  compromise (SPEC §8.2).
 
 ## Aggregator-specific risks
 
@@ -137,7 +139,7 @@ upgrades proofs in the browser. The same table applies to that forwarding.
 | Aggregator drops submission                 | Re-submit; OTS is idempotent                                                                |
 | Aggregator delays pending proof             | Re-query calendar directly                                                                  |
 | Aggregator returns fraudulent pending proof | Caught at upgrade; the "pending" proof cannot chain to any Bitcoin block                    |
-| Aggregator modifies a signed field          | Invalidates id, fails signature verification on relay                                       |
+| Aggregator modifies a signed field          | Fails the id check or, with the id recomputed, the signature                                |
 | Aggregator strips or swaps `stake`          | Not signed; the stake check accepts only the signer's own attestation, or a linked wallet's |
 
 ## Dependency posture

@@ -89,7 +89,8 @@ served and its hash, with `http_get_hash`.
 
 When a pledge's outcome is contested (e.g. "did the deliverable ship on time and
 to spec?"), the dispute mechanism can be a stake-weighted OC Vote poll with the
-pledger and counterparty bonded. The tally settles the pledge.
+pledger and counterparty bonded. The tally answers the dispute beside the
+pledge, and the pledge's state stays disputed.
 
 ## If this still doesn't fit
 
@@ -101,7 +102,8 @@ OrangeCheck isn't the right tool for:
   [BrightID](https://brightid.org), or similar.
 - **General zero-knowledge proofs.** A plain orangecheck proof is public by
   design. For a private stake signal, OC Attest's [bond format](/attest/bonds)
-  shows the relying party floors and a nullifier, never the coin.
+  shows the relying party floors and a nullifier, never the coin. The bond
+  registry that verifies it does see the coin.
 - **Generic KYC / compliance.** None of these protocols collect or verify
   personal information. They prove cryptographic facts about Bitcoin UTXOs and
   signatures.

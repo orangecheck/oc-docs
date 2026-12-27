@@ -340,14 +340,19 @@ before accepting payment-mode vaults.
 
 ### §4.5 Chat and seal modes (OC Chat)
 
-OC Chat is a mode of OC Lock. It adds two `kind` values, `"chat"` and
-`"chat-seal"`. For those kinds `recipients[]` is delivery routing, not content:
-the AAD and the signed `id` are computed with `recipients=[]`, so a relay or a
-seal beacon can re-wrap the envelope and the `id`, `sig` and GCM tag stay valid.
-A `"chat-seal"` envelope carries a `seal` object; its beacon releases the key
-only after the chain reaches `unlock_block + confirmations`. That is
-beacon-enforced policy, not Bitcoin consensus. The rules are in `SPEC.md` §4.5
-and §4.6 and the [OC Chat spec](/chat/spec).
+OC Chat is a mode of OC Lock. It adds three `kind` values. `"chat-channel"`, for
+public channel posts, ships with v1 channels. `"chat"` and `"chat-seal"` are the
+upgrade target for direct messages: for those two `recipients[]` is delivery
+routing, not content, so the AAD and the signed `id` are computed with
+`recipients=[]`, and a relay or a seal beacon can re-wrap the envelope while the
+`id`, `sig` and GCM tag stay valid. A `"chat-seal"` envelope carries a `seal`
+object; its beacon releases the key only after the chain reaches
+`unlock_block + confirmations`. That is beacon-enforced policy, not Bitcoin
+consensus. A v0 direct message, which is what chat.ochk.io sends, uses neither
+kind: it is an `"identity"` envelope with base addressing, and its seal
+timelocks a reveal secret to a drand round inside the ciphertext, so nothing
+re-wraps. The rules are in `SPEC.md` §4.5 and §4.6 and the
+[OC Chat spec](/chat/spec).
 
 ## §5 Canonicalization
 

@@ -38,8 +38,8 @@ Each envelope is independently verifiable:
 A delegation is a statement from a principal's Bitcoin address:
 
 > I, `bc1qprincipal…`, authorize `bc1qagent…` to perform actions matching scope
-> set S, bonded at 500,000 sats × 180 days under my orangecheck attestation,
-> until Friday 2026-04-29T12:00Z.
+> set S, with 250,000 sats bonded under my orangecheck attestation, until Friday
+> 2026-04-29T12:00Z.
 
 That statement is serialized into a canonical message, hashed to produce an id,
 signed via BIP-322 by the principal, and written into a JSON envelope. The
@@ -111,13 +111,13 @@ sequenceDiagram
 ```
 
 1. Principal picks scopes.
-2. Principal's wallet opens a signing prompt containing the canonical delegation
-   message. Principal reviews (scopes, expiry, bond) and signs.
+2. Principal reviews the canonical delegation message (scopes, expiry, bond) in
+   their client, and their wallet signs its hex id.
 3. Signed envelope is delivered to the agent over any transport.
 4. Agent stores the delegation. Optionally the principal publishes Nostr
    kind-30083.
 5. Agent composes its action, hashes content, signs the canonical action
-   message, produces an `.action` envelope. Optionally anchors to OTS.
+   message's hex id, produces an `.action` envelope. Optionally anchors to OTS.
 6. Verifier runs the algorithm in §SPEC 8 — purely locally, against envelope +
    Bitcoin headers.
 

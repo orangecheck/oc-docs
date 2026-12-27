@@ -45,7 +45,8 @@ No single incumbent answers all four:
 - **BIP-322** for authorship — every major Bitcoin wallet supports it.
 - **OpenTimestamps** for priority — we depend on it; we do not rebuild it.
 - **OC Attest** for stake — `sats_bonded × days_unspent` as an economic signal
-  baked into the envelope.
+  the envelope points to. The pointer is unsigned, and a verifier re-resolves it
+  at check.
 - **Nostr** (kind-30083) for durable public discovery — optional, and no relay
   is load-bearing for verification.
 

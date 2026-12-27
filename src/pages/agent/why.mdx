@@ -91,9 +91,9 @@ We considered three shapes:
    so sub-scope containment is always decidable.
 
 Scope strings are the protocol's contract with both humans and verifiers. A user
-reading `ln:send(max_sats<=1000,node=03abc…)` in a wallet prompt understands it
-immediately. A verifier applies a fixed algorithm and gets a deterministic
-answer.
+reading `ln:send(max_sats<=1000,node=03abc…)` before signing understands it
+immediately; the wallet itself signs the delegation's hex id. A verifier applies
+a fixed algorithm and gets a deterministic answer.
 
 ## Why bond the grant, not the action
 
@@ -123,9 +123,11 @@ Options considered:
    anchor layer for OC Stamp. Reusing it means calendars, proof parsing, and
    header-bundle tooling are already in the stack.
 
-Anchoring is optional. For low-stakes delegations, the declared `signed_at` is
-fine. For high-stakes ones, anchor both sides and let the verifier compare block
-heights.
+Anchoring is optional. A live check refuses an action once a revocation of its
+delegation is in effect, anchored or not. An audit cannot place an unanchored
+revocation against an action: one dated at or before it is
+`E_REVOCATION_UNPLACED`, never a refusal. Where the audit matters, anchor both
+sides and let the verifier compare block heights.
 
 ## Why extend OC Stamp
 

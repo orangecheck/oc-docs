@@ -15,10 +15,10 @@ attestation; ten if you need to mint one first.
 <InstallTabs pkg="@orangecheck/pledge-core @orangecheck/wallet-adapter @orangecheck/nostr-core nostr-tools" />
 
 `@orangecheck/pledge-core` tracks
-[`oc-pledge-protocol@v1.0`](https://github.com/orangecheck/oc-pledge-protocol/blob/main/SPEC.md).
-It runs every public conformance vector, and oc-packages CI checks that it and
-the Python `orangecheck.pledge` sub-module produce byte-identical canonical
-messages on every PR.
+[`oc-pledge-protocol@v3.1`](https://github.com/orangecheck/oc-pledge-protocol/blob/main/SPEC.md),
+whose status is Draft. It runs every public conformance vector, and oc-packages
+CI checks that it and the Python `orangecheck.pledge` sub-module produce
+byte-identical canonical messages on every PR.
 
 It does no networking and no signing of its own. You hand it a BIP-322 signer, a
 BIP-322 verifier and, for bond checks, a chain lookup; it works the same in a

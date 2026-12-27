@@ -1,16 +1,19 @@
 export const metadata = {
     title: 'The canonical message',
     description:
-        'Every orangecheck sibling signs a canonical message in the same shape. Strict by design — no whitespace negotiations, no ordering ambiguity.',
+        'Every orangecheck sibling signs over a canonical message: the text itself, or its hex id. Strict by design — no whitespace negotiations, no ordering ambiguity.',
 };
 
 # The canonical message
 
-Every protocol in the orangecheck family signs a **canonical message** — a
-deterministic UTF-8 text blob that the wallet feeds to BIP-322. The same shape
-is reused across Attest, Lock, Stamp, Vote, Agent, and Pledge. By specifying the
-bytes exactly, two independent implementations produce byte-identical messages
-and therefore byte-identical attestation IDs.
+Every protocol in the orangecheck family builds a **canonical message** — a
+deterministic UTF-8 text blob that its signature covers. For Attest and the Lock
+device binding and revocation, the wallet signs the text itself through BIP-322.
+For Stamp, Vote, Agent, Pledge and Lock envelopes, it signs the 64-character hex
+id, the SHA-256 of the text, so the signature covers the text through the id.
+The line shape below is reused across Attest, Lock, Stamp, Agent, and Pledge. By
+specifying the bytes exactly, two independent implementations produce
+byte-identical messages and therefore byte-identical ids.
 
 ## Shape
 
@@ -31,16 +34,16 @@ here.
 
 ## Invariants
 
-| Rule                                                                                                                     | Why                                                                                                   |
-| ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| **UTF-8 only.** No BOM.                                                                                                  | Deterministic encoding.                                                                               |
-| **LF line endings.** No CRLF. Attest and the Lock device binding end in one `\n`; Stamp, Agent and Pledge in none.       | Any variation changes the SHA-256 and therefore the attestation ID.                                   |
-| **Header is the first line literal**, e.g. `orangecheck` for Attest, `oc-lock:device-bind:v3` for a Lock device binding. | The header is how verifiers decide which parser to run.                                               |
-| **Fields are `name: value` with exactly one space after the colon.**                                                     | No `name:value`, no tabs, no double spaces.                                                           |
-| **Extensions are lexicographically sorted by name.**                                                                     | Two implementations adding the same extensions in different orders must still produce the same bytes. |
-| **Identifier lists are comma-separated with no space** (`nostr:npub1…,github:alice`).                                    | Identifiers MUST NOT contain a comma (enforced by schema).                                            |
-| **Timestamps are ISO 8601 with millisecond precision**, ending in `Z`.                                                   | Example: `2026-04-24T06:47:29.977Z`.                                                                  |
-| **Nonces are 32 lowercase hex characters** (16 random bytes).                                                            | Case-sensitive — `ABCDEF` is rejected.                                                                |
+| Rule                                                                                                                     | Why                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **UTF-8 only.** No BOM.                                                                                                  | Deterministic encoding.                                                                                                                                                     |
+| **LF line endings.** No CRLF. Attest and the Lock device binding end in one `\n`; Stamp, Agent and Pledge in none.       | Any variation changes the SHA-256 and therefore the attestation ID.                                                                                                         |
+| **Header is the first line literal**, e.g. `orangecheck` for Attest, `oc-lock:device-bind:v3` for a Lock device binding. | The header is how verifiers decide which parser to run.                                                                                                                     |
+| **Fields are `name: value` with exactly one space after the colon.**                                                     | No `name:value`, no tabs, no double spaces.                                                                                                                                 |
+| **Extensions are lexicographically sorted by name.**                                                                     | Two implementations adding the same extensions in different orders must still produce the same bytes.                                                                       |
+| **Identifier lists are comma-separated with no space** (`nostr:npub1…,github:alice`).                                    | Identifiers MUST NOT contain a comma (enforced by schema).                                                                                                                  |
+| **Timestamps are ISO 8601 UTC**, ending in `Z`.                                                                          | Pledge and the sign-in challenge take whole seconds; Stamp, Vote and Agent, seconds or milliseconds; an Attest attestation, any RFC 3339 UTC time; Lock names no precision. |
+| **Nonces are 32 lowercase hex characters** (16 random bytes).                                                            | Case-sensitive — `ABCDEF` is rejected.                                                                                                                                      |
 
 Any deviation — extra whitespace, wrong newline style, unsorted extensions,
 capital hex in a nonce — makes verification fail with `decode_error`. This is
@@ -65,7 +68,7 @@ Seven lines. One trailing newline. That's the whole thing.
 
 Each header is a **literal first-line domain separator**. A signature produced
 under one header cannot be replayed against another protocol's verifier — the
-prefix is part of the bytes the wallet signed.
+prefix is part of the bytes the signature covers, directly or through the id.
 
 | Protocol                          | Header literal                           |
 | --------------------------------- | ---------------------------------------- |

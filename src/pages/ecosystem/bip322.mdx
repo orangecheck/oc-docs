@@ -1,37 +1,43 @@
 export const metadata = {
     title: 'BIP-322 signing',
     description:
-        'Every orangecheck sibling signs the canonical message via BIP-322. Why not legacy signmessage. Which wallets support it.',
+        'Every orangecheck sibling signs via BIP-322: the canonical message for Attest and Lock device records, its hex id for the rest. Why not legacy signmessage. Which wallets support it.',
 };
 
 # BIP-322 signing
 
-Every orangecheck sibling signs the canonical message via
+Every orangecheck sibling signs via
 [BIP-322](https://github.com/bitcoin/bips/blob/master/bip-0322.mediawiki)
-("Generic Signed Message Format"). This page explains why that specific scheme,
-what wallets support it, and how to validate a signature in the two reference
-languages.
+("Generic Signed Message Format"): the canonical message itself for Attest and
+Lock device records, its 64-character hex id for the rest. This page explains
+why that specific scheme, what wallets support it, and how to validate a
+signature in the two reference languages.
 
 ## Why BIP-322 specifically
 
-The older scheme — Bitcoin Core's legacy `signmessage` RPC, circa 2012 — only
-works for P2PKH addresses (`1…` on mainnet, `m…`/`n…` on testnet). It doesn't
-handle SegWit (`bc1q…`), Taproot (`bc1p…`), or P2SH wrappers.
+The older scheme — Bitcoin Core's legacy `signmessage` RPC, circa 2012 — was
+built for P2PKH addresses (`1…` on mainnet, `m…`/`n…` on testnet), and Core
+signs with it for those alone. An orangecheck verifier also accepts it for
+P2WPKH (`bc1q…`), single-key P2TR (`bc1p…`) and P2SH-P2WPKH (`3…`) addresses,
+when the key it recovers derives the address (see the table below). It goes no
+further: it proves one key, never a script.
 
-BIP-322 fixes this: it specifies a signing scheme that works for every standard
-script type, including the ones you'll actually see in 2026 wallets. It does
-this by building a virtual "to-sign" transaction that spends a virtual
-"to-spend" transaction, and signing the to-sign with the key that controls the
-address.
+BIP-322 is the standard: it defines a signature for every standard script type,
+by building a virtual "to-sign" transaction that spends a virtual "to-spend"
+transaction. orangecheck reads only its simple form, for P2WPKH, P2SH-P2WPKH and
+single-key P2TR addresses (see the table below); a full or proof-of-funds
+signature is refused.
 
-If BIP-322 hadn't existed, orangecheck would have had to invent something like
-it. Since it does exist and has real wallet support, we use it.
+BIP-322 has real wallet support (see the matrix below), so we use it, and accept
+a legacy signature beside it.
 
 ## What the wallet signs
 
-A wallet signs the text you paste or pass it, not a hash of it (see
-[canonical message](/ecosystem/canonical-message)). The verifier checks the
-signature over the canonical bytes it rebuilds from the message.
+A wallet signs exactly the text you pass it: the canonical message for Attest
+and Lock device records, the hex id for the rest (see
+[canonical message](/ecosystem/canonical-message)). The verifier rebuilds the
+canonical bytes, and the id from them where an id is signed, and checks the
+signature over that.
 
 Some wallets trim the text before they sign it: Sparrow on every sign path
 (including a hardware wallet connected to it), Electrum's GUI, Nunchuk on
@@ -54,8 +60,10 @@ challenge does, the trim removes that LF and nothing else.
   covers the statement without its final LF. The publisher writes the text the
   signature covers as the record's content (`signedBindingText`), and readers on
   lock-device 0.8.0 accept that record too.
-- **Stamps, ballots, delegations and pledges** sign a 64-character hex id, which
-  has nothing to trim, so a wallet that trims signs it as given.
+- **Stamps; polls, ballots and reveals; Agent delegations, actions and
+  revocations; pledges, outcomes and abandonments; and Lock envelopes** sign a
+  64-character hex id. An id has nothing to trim, so a wallet that trims signs
+  it as given.
 
 Accepting a signature over the text without its final LF changes no id: an id is
 always the hash of the canonical bytes, final LF included.

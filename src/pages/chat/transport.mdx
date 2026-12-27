@@ -51,8 +51,8 @@ What a relay sees after the v2 wrap:
 | ciphertext           | the body, the conversation, every envelope field          |
 
 The residual disclosure is the inbox `p` tag and the timing — narrowed further
-by [relay AUTH](#relay-auth-nip-42) and, on the durable inbox, **eliminated** by
-opaque queue routing.
+by [relay AUTH](#relay-auth-nip-42) and, on the durable inbox, **confined to the
+bootstrap queue** by opaque queue routing.
 
 ## Durable inbox
 

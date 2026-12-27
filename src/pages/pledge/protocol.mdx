@@ -236,8 +236,10 @@ nonce: fedcba9876543210fedcba9876543210
 
 Carol bonds 2.5M sats × 365 days unspent. The pledge is bilateral: only the
 named counterparty can sign the kept/broken outcome. Carol pre-named a
-`vote_resolves` dispute mechanism (a maintainer council poll) in case the
-counterparty publishes a contradictory or absent outcome.
+`vote_resolves` dispute mechanism (a maintainer council poll) in case her
+counter-claim and the counterparty's outcome contradict. If the counterparty
+publishes nothing, no mechanism is asked and the pledge ends
+`expired_unresolved`.
 
 ### The counterparty signs (kept path)
 
@@ -277,8 +279,9 @@ the named resolver). If Carol counter-publishes a kept outcome at any time
 before `expires_at`, it contradicts the counterparty's, whatever dispute window
 the counterparty set: the state is `disputed`. Carol's counter-claim can dispute
 the counterparty's outcome but never settle the pledge. The pre-named
-`vote_resolves` dispute mechanism kicks in: the maintainers council poll
-resolves the question, and its tally function determines the final ledger state.
+`vote_resolves` dispute mechanism kicks in: the dispute is referred to the
+maintainers council poll, whose tally answers it, and the pledge's state stays
+`disputed`.
 
 If `dispute.mechanism` had been `null`, the contradiction would time out to
 `expired_unresolved` at `expires_at`.
@@ -322,9 +325,9 @@ nonce: 00112233445566778899aabbccddeeff
 ```
 
 The query is deterministic: any verifier `curl`s the URL, hashes the body,
-compares. If the hash matches at or before `resolves_at`, the outcome is `kept`
-(deterministic; no signature). If the URL 404s or hashes wrong, the outcome is
-`broken`.
+compares, at or after `resolves_at`. If the hash matches then, the outcome is
+`kept` (deterministic; no signature). If the URL 404s or hashes wrong, the
+outcome is `broken`.
 
 ### A verifier checks at deadline
 
@@ -502,8 +505,9 @@ WHY.md: raw metrics over aggregated scores.)
 A unilateral force-default to `broken` would let the counterparty grief Carol by
 simply ignoring her. A unilateral force-default to `kept` would let Carol grief
 the counterparty by pre-claiming success. `expired_unresolved` puts the silence
-on the public record without picking a side. If Carol pre-named a
-`dispute.mechanism`, that resolves; if not, the stalemate is the ledger entry.
+on the public record without picking a side. A pre-named `dispute.mechanism`
+hears only a contradiction between the counterparty's outcome and Carol's
+counter-claim, so silence is the ledger entry either way.
 
 ## Compare and contrast
 

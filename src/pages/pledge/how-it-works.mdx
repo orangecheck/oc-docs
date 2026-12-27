@@ -70,8 +70,9 @@ need.
 | `dns_record`         | a DoH query for a specified record from a resolver set      | yes                         |
 | `vote_resolves`      | the tally of a named OC Vote poll above a threshold         | yes                         |
 
-Every mechanism produces a deterministic boolean outcome given fixed public
-state. The SDK refuses any combination that can't.
+Every mechanism but `counterparty_signs`, which needs the counterparty's
+signature, produces a deterministic outcome from fixed public state. The SDK
+refuses any combination that can't.
 
 There is no `self_proof` mechanism. This is a deliberate refusal — see
 [Why](/pledge/why) and the

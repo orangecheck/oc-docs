@@ -157,8 +157,9 @@ record. What the laptop already received stays readable to whoever holds it.
 ## Flow 4 — Self-vault (password manager pattern)
 
 Alice can seal a vault to herself. Sender and recipient are both her Bitcoin
-address. The envelope's only `recipients[]` entry is her own device record. She
-can decrypt from any of her devices. The "password" is her Bitcoin wallet.
+address. The envelope's `recipients[]` holds one entry for each of her live
+devices, so she can decrypt it from any of them. The "password" is her Bitcoin
+wallet.
 
 ## Layered with orangecheck
 

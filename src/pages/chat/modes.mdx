@@ -84,9 +84,9 @@ the named-Fedimint custodial fallback are in [Postage](/chat/postage).
 
 A `seal` block on the message (`kind="chat-seal"` in the upgrade target). In v0
 the reveal secret is timelock-encrypted to a **named beacon**'s drand round, and
-a conforming client shows the body only once it has confirmed the chain passed
-`seal.unlock_block`. In the upgrade target the `content_key` is wrapped to a
-beacon device, which releases it only after that height.
+a conforming client shows the body only once it has confirmed the chain reached
+`seal.unlock_block + confirmations`. In the upgrade target the `content_key` is
+wrapped to a beacon device, which releases it only after that height.
 
 > **This is beacon-enforced policy, not Bitcoin consensus.** The word
 > "trustless" MUST NOT describe a `chat-seal` envelope whose anchor is a beacon.

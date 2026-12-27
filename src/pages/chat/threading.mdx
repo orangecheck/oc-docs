@@ -20,7 +20,7 @@ The decrypted payload of a chat envelope is UTF-8 JSON:
     "body": "<message text or a typed structure>",
     "conversation_id": "<stable thread label>",
     "seq": 1,
-    "parent_id": "<chat_envelope_id of the parent message, or null for the first>",
+    "parent_id": "<id of the parent message, or null for the first>",
     "recv_queue": "<optional; base64url; my durable-inbox queue_id for this conversation>"
 }
 ```
@@ -33,9 +33,10 @@ with `:` — a deterministic 1:1 thread id both sides compute independently.
 
 ### `parent_id` — the hash-chain
 
-**`parent_id` MUST equal the `chat_envelope_id` of the message it replies to**
-(or `null` for the first in a thread). This makes each thread a verifiable
-**hash-chain**:
+**`parent_id` MUST equal the id of the message it replies to** (or `null` for
+the first in a thread): in v0, which chat.ochk.io sends, its base OC Lock
+envelope `id`; in the upgrade target, its `chat_envelope_id`. This makes each
+thread a verifiable **hash-chain**:
 
 - A client MUST order and validate by the `parent_id` chain.
 - A client MUST NOT trust `created_at` for ordering — it is plaintext,

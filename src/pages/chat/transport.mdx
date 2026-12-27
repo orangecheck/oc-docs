@@ -139,7 +139,8 @@ A store-and-forward inbox operator MUST:
 3. Hold **no** key material of any party.
 4. Treat the queue as **availability, not authority**: a draining recipient
    re-verifies authenticity from the artifact alone (BIP-322 device-record
-   binding + `chat_envelope_id`), exactly as for a relay-delivered message.
+   binding + the envelope id: the base OC Lock `id` in v0, `chat_envelope_id` in
+   the upgrade target), exactly as for a relay-delivered message.
 
 The operator endpoint is a **named trust anchor for availability** and MUST be
 surfaced plainly. The Ed25519 substitution test passes by inheritance: the queue

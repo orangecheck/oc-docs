@@ -81,9 +81,11 @@ state the limit.
    **directly** from Bob's endpoint, which mints a fresh one committing her
    per-DM nonce (OC is not in the path), pays it, and obtains the preimage.
 3. Carol's client embeds
-   `postage{payment_hash, preimage, nonce, amount_sats, recipient}` in the
-   sealed envelope (vector `vc05`). `postage` rides inside the ciphertext, which
-   the `id` commits and the device signs, so it can't be altered.
+   `postage{floor_sats, amount_sats, payment_hash, preimage, nonce, recipient}`
+   and the carrier fields `bolt11`, `lnurl_metadata` and `payerdata` (§6.2) in
+   the sealed envelope. Vector `vc05` carries the first six. `postage` rides
+   inside the ciphertext, which the `id` commits and the device signs, so it
+   can't be altered.
 4. Bob's client runs the six [§6.3 checks](/chat/postage) **offline**: the
    preimage hashes to `payment_hash`; the invoice's description hash, which it
    re-derives itself; the recipient and the payee node; the amount; Carol's

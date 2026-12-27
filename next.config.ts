@@ -116,6 +116,11 @@ const nextConfig: NextConfig = {
                 destination,
                 permanent: true,
             })),
+            // A page's source file address, which crawlers that read the repo ask for,
+            // lands on the page: a folder's index.mdx on the folder, the rest on their name.
+            { source: '/index.mdx', destination: '/', permanent: true },
+            { source: '/:path+/index.mdx', destination: '/:path+', permanent: true },
+            { source: '/:path+.mdx', destination: '/:path+', permanent: true },
             ...SDK_PACKAGES.map((pkg) => ({
                 source: `/sdk/${pkg}`,
                 destination: `/sdk/${pkg}/README`,

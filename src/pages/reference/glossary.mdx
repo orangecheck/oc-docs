@@ -82,9 +82,10 @@ origin or a listed family site.
 
 ## `days_unspent`
 
-Integer number of days since the earliest confirmation time among the bonded
-UTXOs (or, if `bond:` is present, computed via oldest-first greedy selection).
-Recomputed from live chain state at verification time.
+Integer number of days since the earliest confirmation time among the address's
+UTXOs. If `bond:` is present, or the verifier enforces a minimum amount, the
+UTXOs are picked oldest first until they reach that amount, and the age is the
+youngest picked coin's. Recomputed from live chain state at verification time.
 
 ## Device key (OC Lock)
 

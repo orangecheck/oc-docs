@@ -118,7 +118,7 @@ async function acceptSubmission(envelope: StampEnvelope, bytes: Uint8Array) {
         verifyBip322: async (msg, sig, addr) => verifySignature(addr, msg, sig),
     });
     if (!r.ok) return { accepted: false, error: r.code };
-    if (!r.envelope.stake) return { accepted: false, error: 'no_stake' };
+    if (!r.envelope.stake) return { accepted: false, error: 'E_STAKE_UNMET' };
 
     const id = r.envelope.stake.attestation_id;
     const att = await fetch(`https://attest.ochk.io/api/check?id=${id}`).then(

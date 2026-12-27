@@ -16,9 +16,10 @@ Three signed artifacts, byte-identical across implementations:
 
 ## The canonical pledge message
 
-The bytes the swearer signs are deterministic and human-readable. The user must
-be able to read them in their wallet's signing prompt and understand what
-they're committing to.
+The canonical message is deterministic and human-readable. The wallet signs its
+hex id, and its signing prompt shows that 64-character id, not this text. The
+client shows the swearer the message, so they can understand what they're
+committing to.
 
 ```
 oc-pledge/v1

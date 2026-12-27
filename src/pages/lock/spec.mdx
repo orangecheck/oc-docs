@@ -216,8 +216,9 @@ Attest
 [`KEY-HOLDER.md`](https://github.com/orangecheck/oc-attest-protocol/blob/main/KEY-HOLDER.md)
 §8, the rule for an address whose identity key orangecheck may hold. It reads
 the address's key-holder records from the relays it queries for the device
-records, to the same read floor. A bind carries no evidence of when it was
-signed, so every bind of the address gets one verdict:
+records, to KEY-HOLDER §7's read floor (three of five), not the device records'
+(four of five): key records carry a write quorum of their own. A bind carries no
+evidence of when it was signed, so every bind of the address gets one verdict:
 
 - **Refused** — no bind is live; a sender MUST NOT seal and reports
   `E_KEY_HOLDER_REFUSED`.

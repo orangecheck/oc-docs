@@ -29,8 +29,9 @@ A valid Agent action envelope proves three things cryptographically:
 
 And optionally, with an Attest reference:
 
-4. **The principal held `N` sats for `N` days at the moment of delegation.** A
-   stake-at-signing signal that verifiers can re-resolve from live chain state.
+4. **The principal's declared bond is still staked.** The delegation declares
+   `N` sats. A verifier re-resolves the attestation, the principal's own or a
+   linked wallet's, against live chain state when it checks.
 
 ## Who this is for
 

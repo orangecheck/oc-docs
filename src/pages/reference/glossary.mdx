@@ -36,9 +36,11 @@ the confirmed balance) as `sats_bonded` for scoring.
 
 ## Canonical message
 
-The exact UTF-8 text a Bitcoin wallet signs. Seven core lines for OC Attest, LF
-endings, one trailing LF, optional lexicographically-sorted extensions. Strict
-by design — see [canonical message](/ecosystem/canonical-message).
+The exact UTF-8 text a signature covers. A Bitcoin wallet signs the text itself
+for OC Attest and OC Lock device records, and its hex id (the SHA-256 of the
+text) for every other envelope. Seven core lines for OC Attest, LF endings, one
+trailing LF, optional lexicographically-sorted extensions. Strict by design —
+see [canonical message](/ecosystem/canonical-message).
 
 ## CAP (OC Vote)
 

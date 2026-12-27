@@ -77,7 +77,8 @@ nothing.** Full mechanics in [Postage](/chat/postage).
 Compose a message and pick a future **Bitcoin block height**. The app locks the
 body under a reveal secret and timelock-encrypts that secret to a **named
 beacon** (drand quicknet by default), then sends it. The recipient receives the
-ciphertext immediately but holds no key until the chain passes the height.
+ciphertext immediately. The key opens when the beacon's round passes, and the
+app shows the message only once it has confirmed the chain reached the height.
 
 The compose flow **forces you to acknowledge** the trust posture before you
 send:

@@ -48,11 +48,11 @@ Bitcoin-load-bearing.
 The single worst thing about the old chat was a BIP-322 wallet popup on every
 send. That is pure UX debt with no security value: the per-device X25519 key
 already authenticates every message, and the device's authority comes from the
-_one_ BIP-322 binding signature in its kind-30078 record (verifiable offline,
-forever). So we moved BIP-322 to registration only. This takes the send loop
-from 5–10s to sub-second at zero cost to authenticity. It is the
-highest-leverage decision in the protocol — and it is why we did **not** rebuild
-on MLS / Waku / Hypercore. The failure was UX, not the substrate.
+_one_ BIP-322 binding signature in its kind-30078 record (verifiable offline
+until the device is revoked). So we moved BIP-322 to registration only. This
+takes the send loop from 5–10s to sub-second at zero cost to authenticity. It is
+the highest-leverage decision in the protocol — and it is why we did **not**
+rebuild on MLS / Waku / Hypercore. The failure was UX, not the substrate.
 
 ## Recipients are routing, not content (the re-wrap fix)
 

@@ -27,11 +27,11 @@ Each mode adds exactly one Bitcoin-unique property — **identity** (BIP-322), *
 settled-sats preimage** (Lightning), **a block-height predicate** (Bitcoin).
 Everything past these is a registry extension, not a new canonical surface.
 
-| Mode               | Envelope `kind` | What it adds                                                                                         |
-| ------------------ | --------------- | ---------------------------------------------------------------------------------------------------- |
-| **speak-now**      | `chat`          | Free 1:1 E2EE. Your orangecheck account is the identity. Sub-second send, no per-message popup.      |
-| **pay-to-reach**   | `chat`          | A stranger pays Lightning postage to **you** to land in your inbox. OC never touches the sats.       |
-| **seal-til-block** | `chat-seal`     | A named beacon releases the key only after the chain passes block N. Beacon-enforced, not consensus. |
+| Mode               | Envelope `kind` | What it adds                                                                                    |
+| ------------------ | --------------- | ----------------------------------------------------------------------------------------------- |
+| **speak-now**      | `chat`          | Free 1:1 E2EE. Your orangecheck account is the identity. Sub-second send, no per-message popup. |
+| **pay-to-reach**   | `chat`          | A stranger pays Lightning postage to **you** to land in your inbox. OC never touches the sats.  |
+| **seal-til-block** | `chat-seal`     | A named beacon's round opens the key; shown only once the chain passes block N. Not consensus.  |
 
 The `kind` column is the spec's upgrade target; on the wire chat.ochk.io sends
 all three as `identity`. See [The three send modes](/chat/modes) for the full
@@ -44,13 +44,14 @@ device key, ochk.io vouches for it, and its record is published to Nostr
 ([OC Lock kind-30078](/lock/device-keys)). One BIP-322 signature can also bind
 it to a Bitcoin address. To message someone, you fetch their device keys by
 `did:oc` or Bitcoin address, seal an OC Lock envelope to them, and gift-wrap it
-over Nostr (NIP-59) so relays learn nothing — not who, not when, not what.
-Threading lives inside the ciphertext as a hash-chain. A stranger attaches a
-Lightning preimage (paid to your own wallet) to reach you. To seal a message for
-the future, you wrap its key to a **named** beacon that releases it after a
-Bitcoin block height — and the protocol is honest that, until the CLTV-witness
-upgrade ships, that beacon is a trust anchor, not the chain. Full tour in
-[How it works](/chat/how-it-works).
+over Nostr (NIP-59) so a relay sees a throwaway key, your contact's inbox key
+and a minute-rounded time, never the sender or the content. Threading lives
+inside the ciphertext as a hash-chain. A stranger attaches a Lightning preimage
+(paid to your own wallet) to reach you. To seal a message for the future, you
+timelock its key to a **named** beacon's round, and the client shows it only
+once the chain reaches a block height — and the protocol is honest that, until
+the CLTV-witness upgrade ships, that beacon is a trust anchor, not the chain.
+Full tour in [How it works](/chat/how-it-works).
 
 ## The layers
 

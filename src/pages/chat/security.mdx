@@ -29,14 +29,15 @@ runtime is not compromised, and randomness is strong.
   discarded Schnorr key and minute-rounded `created_at`, under the
   [v2 encrypted wrap](/chat/transport#the-v2-encrypted-wrap-normative-ct--oc-chatv2).
 - **Tamper-evident threading** — `parent_id` is the content-addressed `id` of
-  the parent, so a thread is a per-sender hash-chain.
+  the parent, so each thread is a hash-chain.
 - **Recipient-set integrity** — in v0, which chat.ochk.io sends, `recipients[]`
   is inside both the envelope `id` and the AAD, so no one can add or swap a
   recipient without breaking the signature and the tag. The spec's upgrade
   target instead [excludes `recipients[]`](/chat/envelope) from both, so a
   beacon re-wrap cannot forge content or break the signature (vector `vc04`).
-- **Offline payment proof** — a Lightning preimage,
-  `SHA-256(preimage) == payment_hash`, verifiable by anyone with no service.
+- **Recipient-checked postage** — the recipient verifies the preimage and its
+  per-DM binding offline (§6.3). A third party who sees only the preimage can
+  check its hash, not that it paid this recipient.
 
 ## What OC Chat does NOT solve
 
@@ -86,12 +87,12 @@ can encrypt it waits, and the message list says new messages are waiting.
 
 ### The directory
 
-| #       | Non-protection                                                                                                                                                                                                                                                                                                                                             |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **S14** | **The directory is a reachability oracle, and listings are scrapeable.** The salted-handle `d`-tag stops BULK enumeration, not TARGETED confirmation of a guessed handle. Anything published is permanently harvestable. The threat model is _who may ask_, not _can anyone ask_. Default is invisible; choose the lowest disclosure that meets your need. |
-| **S15** | **Directory revocation is forward-effective only.** A tombstone stops new resolution on conforming relays; it cannot make a non-conforming relay or an archive forget an indexed handle. Never present removal as "delete yourself completely."                                                                                                            |
-| **S16** | **A public handle is an intentional deanonymization.** It binds a human name to your Bitcoin address (whose on-chain history is public) and your `ochk.io/u/<addr>` footprint. A feature _for the user who chooses it_ — but stated plainly; the invisible default is the mitigation.                                                                      |
-| **S17** | **Handles are non-authoritative; the address is the trust root.** A client MUST render the address + trust tier alongside any handle and verify the [Bitcoin gate](/chat/directory#the-bitcoin-gate-normative) before honoring it. A privacy-sensitive resolution MUST NOT route through a centralized indexer (a who-looks-up-whom observation point).    |
+| #       | Non-protection                                                                                                                                                                                                                                                                                                                                                     |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **S14** | **The directory is a reachability oracle, and listings are scrapeable.** The salted-handle `d`-tag stops BULK enumeration, not TARGETED confirmation of a guessed handle. Anything published is permanently harvestable. The threat model is _who may ask_, not _can anyone ask_. Default is invisible; choose the lowest disclosure that meets your need.         |
+| **S15** | **Directory revocation is forward-effective only.** A tombstone stops new resolution on conforming relays; it cannot make a non-conforming relay or an archive forget an indexed handle. Never present removal as "delete yourself completely."                                                                                                                    |
+| **S16** | **A public handle is an intentional deanonymization.** It binds a human name to your Bitcoin address (whose on-chain history is public) and your `ochk.io/u/<addr>` footprint. A feature _for the user who chooses it_ — but stated plainly; the invisible default is the mitigation.                                                                              |
+| **S17** | **Handles are non-authoritative; the address is the trust root.** A client MUST render the address + trust tier alongside any handle and verify the [Bitcoin gate](/chat/directory#the-bitcoin-gate-normative) before honoring it. A privacy-sensitive resolution SHOULD query relays directly, not a third-party indexer (a who-looks-up-whom observation point). |
 
 ### Public channels
 

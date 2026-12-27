@@ -1,7 +1,7 @@
 export const metadata = {
     title: 'Seal-til-block · OC Chat',
     description:
-        'The block-height timelock mode: wrap a message key to a named beacon that releases it only after the Bitcoin chain passes block N. The v0 drand-tlock profile, the hard chain gate, redundant beacons, standing delivery (dead-man’s-switch), and the Ed25519 substitution test run out loud.',
+        'The block-height timelock mode: timelock a message key to a named beacon, and show the message only once the Bitcoin chain passes block N. The v0 drand-tlock profile, the hard chain gate, redundant beacons, standing delivery (dead-man’s-switch), and the Ed25519 substitution test run out loud.',
 };
 
 # Seal-til-block
@@ -9,9 +9,10 @@ export const metadata = {
 `seal-til-block` (a `seal` block on the message; `kind="chat-seal"` in the
 spec's upgrade target) sends a message whose contents become readable only
 **after the Bitcoin chain passes a future block height**. The recipient receives
-the ciphertext immediately but holds no key until then. This is the one mode
-that **fails the Ed25519 substitution test by design** — and OC Chat says so, in
-writing, on every seal surface.
+the ciphertext immediately. In v0 the key opens when the beacon's drand round
+passes, and a conforming client shows the body only once it has confirmed the
+height. This is the one mode that **fails the Ed25519 substitution test by
+design** — and OC Chat says so, in writing, on every seal surface.
 
 > **A v0 beacon seal is beacon-enforced, not Bitcoin-consensus-enforced.** The
 > word "trustless" MUST NOT describe it. A colluding beacon threshold can

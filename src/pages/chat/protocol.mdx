@@ -15,7 +15,7 @@ explains how they compose. Throughout, Alice and Bob are identified by their
 ## The mental model
 
 ```
-  one binding per device, ever (BIP-322, or ochk.io's vouch)
+  one binding per device, until revoked (BIP-322, or ochk.io's vouch)
         │
         ▼
   device_pk (X25519) ──published──▶ Nostr kind-30078  (find me by my bitcoin address)
@@ -78,16 +78,18 @@ state the limit.
 1. Bob publishes a postage policy: `floor_sats: 100` and a Lightning endpoint
    resolving to **his own** wallet.
 2. Carol (a stranger) wants to message Bob. Her wallet fetches an invoice
-   **directly** from Bob's endpoint (OC is not in the path), pays it, and
-   obtains the preimage.
+   **directly** from Bob's endpoint, which mints a fresh one committing her
+   per-DM nonce (OC is not in the path), pays it, and obtains the preimage.
 3. Carol's client embeds
    `postage{payment_hash, preimage, nonce, amount_sats, recipient}` in the
-   sealed envelope (vector `vc05`). Because `postage` is committed in the `id`,
-   the binding can't be altered.
-4. Bob's client verifies `SHA-256(preimage) == payment_hash` **offline** and
-   that the `nonce` is one his endpoint minted for this payment. Valid → inbox.
-   Invalid/absent → **delivered but held in Requests**, never dropped; Bob can
-   approve Carol to let her reach his inbox normally thereafter.
+   sealed envelope (vector `vc05`). `postage` rides inside the ciphertext, which
+   the `id` commits and the device signs, so it can't be altered.
+4. Bob's client runs the six [§6.3 checks](/chat/postage) **offline**: the
+   preimage hashes to `payment_hash`; the invoice's description hash, which it
+   re-derives itself; the recipient and the payee node; the amount; Carol's
+   nonce; and his spent-ledger. All pass → inbox. Invalid/absent → **delivered
+   but held in Requests**, never dropped; Bob can approve Carol to let her reach
+   his inbox normally thereafter.
 
 OC collects nothing. This is _sats as signal_ — attention priced, not filtered —
 and the inverse of hashcash: the cost is hardware-neutral and accrues to the

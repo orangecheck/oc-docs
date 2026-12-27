@@ -31,20 +31,20 @@ flowchart TD
 
 ## Match by use case
 
-| You're building…                                                             | Pick                                                                             |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| A forum, Nostr relay, airdrop allowlist, dApp gate                           | **OC Attest**                                                                    |
-| A dead-drop / sealed-message box addressed to a BTC address                  | **OC Lock**                                                                      |
-| A commit / release signing flow with durable provenance                      | **OC Stamp**                                                                     |
-| A DAO proposal vote with stake × time weighting                              | **OC Vote**                                                                      |
-| Delegated signing for an automated pipeline or autonomous bot                | **OC Agent** (scoped, bonded, revocable)                                         |
-| A research preregistration / public commitment with bonded stake             | **OC Pledge**                                                                    |
-| An SLA promise with cryptographic resolution and reputational consequence    | **OC Pledge** (resolves via `http_get_hash` on what you publish)                 |
-| An open-source delivery commitment tied to a Bitcoin block height            | **OC Pledge** (resolves via on-chain block-height oracle)                        |
-| A social network where posts are cryptographically bound to Bitcoin identity | **OC Attest + OC Lock**                                                          |
-| A governance portal where votes are public + weighted by stake               | **OC Vote + OC Attest** (Attest gates who can vote; Vote weights what they cast) |
-| An archive whose entries prove both authorship and timestamp                 | **OC Stamp** (authorship via BIP-322, time via OTS anchor)                       |
-| A skin-in-the-game prediction with public exposure on broken word            | **OC Pledge + OC Attest** (Attest is the bond; Pledge is the claim)              |
+| You're building…                                                             | Pick                                                                     |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| A forum, Nostr relay, airdrop allowlist, dApp gate                           | **OC Attest**                                                            |
+| A dead-drop / sealed-message box addressed to a BTC address                  | **OC Lock**                                                              |
+| A commit / release signing flow with durable provenance                      | **OC Stamp**                                                             |
+| A DAO proposal vote with stake × time weighting                              | **OC Vote**                                                              |
+| Delegated signing for an automated pipeline or autonomous bot                | **OC Agent** (scoped, bonded, revocable)                                 |
+| A research preregistration / public commitment with bonded stake             | **OC Pledge**                                                            |
+| An SLA promise with cryptographic resolution and reputational consequence    | **OC Pledge** (resolves via `http_get_hash` on what you publish)         |
+| An open-source delivery commitment tied to a Bitcoin block height            | **OC Pledge** (resolves via on-chain block-height oracle)                |
+| A social network where posts are cryptographically bound to Bitcoin identity | **OC Attest + OC Lock**                                                  |
+| A governance portal where votes are public + weighted by stake               | **OC Vote** (UTXOs at the snapshot block decide who counts and how much) |
+| An archive whose entries prove both authorship and timestamp                 | **OC Stamp** (authorship via BIP-322, time via OTS anchor)               |
+| A skin-in-the-game prediction with public exposure on broken word            | **OC Pledge + OC Attest** (Attest is the bond; Pledge is the claim)      |
 
 ## Common patterns
 
@@ -56,17 +56,19 @@ filters bots at the door; the upstream protocol handles the actual workflow.
 
 ### Stamp + Attest
 
-An OC Stamp envelope can optionally embed an OC Attest `attestation_id` as a
-"stake at signing" signal. This lets anyone verifying the stamp also see how
-much stake the signer held at the moment they signed — useful for review sites,
-audit trails, and reputation systems.
+An OC Stamp envelope can optionally name an OC Attest `attestation_id` as a
+stake signal. The reference is not signed, so a verifier re-checks it against
+the chain each time and accepts only the signer's own attestation (or a linked
+wallet's): it shows the stake behind the signer now, not when they signed —
+useful for review sites, audit trails, and reputation systems.
 
 ### Vote + Attest
 
 OC Vote's `sats_days` weight mode resolves voter weight directly from the
-signer's Bitcoin UTXOs, which is an Attest-adjacent concept. You don't need an
-Attest attestation to run a Vote poll — but if you want to gate _who can cast a
-ballot at all_, Attest is the door.
+signer's Bitcoin UTXOs at the poll's snapshot block, which is an Attest-adjacent
+concept. A poll needs no Attest attestation: its `min_sats` and `min_days`
+decide whose ballots carry weight, and a ballot's `attestation_id` is only a
+client hint.
 
 ### Pledge + Attest
 

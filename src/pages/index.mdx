@@ -21,9 +21,13 @@ swear_.
 
 <ProtocolGrid link="docs" className="not-prose my-6 lg:grid-cols-2" />
 
-OC Attest is the **base layer** — every other sibling can optionally reference
-an Attest proof as a "stake at signing" signal. The other five siblings are
-**peers**: none depends on the others at the protocol level.
+OC Attest is the **base layer**: every other sibling can reference an Attest
+proof, and a pledge must, for its bond. A stamp's stake, a delegation's bond and
+a pledge's bond are re-checked against the chain each time they are verified. A
+ballot's reference is only a hint, since vote weight comes from the voter's
+UTXOs at the poll's snapshot block, and a Lock envelope can name its sender's.
+The other five siblings are **peers**: none depends on the others at the
+protocol level.
 
 ## How they compose
 
@@ -39,9 +43,9 @@ flowchart TB
     end
     ATTEST["<b>OC Attest</b><br/><i>am · base layer</i><br/>proof of bitcoin stake"]
 
-    LOCK -->|optional gate| ATTEST
-    STAMP -->|stake at signing| ATTEST
-    VOTE -->|ballot weight| ATTEST
+    LOCK -->|sender id| ATTEST
+    STAMP -->|stake| ATTEST
+    VOTE -->|hint| ATTEST
     AGENT -->|bond| ATTEST
     PLEDGE -->|bond| ATTEST
     PLEDGE -->|resolution mechanism| STAMP

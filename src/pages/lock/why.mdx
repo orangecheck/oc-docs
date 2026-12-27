@@ -32,7 +32,8 @@ After that:
 - **Sending an OC Chat message** (chat.ochk.io): no wallet signature. OC Chat
   authenticates the send with the device's keys and does not sign each message
   with BIP-322. A first message to a stranger with a postage floor is paid from
-  a Lightning wallet.
+  a Lightning wallet, and a post to a channel whose write policy is `utxo-floor`
+  carries a wallet signature over that post.
 - **Sealing an envelope** (a file, or a message in lock.ochk.io's own chat): one
   wallet signature over its id authenticates the sender (SPEC §4.2 step 6).
   Without it the envelope still opens, shown as unauthenticated (§4.3 step 2).
@@ -42,8 +43,8 @@ After that:
   the message.
 
 Binding is a one-time cost per device: OC Chat never asks for a wallet signature
-per message, and lock.ochk.io asks to sign each envelope it seals (so each
-message in its own chat) or to revoke a device.
+per direct message, and lock.ochk.io asks to sign each envelope it seals (so
+each message in its own chat) or to revoke a device.
 
 ## Nothing touches the blockchain
 

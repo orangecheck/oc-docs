@@ -30,8 +30,13 @@ OC Lock envelope sealed to the recipient's device keys. **The sender does not
 sign each message with BIP-322**: each message carries a Schnorr signature by
 the sending device's inbox key over the envelope id, and that key is bound to
 the sender once per device — by a BIP-322 [device record](/lock/device-keys), or
-on chat.ochk.io by ochk.io's vouch for a `did:oc` device. The send loop is
-sub-second.
+on chat.ochk.io by ochk.io's vouch for a `did:oc` device. An account that has
+taken over [its own key](/me/custody#your-accounts-own-key) on ochk.app can also
+link a device with its passkey, in Settings → Identity: the account's own key
+signs that device's BIP-322 record for the account's Bitcoin address, and the
+device's messages then read as verified for that address
+([the step-up](/chat/spec#session-devices-86)). An account whose key orangecheck
+still holds keeps the vouch alone. The send loop is sub-second.
 
 **Receiving is never gated by payment.** Free-tier anti-spam is _recipient
 policy_, enforced by the recipient's client, not the protocol:

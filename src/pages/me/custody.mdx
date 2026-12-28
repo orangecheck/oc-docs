@@ -1,7 +1,7 @@
 export const metadata = {
     title: 'ochk.app · Custody contract',
     description:
-        'Federation custody descriptor schema, the M-of-N envelope for moving to your own keys (graduation, in the spec), guardian rotation. Maps the v1.2-draft-1 oc-attest extension to the ochk.app product surface. Not live yet: no federation with guardians is connected on the real Bitcoin network, and orangecheck holds what users earn while the system is in testing.',
+        'Who holds an account’s own Bitcoin key (orangecheck, until the person takes it over on ochk.app) and the public record that names the holder. Then the federation custody descriptor schema, the M-of-N envelope for moving to your own keys (graduation, in the spec), guardian rotation. Maps the v1.2-draft-1 oc-attest extension to the ochk.app product surface. Not live yet: no federation with guardians is connected on the real Bitcoin network, and orangecheck holds what users earn while the system is in testing.',
 };
 
 # ochk.app · Custody contract
@@ -26,10 +26,88 @@ explanation; the protocol-level contract is at
 [`oc-attest-protocol/FEDERATION-CUSTODY.md`](https://github.com/orangecheck/oc-attest-protocol/blob/main/FEDERATION-CUSTODY.md)
 (v1.2-draft-1, additive extension).
 
-Two questions get conflated here. Self-custody of your **signing key** is live
-and real on the BIP-322 path — that key never reaches OC. Self-custody of your
-**sats** is not live for anyone. The rest of this page is about the second one.
+Two questions get conflated here: who holds the key that signs as you, and who
+holds your sats. If you sign in with a Bitcoin wallet, your wallet's key signs
+as you and never reaches orangecheck. An account that starts without a Bitcoin
+wallet, made by email, Google or GitHub or by a site through OC Connect, has a
+key of its own, which orangecheck holds until you take it over, as the next
+section explains. Self-custody of your **sats** is not live for anyone, and
+every section after the next one is about them.
 [ochk.app/custody](https://ochk.app/custody) says who holds what today.
+
+## Your account's own key
+
+Unlike the rest of this page, this is live. An account that starts without a
+Bitcoin wallet, made by email, Google or GitHub or by a site through OC Connect,
+has its own Bitcoin address, made by ochk.io when the account is made. Older
+accounts got one too, with no step of their own. orangecheck holds the address's
+key until you take it over on ochk.app. An account with a Bitcoin wallet has
+none: the wallet is its key, and an address made before the wallet was linked is
+retired.
+
+While orangecheck holds it, the key is kept sealed, and only a key kept off
+ochk.io's servers can open it. It signs one thing, once, when it is made: its
+own public record. So no signature by it is yours. ochk.io's sign-in refuses the
+address itself, before a takeover and after it. You sign in the way you signed
+up, or, once you have taken the key over, with the passkey that holds it.
+
+**No money is ever paid to this address.** Nothing shows it as a place to
+receive money, and while orangecheck holds its key, it could spend whatever
+landed there. Never send bitcoin to it. What you earn is held apart from it, as
+the rest of this page describes.
+
+**The public record.** Before the address is shown to anyone, ochk.io publishes
+a record on Nostr that binds it to your `did:oc` and names who holds its key:
+`key_holder: orangecheck`. Two keys sign it: orangecheck's issuer, and the
+address's own key, so orangecheck can bind only a key it made. It is stamped to
+a Bitcoin block with OpenTimestamps, and its last line says, in fixed words,
+that orangecheck made the key and holds it. Anyone can fetch it and check it
+with a Bitcoin node and a BIP-322 verifier. The records are defined in
+[`oc-attest-protocol/KEY-HOLDER.md`](https://github.com/orangecheck/oc-attest-protocol/blob/main/KEY-HOLDER.md)
+§2, and published as §9 says.
+
+**The trust anchor.** The issuer is orangecheck's Bitcoin address that signs
+every binding, takeover and retire. It is named in
+[KEY-HOLDER.md §5](https://github.com/orangecheck/oc-attest-protocol/blob/main/KEY-HOLDER.md#5-the-issuer).
+A verifier starts from that address, and follows a change of issuer only when
+the old and the new address both signed it. The issuer cannot bind an address on
+its own: every binding needs the address's own signature too. What nothing can
+prove is the deletion at a takeover. orangecheck says it deletes its copy, and
+the takeover record says that cannot be proven
+([§10](https://github.com/orangecheck/oc-attest-protocol/blob/main/KEY-HOLDER.md#10-security),
+"The residual"). It is one reason no money is ever paid to the address.
+
+**What a verifier does with a signature by it.** A signature by a key
+orangecheck holds is never read as yours
+([KEY-HOLDER.md §8](https://github.com/orangecheck/oc-attest-protocol/blob/main/KEY-HOLDER.md#8-the-rule-every-verifier-applies)).
+A verifier that checks key holders refuses it, a sign-in included. After a
+takeover, it refuses a signature anchored at or below the takeover's
+`since_height`, from when orangecheck held the key, and accepts the rest. When
+it could not read the records in full, a signature it cannot accept is unread,
+never refused and never read as plain Bitcoin: check again later. An address
+with no record is plain Bitcoin, read as before. In OC Attest the rule is part
+of verification from 2.3.0: a refused signature returns `sig_key_held`, and one
+whose records could not be read returns `sig_key_unread`
+([SPEC §7.1](https://github.com/orangecheck/oc-attest-protocol/blob/main/SPEC.md#71-verification-by-components)
+step 4). The SDK's `verify()` applies it when you pass a `keyHolder` judge, such
+as `keyHolderJudge` from `@orangecheck/keys`.
+
+**Taking it over.** Once your record is on the relays, ochk.app offers the
+takeover on its [Your Bitcoin identity](https://ochk.app/me/keys) page. You
+confirm it's you the way you signed up, and make a passkey, which unlocks the
+key from then on in a window on keys.ochk.app, a host of its own. In your
+browser, the key signs a takeover record, the first thing it signs after its
+binding, and orangecheck deletes its copy: the live copy at once, and the sealed
+copies in backups within 10 days. The address and its history stay the same, so
+nothing changes for the sites you sign in to. The binding stays as well, so the
+address is never read as yours from before the takeover. orangecheck cannot
+recover a key you hold, so add a backup passkey on another device.
+
+**Where this stands on 28 December 2026.** No key has been taken over yet. The
+sites that check key holders run the check in report mode until the first real
+takeovers: they record a signature by a key orangecheck holds, and do not refuse
+it yet. Then they switch to refusing it. ochk.io's sign-in does not wait for
+that: it knows the addresses it made, and refuses them already.
 
 ## What federation custody means in ochk.app
 
@@ -59,11 +137,12 @@ could only ever reach its own error path.
 | **fedimint client**                      | sweep to a fedimint federation you trust more (your community's, your country's, your own).                         | no. ochk.app has no browser-side Fedimint client, so a connected federation would not open this either.                                         |
 | **self-custody**                         | sweep to any BIP-322-capable Bitcoin wallet (UniSat, Xverse, Leather, Sparrow, hardware wallet). only you can sign. | sign-in is live (in-place, no redirect) and the signing key is yours. the sat sweep is not built.                                               |
 
-None of these is the `signing_method` on your session. That claim says only who
-holds your signing key: `bip322` once a BIP-322-verified Bitcoin address is
-linked to your account, `fedimint_threshold` otherwise. ochk.io works it out
-from your verified identities each time it signs you in, so no one can set it,
-and where your sats sit never changes it.
+None of these is the `signing_method` on your session. That claim says only
+whether you sign with a Bitcoin wallet of your own: `bip322` once a
+BIP-322-verified Bitcoin address is linked to your account, `fedimint_threshold`
+otherwise, whoever holds your account's own key. ochk.io works it out from your
+verified identities each time it signs you in, so no one can set it, and where
+your sats sit never changes it.
 
 The protocol accommodates the round-trip back to federation custody via
 attestation re-issuance under the new custody descriptor.
@@ -139,13 +218,13 @@ This is the protocol's move to your own keys; ochk.app does not build it. In
 ochk.app your sats reach keys you hold as a payout to a Lightning wallet you
 choose.
 
-| Stays the same                                                    | Changes                                                            |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Your bitcoin address (the canonical identifier)                   | Where your sats sit (a wallet you hold, instead of the federation) |
-| Your backing, if you backed your account with a coin              | Who holds the key to them (you, instead of the guardians)          |
-| Your activity history, connected sites, agent delegations         | How recovery works (you own backup; lose the key, lose the funds)  |
-| Your sat-earning rate                                             |                                                                    |
-| Your `signing_method`, which says only who holds your signing key |                                                                    |
+| Stays the same                                                   | Changes                                                            |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Your bitcoin address (the canonical identifier)                  | Where your sats sit (a wallet you hold, instead of the federation) |
+| Your backing, if you backed your account with a coin             | Who holds the key to them (you, instead of the guardians)          |
+| Your activity history, connected sites, agent delegations        | How recovery works (you own backup; lose the key, lose the funds)  |
+| Your sat-earning rate                                            |                                                                    |
+| Your `signing_method`, which says only if you sign with a wallet |                                                                    |
 
 ## Guardian rotation
 

@@ -58,11 +58,12 @@ the rest of this page describes.
 
 **The public record.** Before the address is shown to anyone, ochk.io publishes
 a record on Nostr that binds it to your `did:oc` and names who holds its key:
-`key_holder: orangecheck`. Two keys sign it: orangecheck's issuer, and the
-address's own key, so orangecheck can bind only a key it made. It is stamped to
-a Bitcoin block with OpenTimestamps, and its last line says, in fixed words,
-that orangecheck made the key and holds it. Anyone can fetch it and check it
-with a Bitcoin node and a BIP-322 verifier. The records are defined in
+`key_holder: orangecheck`. Three keys sign it: orangecheck's issuer and two of
+the account's own keys, its address key and its Nostr key, so orangecheck can
+bind only a key it made. It is stamped to a Bitcoin block with OpenTimestamps,
+and its last line says, in fixed words, that orangecheck made the key and holds
+it. Anyone can fetch it and check it with a Bitcoin node and a BIP-322 verifier.
+The records are defined in
 [`oc-attest-protocol/KEY-HOLDER.md`](https://github.com/orangecheck/oc-attest-protocol/blob/main/KEY-HOLDER.md)
 §2, and published as §9 says.
 

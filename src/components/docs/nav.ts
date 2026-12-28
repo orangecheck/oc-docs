@@ -584,7 +584,7 @@ export const DOCS_NAV: DocsSection[] = [
             {
                 href: '/me/custody',
                 label: 'Custody contract',
-                blurb: "What a federation's record holds, how you'd move to your own keys, and how its guardians change. Not live: orangecheck holds what you earn while in testing.",
+                blurb: "Who holds your account's own key, and the public record that says so. Then what a federation's record holds, how you'd move to your own keys, and how its guardians change. The federation is not live: orangecheck holds what you earn while in testing.",
             },
             {
                 href: '/me/operator',

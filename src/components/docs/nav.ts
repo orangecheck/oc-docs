@@ -169,7 +169,7 @@ export const DOCS_NAV: DocsSection[] = [
             {
                 href: '/attest/wallet-links',
                 label: 'Wallet links',
-                blurb: 'Count the coins at a wallet you sign for toward your identity. Both keys sign the link, and anyone can check it offline.',
+                blurb: 'Count the coins at a wallet you sign for toward your identity. Both keys sign the link, and anyone can check it offline. Not open on ochk.io yet.',
             },
             {
                 href: '/attest/scoring',

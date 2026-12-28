@@ -1,21 +1,29 @@
 export const metadata = {
     title: 'Wallet links: count a wallet’s coins for an identity',
     description:
-        'An account that holds its own key can link a wallet it signs for, so that wallet’s coins count for the identity. Both keys sign the link, and anyone can check it offline. Spec: oc-attest-protocol KEY-HOLDER.md §2.6, §8.1.',
+        'An account that holds its own key can link a wallet it signs for, so that wallet’s coins count for the identity. Both keys sign the link, and anyone can check it offline. Not open on ochk.io yet. Spec: oc-attest-protocol KEY-HOLDER.md §2.6, §8.1.',
 };
 
 # Wallet links
 
-Every ochk.io account has its own identity address, and no money ever sits
-there. So on its own, an identity weighs nothing. A **wallet link** lets the
+An ochk.io account that starts without a Bitcoin wallet, made by email, Google
+or GitHub or by a site through OC Connect, has its own identity address, and
+orangecheck holds its key until the person takes it over on ochk.app
+([the account's own key](/me/custody#your-accounts-own-key)). An account with a
+Bitcoin wallet has none: the wallet is its key, and an identity address made
+before the wallet was linked is retired. No money ever sits at an identity
+address, so on its own an identity weighs nothing. A **wallet link** lets the
 coins at one of the person's wallet addresses count for the identity. The
 identity key and the wallet both sign it, and no issuer does, so anyone can
 check it from public records and the chain.
 
-Only a person who holds their own identity key can make one: they take it over
-on ochk.app, then add a wallet on `/me/keys`. An account orangecheck still holds
-never links. Nothing changes for sign-in: an app that signs people in never
-needs to read a link. Normative spec:
+Only a person who holds their own identity key can make one, so an account
+orangecheck still holds never links. **Linking a wallet is not open yet.** Until
+it opens, ochk.io answers `closed` to every step of making a link, and
+ochk.app's key page shows no wallet section. The records and rules below are
+what a link will be, and `@orangecheck/keys` already checks them. Nothing
+changes for sign-in: an app that signs people in never needs to read a link.
+Normative spec:
 [`KEY-HOLDER.md`](https://github.com/orangecheck/oc-attest-protocol/blob/main/KEY-HOLDER.md)
 §2.6, §2.7 and §8.1.
 
@@ -75,7 +83,8 @@ declare function blockHash(height: number): string | undefined; // from your nod
 declare const identity: string; // the identity address
 declare const wallet: string; // the wallet whose coins you are about to count
 
-const FIRST_ISSUER = 'bc1qc65dc34e2dregjugefw4xzw9n4jgqm38hcetjx'; // KEY-HOLDER.md §5
+// Copied from KEY-HOLDER.md §5, the one source for the first issuer: check it there.
+const FIRST_ISSUER = 'bc1qc65dc34e2dregjugefw4xzw9n4jgqm38hcetjx';
 
 const issuers = resolveIssuers(FIRST_ISSUER, await read(ISSUER_TAG), blockHash);
 if (!issuers.ok) throw new Error(issuers.reason); // read again later

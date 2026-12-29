@@ -34,12 +34,17 @@ description: Verify the orangecheck docs (ochk.io/docs, Next.js Pages Router wit
 | kinds          | `yarn check:kinds`           | prose that names an artifact uses its Nostr kind from the registry page                                                                                                                                                                                    | passes                                                                           |
 | sample imports | `yarn check:sample-imports`  | every `@orangecheck/*` import in a sample is a published export (network)                                                                                                                                                                                  | passes                                                                           |
 | snippets       | `yarn check:snippets`        | every code block not marked `no-check` compiles against published packages (network, python3)                                                                                                                                                              | passes, 132 checked, 6 marked (2026-10-23)                                       |
-| spec mirrors   | `yarn check:spec-mirrors`    | each `src/pages/<verb>/spec.mdx` names its spec repo's newest released CHANGELOG heading, and each vector count on a verb's pages equals that release's tag (network)                                                                                      | 6 compared; attest has no spec page; not in CI yet, run before a push            |
+| spec mirrors   | `yarn check:spec-mirrors`    | each `src/pages/<verb>/spec.mdx` names its spec repo's newest released CHANGELOG heading, and each vector count on a verb's pages equals that release's tag (network)                                                                                      | 6 compared; attest has no spec page; runs after sample imports                   |
 | live links     | `yarn check:links`           | every concrete ochk.io URL a page hands a reader answers (network)                                                                                                                                                                                         | not in CI; run before a push                                                     |
 
-CI (free: the repo is public) runs type-check, format, lint, test, the four
-content checks and, in a second job, the build and csp, on every push. It also fails on an absolute home-directory path in any tracked file, so never
-write one here.
+CI (free: the repo is public) runs type-check, format, lint, test, the five
+content checks and, in a second job, the build and csp, on pull requests and in the merge queue. It also fails on an absolute home-directory path in any tracked file, so never
+write one here. The spec mirror check has no step of its own: `yarn check:sample-imports`
+runs it after itself (`postcheck:sample-imports`), so CI needs no workflow change for it.
+
+A new release in a spec repo's CHANGELOG fails the spec mirror check on every
+pull request and queue entry, the bot's TypeDoc syncs included, until that verb's
+`spec.mdx` names it. Refresh the mirror page first; that is what the check is for.
 
 Known pre-existing failures: none.
 

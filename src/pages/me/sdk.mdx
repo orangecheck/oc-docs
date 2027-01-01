@@ -1643,11 +1643,15 @@ uses the cached copy rather than rejecting every webhook.
 
 ## `oc.scope.*` · what people share with your app
 
-Signing in tells your app the account's `sub` and `did_oc`, and nothing about
-its email or Bitcoin address. Both ids are the same at every site, so sites that
-compare notes can match a user. Scope reads below carry a per-app subject
-instead. To read more (an email, a Bitcoin address, counts that tell people from
-bots) you ask, and the person decides.
+Signing in tells your app the account's `sub` and `did_oc`, and never its email
+or its own wallet's address. An account that started without a wallet also has
+an address made for it, which
+[a public record](/me/custody#your-accounts-own-key) lists beside its `did_oc`.
+A backed account also tells your app a rough amount and age for its coin. Both
+ids are the same at every site, so sites that compare notes can match a user.
+Scope reads below carry a per-app subject instead. To read more (an email, a
+Bitcoin address, counts that tell people from bots) you ask, and the person
+decides.
 
 ### `oc.scope.granted`
 

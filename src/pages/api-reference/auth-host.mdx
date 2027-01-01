@@ -98,11 +98,12 @@ consumer code never branches on how the user signed in.
 3. `GET /api/auth/providers` lists which providers are configured — this is what
    [`<OcSignIn>`](/sdk/auth-client/README) reads to render its provider buttons.
 
-A provider sign-in mints the same orangecheck-held account that email-OTP does —
-neither path gives the user a signing key of their own. Federation custody is
-the design for those accounts and is not live; see
-[federation custody](/me/federation). For layering orangecheck onto an
-integrator's _own_ OAuth instead, see [OC Connect](/connect).
+A provider sign-in mints the same account that email-OTP does. Either way the
+account gets its own Bitcoin address and key. orangecheck holds that key until
+the person takes it over with a passkey on ochk.app; see
+[your account's own key](/me/custody#your-accounts-own-key). For layering
+orangecheck onto an integrator's _own_ OAuth instead, see
+[OC Connect](/connect).
 
 ## Multi-account sign-in
 

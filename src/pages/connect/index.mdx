@@ -260,10 +260,12 @@ second from one server, which stays under 60 a minute. On `429 rate_limited`,
 wait a minute and go on from the same user. On `429 daily_limit`, stop and go on
 the next day: an app makes at most 1,000 new accounts in 24 hours.
 
-The provisioned account is **orangecheck-issued**: the user holds no signing key
-of their own on this path, so orangecheck holds the account and anything that
-accrues to it. Federation custody, then the user's own keys, is where that goes
-— it is the design and it is not live. The machine-readable state is
+The provisioned account is **orangecheck-issued**: orangecheck holds its key
+until the person claims it into an account of their own, which has its own key:
+their wallet's, or one they can take over on ochk.app. Anything the account
+earns is held by orangecheck before and after a claim. Federation custody, then
+the person's own keys, is the design for that, and it is not live. The
+machine-readable state is
 [`/api/federations`](https://me.ochk.io/api/federations); the long form is
 [federation custody](/me/federation). You now know "my user ↔ this orangecheck
 account" and can show it, or call other orangecheck APIs on their behalf.

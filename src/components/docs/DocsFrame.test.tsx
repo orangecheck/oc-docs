@@ -48,6 +48,7 @@ describe('the docs header', () => {
         const ways = links(html).filter((l) => l.includes('/signin'));
         // The bar's, and the phone menu's when it is drawn.
         expect(new Set(ways)).toEqual(new Set([`Sign in -> ${SIGN_IN}`]));
+        expect(links(html)).toContain('Docs -> https://docs.ochk.io/');
         // ochk.io's session never reaches the docs, so nothing here says who is signed in.
         expect(html).not.toMatch(/\sdata-oca-account=/);
         expect(html).not.toContain('Your account');

@@ -17,8 +17,8 @@ sites draw it in their own style, plus orangecheck's own button and the mark.
 - The plain-HTML recipe, and its CDN form: me-client pinned to an exact version on
   jsDelivr with Subresource Integrity hashes. `src/__tests__/sign-in-button-sri.test.ts`
   holds the version and hashes to the installed package's files.
-- Signing in from the page opens the real me.ochk.io window. The recipe below
-  replaces `window.open`, so it opens none.
+- The buttons are samples: a press opens no window and says where a real one is
+  (me-demo.ochk.io). The script below presses each.
 
 ## How to reach it
 
@@ -50,7 +50,7 @@ PASS  390 light ledger: as tall as the site's own button  (44, 44 vs 44)
 PASS  390 light ledger: the words on one line  (1 lines)
 PASS  390 light ledger: mono mark at 3:1 or more  (16.75:1, smallest step between faces 2.34)
 PASS  390 light ledger: the mark alone is named and at least 44px  (44x44 "Sign in with orangecheck")
-PASS  390 light ledger: Tab reaches it, Enter opens one sign-in window  (focused true, 1 window, aria-busy true)
+PASS  390 light ledger: Tab reaches it, Enter opens nothing and says where to try one  (focused true, 0 windows)
 ```
 
 Proves it when: every line is PASS in all four runs. Add `--shots <dir>` to keep a
@@ -60,7 +60,5 @@ picture of the three sites per run.
 
 - The sites follow the docs' theme, which follows the system: drive dark with the
   browser's colour scheme, not a class.
-- The button opens its window inside the click. A check that awaits before the
-  click, or clicks a button already busy, opens none.
 - The mark alone has no words, so find it by `data-label="none"`, and its name by
   `aria-label`.

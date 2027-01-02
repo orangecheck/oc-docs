@@ -2,7 +2,7 @@
 // three made-up sites each draw the orangecheck button in their own style. Checks
 // no sideways scroll, each button as tall as the site's own, words on one line,
 // the mono mark's contrast, and that Tab reaches each one and Enter or Space opens
-// one sign-in window. window.open is replaced in the page, so no window opens and
+// nothing: they are samples. window.open is replaced in the page, so no window opens and
 // nothing is sent.
 //
 //   node .claude/skills/verify/scripts/sign-in-button.mjs [--base https://docs.ochk.io] [--shots <dir>]
@@ -160,7 +160,7 @@ try {
                     .locator('[data-demo="hosts"]')
                     .screenshot({ path: `${SHOTS}/hosts-${width}-${scheme}.png` });
 
-            // Keyboard: from each site's own button, Tab reaches the orangecheck button; Enter (or Space) opens one window.
+            // Keyboard: from each site's own button, Tab reaches the orangecheck button; Enter (or Space) opens none.
             for (const [i, host] of HOSTS.entries()) {
                 const key = i % 2 ? 'Space' : 'Enter';
                 await page
@@ -178,12 +178,15 @@ try {
                 await page.waitForTimeout(100);
                 const after = await page.evaluate(() => ({
                     opens: window.__opens,
-                    busy: document.activeElement?.getAttribute('aria-busy'),
+                    note:
+                        document.activeElement
+                            ?.closest('[data-demo-host]')
+                            ?.querySelector('[role=status]')?.textContent ?? '',
                 }));
                 check(
-                    focused && after.opens - before === 1 && after.busy === 'true',
-                    `${tag} ${host}: Tab reaches it, ${key} opens one sign-in window`,
-                    `focused ${focused}, ${after.opens - before} window, aria-busy ${after.busy}`
+                    focused && after.opens === before && after.note.includes('me-demo.ochk.io'),
+                    `${tag} ${host}: Tab reaches it, ${key} opens nothing and says where to try one`,
+                    `focused ${focused}, ${after.opens - before} windows`
                 );
             }
             check(errors.length === 0, `${tag}: no page errors`, errors.join(' | '));

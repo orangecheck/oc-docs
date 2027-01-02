@@ -10,9 +10,10 @@ import {
     SkipLink,
 } from '@orangecheck/app-design/chrome';
 import { Breadcrumbs, DocsPager, PageFrame, TextLink } from '@orangecheck/app-design/components';
-import { OCHK_IO } from '@orangecheck/app-design/family';
+import { DOCS_HREF, OCHK_IO } from '@orangecheck/app-design/family';
 
 import { linkFrom } from '@/lib/homes.mjs';
+import { SITE_CONFIG } from '@/lib/site.config';
 
 import { DocsSearch } from '@/components/docs/DocsSearch';
 import { DOCS_NAV, findDocsPage, findSectionFor, prevNextFor } from '@/components/docs/nav';
@@ -78,6 +79,14 @@ const search = <DocsSearch />;
 /** The way in, to ochk.io's sign-in. Who is signed in is ochk.io's to know: its session never reaches the docs. */
 const signIn = { label: 'Sign in', href: `${OCHK_IO}/signin` };
 
+/** ochk.io's menu, with Docs at the address the docs have now. */
+const HEADER_NAV = DOCS_HEADER_NAV.map((n) =>
+    n.href === DOCS_HREF ? { ...n, href: `${SITE_CONFIG.siteUrl}/` } : n
+);
+const header = (
+    <SiteHeader home={OCHK_IO} family="docs" nav={HEADER_NAV} search={search} cta={signIn} />
+);
+
 /**
  * The docs in ochk.io's frame: its header with Docs marked, the sections on
  * the left, the page, what is on it on the right, ochk.io's footer. `bare`
@@ -100,13 +109,7 @@ export function DocsFrame({
         return (
             <div className="bg-background flex min-h-dvh flex-col">
                 <SkipLink />
-                <SiteHeader
-                    home={OCHK_IO}
-                    family="docs"
-                    nav={DOCS_HEADER_NAV}
-                    search={search}
-                    cta={signIn}
-                />
+                {header}
                 {/* The page's one framed column, as DocsShell draws for every other page. */}
                 <PageFrame id="main-content" className="flex-1">
                     {children}
@@ -123,8 +126,7 @@ export function DocsFrame({
             nav={navFrom(path)}
             current={path}
             navCurrent={navItemFor(path)}
-            search={search}
-            cta={signIn}
+            header={header}
             breadcrumbs={
                 crumbs ? (
                     <Breadcrumbs

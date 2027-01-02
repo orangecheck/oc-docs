@@ -772,7 +772,8 @@ signed by the auth host, ochk.io. Its claims are
 | `did_oc`                                                       | The person, `did:oc:` and 32 hex digits. Keep it beside your user row; it is the `user_address` you name when you fire an event.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `jti`                                                          | The token's own id.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | [`rh`](/sdk/auth-core/interfaces/SessionPayload#property-rh)   | The token's handle on your project's list of ended sessions, with `aud` as one string. Refuse a token without it: nothing could end its session. The SDKs refuse it from me-client 0.40 and `orangecheck` 3.0.                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `oc_bond`                                                      | Present only when the person backed their account with a coin: its floors and a nullifier, never the coin. See [require a backed account](/me/require-bond).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `oc_bond`                                                      | Present only when your app [asks for it](/me/require-bond#if-your-own-code-reads-backing) and the person backed their account with a coin: its floors and a nullifier, never the coin. See [require a backed account](/me/require-bond).                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `bond_asked`                                                   | `false` when your app didn't ask what backs an account, whether or not this one is backed. Absent otherwise.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 The token carries no email address and no name.
 
@@ -1647,11 +1648,11 @@ Signing in tells your app the account's `sub` and `did_oc`, and never its email
 or its own wallet's address. An account that started without a wallet also has
 an address made for it, which
 [a public record](/me/custody#your-accounts-own-key) lists beside its `did_oc`.
-A backed account also tells your app a rough amount and age for its coin. Both
-ids are the same at every site, so sites that compare notes can match a user.
-Scope reads below carry a per-app subject instead. To read more (an email, a
-Bitcoin address, counts that tell people from bots) you ask, and the person
-decides.
+If your app [asks](/me/require-bond#if-your-own-code-reads-backing), a backed
+account also tells it a rough amount and age for its coin. Both ids are the same
+at every site, so sites that compare notes can match a user. Scope reads below
+carry a per-app subject instead. To read more (an email, a Bitcoin address,
+counts that tell people from bots) you ask, and the person decides.
 
 ### `oc.scope.granted`
 
@@ -1756,8 +1757,8 @@ for it still works and adds nothing to `scopes`.
 
 Don't gate on `attest_tier` to keep bots out. It is deprecated, and `bonded`
 only ever meant one signature over an address, with no amount behind it. To let
-in only accounts backed by bitcoin, read the token's `oc_bond` claim: see
-[Who can sign in](/me/require-bond).
+in only accounts backed by bitcoin, set a floor in your project, or ask for the
+token's `oc_bond` claim and read it: see [Who can sign in](/me/require-bond).
 
 ### Migration from `user_address` (≤ 0.9.0)
 

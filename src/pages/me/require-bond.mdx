@@ -34,6 +34,23 @@ in it (`maxAgeSecs`, below, is set only in code). Read any other key as unknown
 and ignore it. The wrappers read it for you; read it yourself only where no
 wrapper runs.
 
+### If your own code reads backing
+
+ochk.io puts `oc_bond` in a token only for an app that asked. Setting a floor
+asks. If you set none there and check backing yourself, with `requireBond`,
+`bondMeets`, `readBondClaim` or the nullifier, turn on **My own code reads
+backing** in the same tab. Without it, every account reads as not backed.
+
+- Your project's domain must be verified. A page on `localhost` always counts as
+  asking, and so does a test project's development origin.
+- An app that didn't ask gets `bond_asked: false`, whether or not the account is
+  backed, so it says nothing about the person. If ochk.io can't tell in time
+  whether you asked, the token carries neither claim.
+- Ask before you start to check. A token made before you asked carries no
+  `oc_bond`, for up to 30 days, so someone backed is refused until they sign in
+  again. If a token has `bond_asked: false`, ask them to sign in again rather
+  than to back their account.
+
 ## 2. Enforce it on your server
 
 ```ts

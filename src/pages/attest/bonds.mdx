@@ -72,6 +72,10 @@ live, so two accounts never present the same coin at once.
 
 ## What an app sees
 
+Only an app that asks gets this. It asks by
+[setting who can sign in](/me/require-bond), or by turning on **My own code
+reads backing** in its project.
+
 ```json
 "oc_bond": {
   "v": 1,
@@ -117,7 +121,8 @@ stays in the holder's wallet, and abuse costs time.
 | Who                    | Learns                                                    |
 | ---------------------- | --------------------------------------------------------- |
 | The registry (ochk.io) | the address, coin, amount and age; it holds the key       |
-| An app                 | floors, when the coin was last checked, its own nullifier |
+| An app that asks       | floors, when the coin was last checked, its own nullifier |
+| Any other app          | nothing                                                   |
 | The chain              | nothing; the signature is never published                 |
 
 Back with a coin at an address you use for nothing else. A zero-knowledge method

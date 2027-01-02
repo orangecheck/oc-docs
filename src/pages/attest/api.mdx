@@ -228,6 +228,11 @@ Verify a signed response.
 Response: `{ ok: true, address: "bc1q..." }` on success,
 `{ ok: false, reason: "invalid_challenge" }` otherwise.
 
+A signature that verifies is still refused, with `reason: "key_held"`, when the
+address's public key-holder records say orangecheck holds its key or retired it.
+When those records can't be read just then, the wallet passes and the answer
+adds `key_holder: "unread"`: ask again later if that matters to your site.
+
 The public primitive is deliberately generic — no session cookies, no account
 side effects. The caller is responsible for nonce replay prevention. If you want
 the session-aware variant, see

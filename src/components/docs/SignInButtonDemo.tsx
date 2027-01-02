@@ -1,8 +1,8 @@
-import type { OcPopupOutcome } from '@orangecheck/me-client/react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 
+import { TextLink } from '@orangecheck/app-design/components';
 import { OrangecheckMark } from '@orangecheck/mark/react';
-import { OUTCOME_COPY, SignInWithOrangecheck } from '@orangecheck/me-client/react';
+import { SignInWithOrangecheck } from '@orangecheck/me-client/react';
 import { useState } from 'react';
 
 /*
@@ -10,8 +10,7 @@ import { useState } from 'react';
  * orangecheck button takes the same class as the site's own button and draws
  * nothing of its own: font, colour, radius, height, hover and focus are the
  * site's. Each shows it with words and as the mark alone (the site's icon
- * button: no padding, a 44px square). Signing in here opens the real
- * orangecheck window.
+ * button: no padding, a 44px square). They are samples and open nothing.
  */
 const HOST_CSS = `
 [data-demo-host] { border-radius: 14px; padding: 20px; }
@@ -55,17 +54,28 @@ const HOST_CSS = `
 }
 `;
 
-function useOutcome() {
-    const [note, setNote] = useState('');
-    return {
-        note,
-        onSignedIn: ({ account }: { account: { did_oc?: string } }) =>
-            setNote(`Signed in as ${account.did_oc ?? 'an orangecheck account'}.`),
-        onOutcome: (o: OcPopupOutcome) => {
-            if (o.status === 'blocked' || o.status === 'closed' || o.status === 'failed')
-                setNote(OUTCOME_COPY[o.status]);
-        },
+/** The button asks for one; a sample never gets that far. */
+const nobody = () => {};
+
+/**
+ * These are samples: orangecheck signs nobody in to the docs. The click is stopped on its way to the
+ * button, so no window opens, and the line under it says where a real one is.
+ */
+function useSample() {
+    const [pressed, setPressed] = useState(false);
+    const note: ReactNode = pressed ? (
+        <>
+            A sample, so nothing opens. Sign in with a real one at{' '}
+            <TextLink href="https://me-demo.ochk.io">me-demo.ochk.io</TextLink>.
+        </>
+    ) : null;
+    const onClickCapture = (e: MouseEvent) => {
+        if (!(e.target as Element).closest('button')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        setPressed(true);
     };
+    return { note, onClickCapture };
 }
 
 function Host({
@@ -81,26 +91,20 @@ function Host({
     ownClass: string;
     mark?: 'mono' | 'tile';
 }) {
-    const { note, onSignedIn, onOutcome } = useOutcome();
+    const { note, onClickCapture } = useSample();
     return (
         <section data-demo-host={id} aria-label={`${name}, a made-up site`}>
             <span className="demo-name">{name}</span>
-            <div className="demo-row">
+            <div className="demo-row" onClickCapture={onClickCapture}>
                 <button type="button" className={ownClass}>
                     {own}
                 </button>
+                <SignInWithOrangecheck onSignedIn={nobody} className="host-btn" mark={mark} />
                 <SignInWithOrangecheck
-                    className="host-btn"
-                    mark={mark}
-                    onSignedIn={onSignedIn}
-                    onOutcome={onOutcome}
-                />
-                <SignInWithOrangecheck
+                    onSignedIn={nobody}
                     className="host-btn host-icon"
                     label={false}
                     mark={mark}
-                    onSignedIn={onSignedIn}
-                    onOutcome={onOutcome}
                 />
             </div>
             <p className="demo-note" role="status">
@@ -130,20 +134,15 @@ export function SignInButtonHosts() {
 
 /** orangecheck's own button, as drawn and themed. */
 export function SignInButtonBrand() {
-    const plain = useOutcome();
-    const themed = useOutcome();
+    const { note, onClickCapture } = useSample();
     return (
         // Below 360px the wider button (290px) would pass the 286px column, so both take less padding.
         <div
             data-demo="brand"
+            onClickCapture={onClickCapture}
             className="not-prose my-6 flex flex-wrap items-center gap-4 max-[22.5rem]:[--oc-button-pad:0.75em]"
         >
-            <SignInWithOrangecheck
-                appearance="brand"
-                mark="brand"
-                onSignedIn={plain.onSignedIn}
-                onOutcome={plain.onOutcome}
-            />
+            <SignInWithOrangecheck onSignedIn={nobody} appearance="brand" mark="brand" />
             <span
                 style={
                     {
@@ -155,15 +154,14 @@ export function SignInButtonBrand() {
                 }
             >
                 <SignInWithOrangecheck
+                    onSignedIn={nobody}
                     appearance="brand"
                     mark="brand"
                     label="Continue with orangecheck"
-                    onSignedIn={themed.onSignedIn}
-                    onOutcome={themed.onOutcome}
                 />
             </span>
             <p className="m-0 text-sm" role="status">
-                {plain.note || themed.note}
+                {note}
             </p>
         </div>
     );

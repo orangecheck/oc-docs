@@ -519,7 +519,7 @@ export const DOCS_NAV: DocsSection[] = [
     {
         slug: 'me',
         label: 'ochk.app',
-        blurb: 'One account, with Bitcoin behind it. Free sign-in for apps; paying users in sats is optional.',
+        blurb: 'Sign in with Bitcoin, for everyone. Free for apps; asking for backing and paying users are optional.',
         items: [
             {
                 href: '/me',

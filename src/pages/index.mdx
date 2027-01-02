@@ -1,15 +1,17 @@
 export const metadata = {
     title: 'orangecheck documentation',
     description:
-        'orangecheck is one account, with Bitcoin behind it. Underneath are six open protocols (Attest, Lock, Stamp, Vote, Agent, Pledge). Docs for signing people in with the account, its developer API, the protocols and the charter.',
+        'orangecheck is sign-in with Bitcoin, for everyone. Underneath are six open protocols (Attest, Lock, Stamp, Vote, Agent, Pledge). Docs for signing people in, its developer API, the protocols and the charter.',
 };
 
 # Overview
 
-**orangecheck is one account, with Bitcoin behind it**
-([ochk.app](https://ochk.app)). Underneath are six open protocols.
+**orangecheck is sign-in with Bitcoin, for everyone**
+([ochk.app](https://ochk.app)). People use the Bitcoin address they have, or
+sign in with email, Google or GitHub and get one they can make their own.
+Underneath are six open protocols.
 
-Building an app? [Sign people in](/me/quickstart) with the account: it is free,
+Building an app? [Sign people in](/me/quickstart) with one button: it is free,
 and paying your users is optional. Working with the protocols? They share one
 canonical message format, one BIP-322 signing primitive and one set of Nostr
 conventions. Learn that layer once; each protocol adds a small layer on top.
@@ -74,12 +76,12 @@ show a protocol doing real work. They use the same envelopes, the same BIP-322
 signing and the same anchor pipeline: consumers of the protocols, not extensions
 to them.
 
-| App                      | What it is                                                                                                                                                       |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **[ochk.app](/me)**      | Where people sign in and manage their account. Apps that choose to pay their users pay them in sats. orangecheck holds earned sats while payouts are in testing. |
-| **[OC Vault](/vault)**   | A password manager. Your entries and the keys that open them reach orangecheck only encrypted.                                                                   |
-| **[OC Chat](/chat)**     | End-to-end-encrypted messaging where your Bitcoin address or your orangecheck sign-in is the inbox. No phone number.                                             |
-| **[OC Cosign](/cosign)** | Get behind a builder: join as a co-founder, or back them with sats that settle peer-to-peer.                                                                     |
+| App                      | What it is                                                                                                                                                                    |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **[ochk.app](/me)**      | Where people sign in, make their Bitcoin address their own, and see the apps they use. Some apps choose to pay in sats; orangecheck holds those while payouts are in testing. |
+| **[OC Vault](/vault)**   | A password manager. Your entries and the keys that open them reach orangecheck only encrypted.                                                                                |
+| **[OC Chat](/chat)**     | End-to-end-encrypted messaging where your Bitcoin address or your orangecheck sign-in is the inbox. No phone number.                                                          |
+| **[OC Cosign](/cosign)** | Get behind a builder: join as a co-founder, or back them with sats that settle peer-to-peer.                                                                                  |
 
 Each of them operates under the [charter](/charter) — eight commitments that
 bind every orangecheck surface (no token, custody you can move out of, the

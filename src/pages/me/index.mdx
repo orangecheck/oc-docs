@@ -1,19 +1,25 @@
 export const metadata = {
     title: 'ochk.app',
     description:
-        'One account, with Bitcoin behind it. People sign in the way they already do and can back their account with bitcoin they already hold, which stays in their wallet; apps that choose to pay their users pay them in sats. The product is ochk.app; me.ochk.io is the API host.',
+        'Sign in with Bitcoin, for everyone. People use the Bitcoin address they have, or sign in with email, Google or GitHub and get one they can make their own. Backing an account and paying users are optional. The product is ochk.app; me.ochk.io is the API host.',
 };
 
 # ochk.app
 
-**One account, with Bitcoin behind it.** People sign in the way they already do
-(email, Google, GitHub or a Bitcoin wallet) and use the same account in every
-app that uses orangecheck. The product lives at [ochk.app](https://ochk.app).
-The API, the sign-in popup and the SDK talk to **me.ochk.io**, the API host.
+**Sign in with Bitcoin, for everyone.** Someone with a Bitcoin address signs one
+message with their wallet. Everyone else signs in with email, Google or GitHub,
+and their account comes with a Bitcoin address. Both use the same button, and
+the same account in every app that uses orangecheck. The product lives at
+[ochk.app](https://ochk.app). The API, the sign-in popup and the SDK talk to
+**me.ochk.io**, the API host.
 
-| Sign in                   | Back it                                                                                                                                                            | Get paid                                                      | Own it                                                                                                      |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Live. Free for every app. | Live. Bitcoin the owner already holds backs the account, in one coin of at least the amount an app sets (say, 100,000 sats held 30 days), and stays in the wallet. | Optional for apps, in testing. Each paid event has a receipt. | Your account's own key: live, taken over with a passkey. Earned sats: not open yet, orangecheck holds them. |
+| Step              | What it is                                                                                                                                                                                                             | Today                                      |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Sign in           | With a wallet, email, Google or GitHub.                                                                                                                                                                                | Live. Free for every app.                  |
+| Make it yours     | orangecheck holds the key of an address it made until the person wants it. They [take it over with a passkey](/me/custody#your-accounts-own-key), and orangecheck deletes the copy it could use. No bitcoin is needed. | Live, a few an hour while it is new.       |
+| Use it everywhere | An app gets the account id, and how and when the person signed in. The person sees which apps they use and what each can see.                                                                                          | Live.                                      |
+| Show you're real  | Optional. Bitcoin the owner already holds [backs the account](/me/require-bond), in one coin of at least the amount an app sets (say, 100,000 sats held 30 days), and stays in the wallet.                             | Live.                                      |
+| Get paid          | Optional, and the app's choice. Each paid event has a receipt.                                                                                                                                                         | In testing. orangecheck holds earned sats. |
 
 **For apps**, sign-in is free and stands on its own. An app can let in every
 account, or only accounts **backed by bitcoin**, so bots and farms cost
@@ -30,7 +36,7 @@ testing. A federation is next, then keys the person holds. The live state is at
 
 | For…               | Start here                                                                                                                                                   |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **People**         | Sign in at [ochk.app](https://ochk.app/signin) with email, Google, GitHub or a Bitcoin wallet.                                                               |
+| **People**         | Sign in at [ochk.app](https://ochk.app/signin) with a Bitcoin wallet, email, Google or GitHub.                                                               |
 | **Developers**     | The [Quickstart](/me/quickstart): sign-in first, then paying your users if you want it. Create your project at [ochk.app](https://ochk.app/me/projects/new). |
 | **SDK reference**  | [`@orangecheck/me-client`](/me/sdk): `signInWithOc`, `withOcAuth`, `oc.event`, `oc.webhook`, `oc.config`.                                                    |
 | **The words**      | The [glossary](/me/glossary): account, backing, receipt, balance, release schedule, and what each is called in the API.                                      |

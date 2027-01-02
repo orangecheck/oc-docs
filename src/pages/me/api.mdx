@@ -492,7 +492,10 @@ A live project can say where someone stands on its site: `good`, `caution` or
 `block`. The statement is yours, not orangecheck's. Your server signs it with
 your project's Ed25519 key, and me.ochk.io checks that signature, records the
 statement, anchors it and serves it, but never signs it. Anyone can check it
-offline against the key that signed it.
+offline against the key that signed it. Another app asking about the person
+learns of a good statement until they choose which to share, and after that only
+if they chose it. It learns of a caution only if they chose it, and never of a
+block.
 
 It needs no user session: your project's two signatures are what authenticate
 it. You can attest only someone who has granted your project a scope, and only

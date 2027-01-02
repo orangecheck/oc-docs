@@ -1745,6 +1745,10 @@ with `GET /api/envelope/<id>?format=wrapped` and check its signature (see
 [ochk.app/me/apps](https://ochk.app/me/apps). A value that can't be read at that
 moment is left out, so a missing one means unknown, not none.
 
+Both hold only statements the person shows. Until they pick, that is every good
+one. A caution reaches your app only if the person ticks it, so a caution count
+of 0 doesn't say there are none.
+
 `display_name` shares nothing, and the sign-in gives you no name either: the
 token names the person by `did_oc` alone. ochk.app no longer offers it. Asking
 for it still works and adds nothing to `scopes`.

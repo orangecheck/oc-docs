@@ -1,11 +1,11 @@
 /**
- * Which site each docs page lives on. One build serves ochk.io/docs and, from release 2 of task
- * 534, ochk.app/docs: every page has one home, and the other site links to it by its full address.
+ * Which site each docs page lives on. One build serves docs.ochk.io and, from release 2 of task
+ * 534, docs.ochk.app: every page has one home, and the other site links to it by its full address.
  * A click inside the docs never asks the server, so no redirect would correct a link made wrong.
  * The app, the sitemap and the redirects all read this file.
  */
 
-export const HOMES = { io: 'https://ochk.io/docs', app: 'https://ochk.app/docs' };
+export const HOMES = { io: 'https://docs.ochk.io', app: 'https://docs.ochk.app' };
 
 /** The sections that live on ochk.app, each with every page under it. None yet: every page is ochk.io's. */
 export const APP_SECTIONS = /** @type {string[]} */ ([]);
@@ -13,7 +13,7 @@ export const APP_SECTIONS = /** @type {string[]} */ ([]);
 const pathOf = (/** @type {string} */ href) => href.split(/[?#]/)[0].replace(/\/$/, '') || '/';
 
 /**
- * @param {string} route a docs route, without /docs: '/', '/me/quickstart'
+ * @param {string} route a docs route: '/', '/me/quickstart'
  * @returns {'io' | 'app'}
  */
 export function homeOf(route, sections = APP_SECTIONS) {
@@ -25,7 +25,7 @@ export function homeOf(route, sections = APP_SECTIONS) {
 export function addressOf(href, sections = APP_SECTIONS) {
     const rest = href.slice(href.split(/[?#]/)[0].length);
     const path = pathOf(href);
-    return `${HOMES[homeOf(path, sections)]}${path === '/' ? '' : path}${rest}`;
+    return `${HOMES[homeOf(path, sections)]}${path}${rest}`;
 }
 
 /**

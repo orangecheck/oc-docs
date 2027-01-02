@@ -11,7 +11,6 @@ import {
 } from '@orangecheck/app-design/chrome';
 import { Breadcrumbs, DocsPager, PageFrame, TextLink } from '@orangecheck/app-design/components';
 import { OCHK_IO } from '@orangecheck/app-design/family';
-import { SessionAccount } from '@orangecheck/app-design/session';
 
 import { linkFrom } from '@/lib/homes.mjs';
 
@@ -76,8 +75,8 @@ function pagerFor(path: string): { prev?: PagerLink; next?: PagerLink } {
 
 const search = <DocsSearch />;
 
-/** The one account control: the way in, to ochk.io's sign-in and back to this page, or the account menu. */
-const account = <SessionAccount />;
+/** The way in, to ochk.io's sign-in. Who is signed in is ochk.io's to know: its session never reaches the docs. */
+const signIn = { label: 'Sign in', href: `${OCHK_IO}/signin` };
 
 /**
  * The docs in ochk.io's frame: its header with Docs marked, the sections on
@@ -106,7 +105,7 @@ export function DocsFrame({
                     family="docs"
                     nav={DOCS_HEADER_NAV}
                     search={search}
-                    account={account}
+                    cta={signIn}
                 />
                 {/* The page's one framed column, as DocsShell draws for every other page. */}
                 <PageFrame id="main-content" className="flex-1">
@@ -125,7 +124,7 @@ export function DocsFrame({
             current={path}
             navCurrent={navItemFor(path)}
             search={search}
-            account={account}
+            cta={signIn}
             breadcrumbs={
                 crumbs ? (
                     <Breadcrumbs

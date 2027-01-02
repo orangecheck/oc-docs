@@ -7,7 +7,7 @@ recipe covers an id that no longer exists.
 
 ## Preconditions
 
-- **Base URL:** `B=https://ochk.io/docs`, or `http://localhost:$PORT/docs` for a
+- **Base URL:** `B=https://docs.ochk.io`, or `http://localhost:$PORT` for a
   local build (see `../SKILL.md`).
 - **Nothing to sign in to:** the docs are public and read-only. No form, wallet or
   account.
@@ -16,9 +16,9 @@ recipe covers an id that no longer exists.
 
 ## Proof rules
 
-- Drive the URL a reader uses, under `/docs`. A page that answers only without the
+- Drive the URL a reader uses, on docs.ochk.io. A page that answers only without the
   prefix is broken.
-- A recipe lists every entry point (the page, its old docs.ochk.io address, a moved
+- A recipe lists every entry point (the page, its old ochk.io/docs address, a moved
   path). Proving one does not prove the others.
 - A changed page is proven by its live text, not by a 200: a stale deploy answers
   200 too.

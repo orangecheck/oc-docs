@@ -6,7 +6,7 @@
 //     always-today lastmod gets the whole site's freshness signal discounted.
 //     We derive it from the git commit that last touched each page's source,
 //     and OMIT lastmod when git can't tell us (omit > a fabricated date).
-//   - same-host URLs only. No cross-domain <loc> (docs lives at ochk.io/docs).
+//   - same-host URLs only. No cross-domain <loc> (each docs page's own site, src/lib/homes.mjs).
 //
 // Routes are auto-enumerated from src/pages (scripts/page-routes.mjs, which
 // llms.txt reads too) so the sitemap can never drift out
@@ -26,7 +26,7 @@ import { addressOf, homeOf, HOMES } from '../src/lib/homes.mjs';
 import { listPages } from './page-routes.mjs';
 
 // ── Per-site config (the ONLY part that differs across the family) ──────────
-const SITE_URL = HOMES.io; // basePath site: the root is /docs, no slash
+const SITE_URL = HOMES.io;
 const EXCLUDE = []; // docs is fully public; only 404 (excluded by name) is noindexed
 // ───────────────────────────────────────────────────────────────────────────
 

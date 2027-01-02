@@ -31,7 +31,6 @@ async function answer(url: string) {
         },
         end: () => res,
     } as unknown as NextApiResponse;
-    // Next takes the /docs basePath off req.url before the route sees it.
     await ogHandler({ url } as NextApiRequest, res);
     return out;
 }
@@ -46,10 +45,10 @@ const DAY = 'public, max-age=86400, s-maxage=86400';
  * the card it then draws (app-design 2.19.0's 8:5 check, 2026-11-20).
  */
 const DRAWN: Record<string, string> = {
-    '/api/og': '8a2b4c7a754563cdea74fcf80d41210eae3b68c468b7f6b835e0074354d607a5',
-    '/api/og?page=%2Fattest': 'a881c6156507f5d92080e56f93ab096528770d5906861a765fed18bdbb355762',
+    '/api/og': 'c0a09021b31d9848bf58bf4be2715bc2c7e47d19796e1aee4c9b1bae53705d63',
+    '/api/og?page=%2Fattest': '4fc1054dc541dc1fafffedfaea4105260d803799649c3df33c0779bb73994a90',
     '/api/og?page=%2Fpledge%2Fcomposition':
-        'b306432500c927ab5963070a6892433b867d7410d6c7a49e0dcf2081f54fdcf8',
+        '99b4c0f7fa15f50573be5c3fc3ca86bb0ba6bde59f295404568fe0a11ab9469e',
 };
 
 const pages = Object.keys(sources).filter((p) => !['/', '/404', '/500'].includes(p));
@@ -66,7 +65,7 @@ describe('docs share cards', () => {
             canonical: '/pledge/composition',
         });
         expect(meta.openGraph.images[0]!.url).toBe(
-            'https://ochk.io/docs/api/og?page=%2Fpledge%2Fcomposition'
+            'https://docs.ochk.io/api/og?page=%2Fpledge%2Fcomposition'
         );
     });
 
@@ -75,7 +74,7 @@ describe('docs share cards', () => {
             expect(docsCard(p)).toBeNull();
         expect(
             generateMetaTags({ title: 'Not found', canonical: null }).openGraph.images[0]!.url
-        ).toBe('https://ochk.io/docs/api/og');
+        ).toBe('https://docs.ochk.io/api/og');
     });
 
     it('draws a card at its one URL, kept a day, as it drew it before', async () => {
@@ -89,13 +88,13 @@ describe('docs share cards', () => {
     it('sends any other query to the one URL of the card it can have, under /docs, kept a day', async () => {
         // A request's own text never reaches a card, and a 308 never leaves the docs for ochk.io's own card.
         for (const [asked, to] of [
-            ['/api/og?title=Send%20bitcoin%20here%20%C2%B7%20Urgent', '/docs/api/og'],
-            ['/api/og?page=__proto__', '/docs/api/og'],
-            ['/api/og?page=%2FSend-bitcoin-here', '/docs/api/og'],
-            ['/api/og?page=%2F', '/docs/api/og'],
+            ['/api/og?title=Send%20bitcoin%20here%20%C2%B7%20Urgent', '/api/og'],
+            ['/api/og?page=__proto__', '/api/og'],
+            ['/api/og?page=%2FSend-bitcoin-here', '/api/og'],
+            ['/api/og?page=%2F', '/api/og'],
             [
                 '/api/og?page=%2Fpledge%2Fcomposition&title=x',
-                '/docs/api/og?page=%2Fpledge%2Fcomposition',
+                '/api/og?page=%2Fpledge%2Fcomposition',
             ],
         ]) {
             const a = await answer(asked!);

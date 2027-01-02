@@ -26,10 +26,10 @@ two charters.
 
 ## How to reach it
 
-- `https://ochk.io/docs/me`, `/docs/vault`, `/docs/cosign`, `/docs/connect`
-- `https://ochk.io/docs/federation/oc-me-v1`, and its old address
+- `https://docs.ochk.io/me`, `/docs/vault`, `/docs/cosign`, `/docs/connect`
+- `https://docs.ochk.io/federation/oc-me-v1`, and its old address
   `https://docs.ochk.io/federation/oc-me-v1` (308)
-- `https://ochk.io/docs/charter`
+- `https://docs.ochk.io/charter`
 
 ## How to check it
 
@@ -38,12 +38,12 @@ Static: `yarn check:internal-links`, `yarn check:sample-imports`, `yarn check:sn
 Runtime:
 
 ```sh
-B=https://ochk.io/docs
+B=https://docs.ochk.io
 for p in me me/quickstart me/sdk me/operator/charter me/operator/test-stack vault cosign cosign/proofs connect federation/oc-me-v1 charter; do
   printf '%-22s ' $p; curl -s -o /dev/null -w '%{http_code}\n' "$B/$p"
 done                                                                    # every one 200
 curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' https://docs.ochk.io/federation/oc-me-v1
-# 308 https://ochk.io/docs/federation/oc-me-v1
+# 308 https://docs.ochk.io/federation/oc-me-v1
 curl -s "$B/vault/protocol" | grep -oE 'id="(signed-lock-export|the-bitcoin-device-tier)"'
 # id="signed-lock-export" and id="the-bitcoin-device-tier"
 curl -s "$B/me/operator/test-stack" | grep -oE 'Operator Test Stack|https://mutinynet.com/api|https://oc-me-test.vercel.app/api/operator/attestation|OC_PORTAL_BASE' | sort -u

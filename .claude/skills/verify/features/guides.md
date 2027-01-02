@@ -18,7 +18,7 @@ OC Pledge, and OC Chat (a mode of OC Lock).
 
 ## How to reach it
 
-- `https://ochk.io/docs/<verb>` and `https://ochk.io/docs/<verb>/<page>`
+- `https://docs.ochk.io/<verb>` and `https://docs.ochk.io/<verb>/<page>`
 - The sidebar, the search, and links from ochk.io's protocol pages.
 - `https://docs.ochk.io/<verb>/<page>` redirects here (see site.md).
 
@@ -30,7 +30,7 @@ Static: `yarn check:internal-links`, `yarn check:kinds`, `yarn check:sample-impo
 Runtime:
 
 ```sh
-B=https://ochk.io/docs
+B=https://docs.ochk.io
 for p in attest lock vote stamp agent pledge chat lock/spec stamp/ots-anchor; do
   printf '%-18s ' $p; curl -s -o /dev/null -w '%{http_code}\n' "$B/$p"
 done                                                                         # every one 200

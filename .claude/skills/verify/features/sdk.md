@@ -15,7 +15,7 @@ The TypeDoc reference for every `@orangecheck/*` package, under `/sdk`.
 
 ## How to reach it
 
-- `https://ochk.io/docs/sdk`, `https://ochk.io/docs/sdk/<package>/README`
+- `https://docs.ochk.io/sdk`, `https://docs.ochk.io/sdk/<package>/README`
 - `/docs/sdk/<package>` redirects to its README (see site.md); npm READMEs link that
   form.
 - The search lists symbols by name: "verify" finds `Function: verify()`.
@@ -28,7 +28,7 @@ Static: `yarn build` compiles every page through `src/lib/rehype-typedoc.mjs`.
 Runtime:
 
 ```sh
-B=https://ochk.io/docs
+B=https://docs.ochk.io
 curl -s -o /dev/null -w '%{http_code}\n' "$B/sdk"                                  # 200
 curl -s -o /dev/null -w '%{http_code}\n' "$B/sdk/lock-core/README"                 # 200
 curl -s -o /dev/null -w '%{http_code}\n' "$B/sdk/agent-core/functions/verifyAction" # 200

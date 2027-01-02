@@ -5,7 +5,7 @@
 // one sign-in window. window.open is replaced in the page, so no window opens and
 // nothing is sent.
 //
-//   node .claude/skills/verify/scripts/sign-in-button.mjs [--base https://ochk.io/docs] [--shots <dir>]
+//   node .claude/skills/verify/scripts/sign-in-button.mjs [--base https://docs.ochk.io] [--shots <dir>]
 //
 // One PASS or FAIL line per check; exit 1 on any FAIL. Playwright comes from
 // PLAYWRIGHT_MODULE (a path to playwright's index.mjs) or a resolvable `playwright`.
@@ -15,7 +15,7 @@ const opt = (name, fallback) => {
     const i = args.indexOf(`--${name}`);
     return i > -1 ? args[i + 1] : fallback;
 };
-const BASE = opt('base', 'https://ochk.io/docs').replace(/\/$/, '');
+const BASE = opt('base', 'https://docs.ochk.io').replace(/\/$/, '');
 const SHOTS = opt('shots', '');
 
 let pw;

@@ -1,7 +1,5 @@
 import type { SearchGroup, SearchResult } from '@orangecheck/app-design/components';
 
-import { SITE_CONFIG } from '@/lib/site.config';
-
 import { DOCS_NAV, findDocsPage, findSectionFor } from '@/components/docs/nav';
 
 /*
@@ -50,7 +48,7 @@ function groupOf(route: string): string {
 }
 
 function load(): Promise<Entry[]> {
-    loading ??= fetch(`${SITE_CONFIG.basePath}/search-index.json`)
+    loading ??= fetch('/search-index.json')
         .then((r) => {
             if (!r.ok) throw new Error(`search index ${r.status}`);
             return r.json() as Promise<{ pages: Page[] }>;
@@ -196,7 +194,7 @@ export async function searchDocs(query: string, signal?: AbortSignal): Promise<S
         const src = section ?? entry.sections[0];
         const result: SearchResult = {
             id: entry.route + (deep ? `#${deep.id}` : ''),
-            href: `${SITE_CONFIG.basePath}${entry.route === '/' ? '' : entry.route}${deep ? `#${deep.id}` : ''}`,
+            href: `${entry.route}${deep ? `#${deep.id}` : ''}`,
             title: entry.title,
             section: deep ? deep.heading : undefined,
             excerptHtml: src
@@ -212,10 +210,4 @@ export async function searchDocs(query: string, signal?: AbortSignal): Promise<S
         groups.set(entry.group, list);
     }
     return [...groups].map(([label, results]) => ({ label, results }));
-}
-
-/** The address a result opens, without the base path the router adds. */
-export function routeOf(href: string): string {
-    const base = SITE_CONFIG.basePath;
-    return href.startsWith(base) ? href.slice(base.length) || '/' : href;
 }

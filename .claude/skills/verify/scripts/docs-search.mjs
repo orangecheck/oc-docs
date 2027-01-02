@@ -2,7 +2,7 @@
 // types a query, and opens the first result. Read-only: the page fetches its own
 // search index and nothing else is sent.
 //
-//   node .claude/skills/verify/scripts/docs-search.mjs [--base https://ochk.io/docs] [--q "device revocation"] [--expect /lock/]
+//   node .claude/skills/verify/scripts/docs-search.mjs [--base https://docs.ochk.io] [--q "device revocation"] [--expect /lock/]
 //
 // One PASS or FAIL line per check; exit 1 on any FAIL. Playwright comes from
 // PLAYWRIGHT_MODULE (a path to playwright's index.mjs) or a resolvable `playwright`.
@@ -12,7 +12,7 @@ const opt = (name, fallback) => {
     const i = args.indexOf(`--${name}`);
     return i > -1 ? args[i + 1] : fallback;
 };
-const BASE = opt('base', 'https://ochk.io/docs').replace(/\/$/, '');
+const BASE = opt('base', 'https://docs.ochk.io').replace(/\/$/, '');
 const Q = opt('q', 'device revocation');
 const EXPECT = opt('expect', '/lock/');
 

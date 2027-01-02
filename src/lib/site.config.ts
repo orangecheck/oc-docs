@@ -3,9 +3,8 @@
  * where its source lives. Edit here once and every surface follows.
  */
 export const SITE_CONFIG = {
-    hostname: 'ochk.io',
-    // Served at ochk.io/docs: ochk.io rewrites /docs/* to this deployment.
-    basePath: '/docs',
-    siteUrl: 'https://ochk.io/docs',
+    // Answered by ochk.io's project (oc-www src/lib/docs-host.ts), which reads this deployment for it.
+    hostname: 'docs.ochk.io',
+    siteUrl: 'https://docs.ochk.io',
     github: 'orangecheck/oc-docs',
 } as const;

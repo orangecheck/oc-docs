@@ -4,11 +4,6 @@ import { FamilyAnalytics } from '@orangecheck/site-kit/analytics';
 import { Head, Html, Main, NextScript } from 'next/document';
 
 import { ANALYTICS } from '@/lib/inline-scripts';
-import { SITE_CONFIG } from '@/lib/site.config';
-
-// Raw paths in this file do not get basePath, so it is added by hand on the
-// favicons. Analytics post to the first-party proxy under it (ANALYTICS).
-const BASE = SITE_CONFIG.basePath;
 
 export default function Document() {
     return (
@@ -17,31 +12,31 @@ export default function Document() {
         <Html lang="en" data-oc-app="ochk" suppressHydrationWarning>
             <Head>
                 {/* Inter, and the code face every docs page opens on, requested before
-                    the stylesheet names them; base path and all. */}
+                    the stylesheet names them. */}
                 <FontPreloads mono />
                 {/* Favicons · the orangecheck mark's tile, as on ochk.io, from
                     @orangecheck/mark (assets/favicon/*, copied into public/favicons/).
-                    /docs/favicons/* is cached as immutable, so a new set bumps ?v=. */}
-                <link rel="icon" type="image/svg+xml" href={`${BASE}/favicons/favicon.svg?v=3`} />
-                <link rel="icon" type="image/x-icon" href={`${BASE}/favicons/favicon.ico?v=3`} />
+                    /favicons/* is cached as immutable, so a new set bumps ?v=. */}
+                <link rel="icon" type="image/svg+xml" href="/favicons/favicon.svg?v=3" />
+                <link rel="icon" type="image/x-icon" href="/favicons/favicon.ico?v=3" />
                 <link
                     rel="icon"
                     type="image/png"
                     sizes="16x16"
-                    href={`${BASE}/favicons/favicon-16x16.png?v=3`}
+                    href="/favicons/favicon-16x16.png?v=3"
                 />
                 <link
                     rel="icon"
                     type="image/png"
                     sizes="32x32"
-                    href={`${BASE}/favicons/favicon-32x32.png?v=3`}
+                    href="/favicons/favicon-32x32.png?v=3"
                 />
                 <link
                     rel="apple-touch-icon"
                     sizes="180x180"
-                    href={`${BASE}/favicons/apple-touch-icon.png?v=3`}
+                    href="/favicons/apple-touch-icon.png?v=3"
                 />
-                <link rel="manifest" href={`${BASE}/favicons/site.webmanifest?v=3`} />
+                <link rel="manifest" href="/favicons/site.webmanifest?v=3" />
                 <meta name="application-name" content="orangecheck docs" />
                 {/* The browser's chrome takes the page's own ground in each mode, from the tokens. */}
                 <meta
@@ -56,7 +51,7 @@ export default function Document() {
                 />
                 <meta name="color-scheme" content="light dark" />
 
-                {/* oc-pulse, each page reported as origin and path only, on ochk.io
+                {/* oc-pulse, each page reported as origin and path only, on docs.ochk.io
                     itself. script-src runs its loader by hash,
                     from the same props (lib/inline-scripts.ts). */}
                 <FamilyAnalytics {...ANALYTICS} />

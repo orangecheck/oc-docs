@@ -1,8 +1,8 @@
 # oc-docs
 
-**`ochk.io/docs`** — unified documentation for the OrangeCheck ecosystem.
-This deployment sets `basePath: '/docs'` and ochk.io rewrites `/docs/*` to it.
-Every `docs.ochk.io` address 308s to the same path under `ochk.io/docs`.
+**`docs.ochk.io`** — unified documentation for the OrangeCheck ecosystem.
+`oc-www` answers that address and reads this deployment for it.
+Every `ochk.io/docs` address redirects to the same path here, except the text copies (`llms.txt`, `.md`), which stay there.
 
 One site, every protocol — six verbs of sovereign sociality:
 

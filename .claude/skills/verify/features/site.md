@@ -7,11 +7,13 @@ the error pages and the docs for language models.
 
 ## Sub-features
 
-- old-host: every `https://docs.ochk.io/<path>` is one 308 to
-  `https://ochk.io/docs/<path>`, with the query kept. The root goes to
-  `https://ochk.io/docs`, and `/.well-known/security.txt` to ochk.io's own. These
-  rules have `basePath: false` and match the `docs.ochk.io` host only. The signed
-  charter URL `/federation/oc-me-v1` must keep resolving.
+- two addresses: the docs live at `https://docs.ochk.io`, answered by oc-www
+  (`src/lib/docs-host.ts` there), which reads this deployment and passes on a short
+  list of headers and no cookie. `https://ochk.io/docs/<path>`, where they lived
+  until 2027-01, redirects to the same path, the query kept, except `llms.txt`,
+  `llms-full.txt` and the `.md` copies: those answer there as plain text, since
+  installed `orangecheck-mcp` packages read them under that address only. This
+  build sends `/docs/<path>` to docs.ochk.io itself too, and rewrites those text files.
 - moved-pages: `src/lib/moved-pages.ts`, exact paths only. Retired fleet and console
   pages go to the docs home; symbols that moved packages go to their new page.
 - sdk-package: `/sdk/<package>` goes to `/sdk/<package>/README`. The old `/sdks/*`
@@ -20,7 +22,7 @@ the error pages and the docs for language models.
   to `/<path>`, a folder's `/<path>/index.mdx` to `/<path>`, and `/index.mdx` to the
   home. Crawlers and AI tools that read the repo ask for these. The markdown copies
   (`.md`) are never redirected.
-- og: `GET /docs/api/og?page=<path>`, the share card PNG with that docs page's own title (from the nav, section above it). A path the docs do not have, and any `?title=`, gets the default card, so a card never carries a caller's text (`src/lib/seo/og-card.ts`; every page's `og:image` names its path).
+- og: `GET /api/og?page=<path>`, the share card PNG with that docs page's own title (from the nav, section above it). A path the docs do not have, and any `?title=`, gets the default card, so a card never carries a caller's text (`src/lib/seo/og-card.ts`; every page's `og:image` names its path).
 - 404 and 500: the error pages.
 - llms: `scripts/gen-llms.mjs`, run by `build`, writes `public/llms.txt` (each page's
   own metadata title and description, linked to its copy, in sections by folder; the
@@ -33,9 +35,9 @@ the error pages and the docs for language models.
 
 ## How to reach it
 
-- Any URL on `https://docs.ochk.io`.
-- Any retired path under `https://ochk.io/docs`.
-- `https://ochk.io/docs/api/og?page=%2Flock%2Fspec`
+- Any URL under `https://ochk.io/docs`.
+- Any retired path on `https://docs.ochk.io`.
+- `https://docs.ochk.io/api/og?page=%2Flock%2Fspec`
 - `https://ochk.io/docs/llms.txt`, `https://ochk.io/docs/llms-full.txt`,
   `https://ochk.io/docs/me/quickstart.md`
 
@@ -50,9 +52,9 @@ Runtime:
 
 ```sh
 for p in / /lock/spec /federation/oc-me-v1 /.well-known/security.txt '/attest?x=1'; do
-  printf 'docs.ochk.io%-26s ' "$p"; curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' "https://docs.ochk.io$p"
+  printf 'ochk.io/docs%-26s ' "$p"; curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' "https://ochk.io/docs$p"
 done
-B=https://ochk.io/docs
+B=https://docs.ochk.io
 for p in /sdks /sdks/javascript /sdk/lock-core /fleet /api /sdk/agent-core/type-aliases/ScopeOp.mdx /me/index.mdx /index.mdx; do
   printf '%-18s ' "$p"; curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' "$B$p"
 done
@@ -65,31 +67,30 @@ for p in /llms.txt /llms-full.txt /me/quickstart.md /index.md; do
 done   # 200 text/plain or text/markdown, charset=utf-8; never text/html
 curl -s "$B/llms.txt" | grep -F '](https://ochk.io/docs/me/quickstart.md): '
 # On a local build the old-host rules answer to the Host header:
-curl -s -H 'Host: docs.ochk.io' -o /dev/null -w '%{http_code} %{redirect_url}\n' "http://localhost:$PORT/lock/spec"
-# 308 https://ochk.io/docs/lock/spec
+curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' "http://localhost:$PORT/docs/lock/spec"
+# 307 https://docs.ochk.io/lock/spec
 ```
 
 Proves it when:
 
-| URL                                             | Status | Location                                                   |
-| ----------------------------------------------- | ------ | ---------------------------------------------------------- |
-| `docs.ochk.io/`                                 | 308    | `https://ochk.io/docs`                                     |
-| `docs.ochk.io/lock/spec`                        | 308    | `https://ochk.io/docs/lock/spec`                           |
-| `docs.ochk.io/federation/oc-me-v1`              | 308    | `https://ochk.io/docs/federation/oc-me-v1`                 |
-| `docs.ochk.io/.well-known/security.txt`         | 308    | `https://ochk.io/.well-known/security.txt`                 |
-| `docs.ochk.io/attest?x=1`                       | 308    | `https://ochk.io/docs/attest?x=1`                          |
-| `/docs/sdks`                                    | 308    | `https://ochk.io/docs/sdk`                                 |
-| `/docs/sdks/javascript`                         | 308    | `https://ochk.io/docs/sdk/sdk/README`                      |
-| `/docs/sdk/lock-core`                           | 308    | `https://ochk.io/docs/sdk/lock-core/README`                |
-| `/docs/fleet`, `/docs/api`                      | 308    | `https://ochk.io/docs`                                     |
-| `/docs/sdk/agent-core/type-aliases/ScopeOp.mdx` | 308    | `https://ochk.io/docs/sdk/agent-core/type-aliases/ScopeOp` |
-| `/docs/me/index.mdx`                            | 308    | `https://ochk.io/docs/me`                                  |
-| `/docs/index.mdx`                               | 308    | `https://ochk.io/docs`                                     |
+| URL                                        | Status | Location                                                   |
+| ------------------------------------------ | ------ | ---------------------------------------------------------- |
+| `ochk.io/docs`                             | 307    | `https://docs.ochk.io/`                                    |
+| `ochk.io/docs/lock/spec`                   | 307    | `https://docs.ochk.io/lock/spec`                           |
+| `ochk.io/docs/federation/oc-me-v1`         | 307    | `https://docs.ochk.io/federation/oc-me-v1`                 |
+| `ochk.io/docs/attest?x=1`                  | 307    | `https://docs.ochk.io/attest?x=1`                          |
+| `/sdks`                                    | 308    | `https://docs.ochk.io/sdk`                                 |
+| `/sdks/javascript`                         | 308    | `https://docs.ochk.io/sdk/sdk/README`                      |
+| `/sdk/lock-core`                           | 308    | `https://docs.ochk.io/sdk/lock-core/README`                |
+| `/fleet`, `/api`                           | 308    | `https://docs.ochk.io/`                                    |
+| `/sdk/agent-core/type-aliases/ScopeOp.mdx` | 308    | `https://docs.ochk.io/sdk/agent-core/type-aliases/ScopeOp` |
+| `/me/index.mdx`                            | 308    | `https://docs.ochk.io/me`                                  |
+| `/index.mdx`                               | 308    | `https://docs.ochk.io/`                                    |
 
 ## Gotchas
 
 - Browsers cache a 308. A page brought back at a moved path needs a new address, or
   its entry removed from `MOVED_PAGES` and the cache waited out.
 - `MOVED_PAGES` takes exact paths only. A wildcard there would catch live pages.
-- docs.ochk.io must stay attached to the oc-docs Vercel project. A domain detached
-  from Vercel keeps its CNAME and serves an expired certificate.
+- docs.ochk.io must stay attached to the oc-www Vercel project, never to oc-docs, so this build is never sent
+  ochk.io's cookies. A domain detached from Vercel keeps its CNAME and serves an expired certificate.

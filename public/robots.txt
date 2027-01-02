@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ochk.io/docs/sitemap.xml
+Sitemap: https://docs.ochk.io/sitemap.xml

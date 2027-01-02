@@ -5,7 +5,6 @@ import type { AppProps } from 'next/app';
 import { MDXProvider } from '@mdx-js/react';
 import { ThemeProvider } from '@orangecheck/app-design/chrome';
 import { TooltipProvider } from '@orangecheck/app-design/primitives';
-import { OcSessionProvider } from '@orangecheck/auth-client';
 
 import { DocsFrame } from '@/components/docs/DocsFrame';
 import { docsMdxComponents } from '@/components/docs/mdx';
@@ -34,19 +33,17 @@ export default function App({ Component, pageProps, router }: AppProps) {
                 canonical={(Component as DocsPage).bare ? null : path}
                 ogType={isRoot ? 'website' : 'article'}
             />
-            <OcSessionProvider>
-                <TooltipProvider delayDuration={200}>
-                    <MDXProvider components={docsMdxComponents}>
-                        <DocsFrame
-                            path={path}
-                            bare={(Component as DocsPage).bare}
-                            toc={(Component as DocsPage).toc}
-                        >
-                            <Component {...pageProps} />
-                        </DocsFrame>
-                    </MDXProvider>
-                </TooltipProvider>
-            </OcSessionProvider>
+            <TooltipProvider delayDuration={200}>
+                <MDXProvider components={docsMdxComponents}>
+                    <DocsFrame
+                        path={path}
+                        bare={(Component as DocsPage).bare}
+                        toc={(Component as DocsPage).toc}
+                    >
+                        <Component {...pageProps} />
+                    </DocsFrame>
+                </MDXProvider>
+            </TooltipProvider>
         </ThemeProvider>
     );
 }

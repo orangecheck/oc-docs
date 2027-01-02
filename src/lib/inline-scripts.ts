@@ -8,8 +8,8 @@ import { familyAnalyticsScripts } from '@orangecheck/site-kit/analytics';
  * imports here are packages or relative paths, never '@/'.
  */
 
-/** FamilyAnalytics' props: oc-pulse runs on ochk.io itself only, so a preview deploy counts nothing. */
-export const ANALYTICS = { origins: ['https://ochk.io'] } as const;
+/** FamilyAnalytics' props: oc-pulse runs on docs.ochk.io itself only, so a preview deploy counts nothing. */
+export const ANALYTICS = { origins: ['https://docs.ochk.io'] } as const;
 
 /** FontPreloads draws app-design's logo script; FamilyAnalytics the oc-pulse loader. */
 export const HEAD_SCRIPTS: readonly string[] = [

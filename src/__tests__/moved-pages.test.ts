@@ -10,6 +10,7 @@ import { join, relative, resolve } from 'node:path';
 
 import {
     getRedirectUrl,
+    getRewrittenUrl,
     unstable_getResponseFromNextConfig,
 } from 'next/experimental/testing/server';
 import { describe, expect, it } from 'vitest';
@@ -18,7 +19,7 @@ import nextConfig from '../../next.config';
 import { MOVED_PAGES } from '../lib/moved-pages';
 import moved from './fixtures/moved-pages.json';
 
-const HOST = 'https://ochk.io';
+const HOST = 'https://docs.ochk.io';
 const ROOT = resolve(__dirname, '../..');
 const PAGES = resolve(__dirname, '../pages');
 
@@ -71,7 +72,7 @@ describe('moved docs pages', () => {
         expect(live.length).toBeGreaterThan(1000);
         const redirected: string[] = [];
         for (const route of live) {
-            const res = await answer(`${HOST}/docs${route === '/' ? '' : route}`);
+            const res = await answer(`${HOST}${route}`);
             // /sdk/<pkg> goes to its README on purpose (next.config); nothing else moves.
             if (getRedirectUrl(res) && !/^\/sdk\/[^/]+$/.test(route)) redirected.push(route);
         }
@@ -93,10 +94,33 @@ describe('moved docs pages', () => {
         expect(before.length).toBeGreaterThan(1000);
         const stranded: string[] = [];
         for (const route of before.filter((r) => !live.includes(r))) {
-            const location = getRedirectUrl(await answer(`${HOST}/docs${route}`));
-            const lands = location && (new URL(location).pathname.replace(/^\/docs/, '') || '/');
+            const location = getRedirectUrl(await answer(`${HOST}${route}`));
+            const lands = location && new URL(location).pathname;
             if (!lands || !live.includes(lands)) stranded.push(route);
         }
         expect(stranded, `gone since ${base}: add each to MOVED_PAGES and the fixture`).toEqual([]);
+    });
+});
+
+describe('the address the docs had under ochk.io', () => {
+    it('sends each page to the same one here, the query kept', async () => {
+        for (const [from, to] of [
+            ['/docs', '/'],
+            ['/docs/me/sdk', '/me/sdk'],
+            ['/docs/me/sdk?tab=ts', '/me/sdk?tab=ts'],
+            ['/docs/federation/oc-me-v1', '/federation/oc-me-v1'],
+            ['/docs/_next/static/a.js', '/_next/static/a.js'],
+        ]) {
+            const res = await answer(`https://oc-docs.vercel.app${from}`);
+            expect([from, res.status, getRedirectUrl(res)]).toEqual([from, 307, `${HOST}${to}`]);
+        }
+    });
+
+    it('still answers the text copies, which installed packages read there alone', async () => {
+        for (const file of ['llms.txt', 'llms-full.txt', 'me/quickstart.md', 'index.md']) {
+            const res = await answer(`https://oc-docs.vercel.app/docs/${file}`);
+            expect([file, getRedirectUrl(res)]).toEqual([file, null]);
+            expect(getRewrittenUrl(res)).toBe(`https://oc-docs.vercel.app/${file}`);
+        }
     });
 });

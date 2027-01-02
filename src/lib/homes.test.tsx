@@ -13,11 +13,7 @@ describe('which site a docs page lives on', () => {
     it('is ochk.io for every page until the list says otherwise', () => {
         expect(APP_SECTIONS).toEqual([]);
         for (const r of ['/', '/me', '/me/quickstart', '/attest'])
-            expect([r, homeOf(r), addressOf(r)]).toEqual([
-                r,
-                'io',
-                r === '/' ? HOMES.io : `${HOMES.io}${r}`,
-            ]);
+            expect([r, homeOf(r), addressOf(r)]).toEqual([r, 'io', `${HOMES.io}${r}`]);
     });
 
     it('takes a section whole, and nothing that only starts like it', () => {
@@ -31,9 +27,9 @@ describe('which site a docs page lives on', () => {
         const link = (here: string, href: string) => linkFrom(here, href, MOVING);
         expect(link('/me/api', '/me/sdk#ending-a-session')).toBe('/me/sdk#ending-a-session');
         expect(link('/attest', '/lock')).toBe('/lock');
-        expect(link('/attest', '/me/sdk?q=1#a')).toBe('https://ochk.app/docs/me/sdk?q=1#a');
-        expect(link('/me/custody', '/')).toBe('https://ochk.io/docs');
-        expect(link('/me', '/attest/bonds')).toBe('https://ochk.io/docs/attest/bonds');
+        expect(link('/attest', '/me/sdk?q=1#a')).toBe('https://docs.ochk.app/me/sdk?q=1#a');
+        expect(link('/me/custody', '/')).toBe('https://docs.ochk.io/');
+        expect(link('/me', '/attest/bonds')).toBe('https://docs.ochk.io/attest/bonds');
         for (const other of ['#part', 'https://ochk.app/trust', '//evil.example', 'mailto:a@b.c'])
             expect(link('/me', other)).toBe(other);
     });
@@ -57,7 +53,7 @@ describe('a page drawn while sections live on ochk.app', async () => {
     const at = (path: string, node: React.ReactNode) =>
         renderToStaticMarkup(
             <RouterContext.Provider
-                value={{ pathname: path, asPath: path, basePath: '/docs', query: {} } as never}
+                value={{ pathname: path, asPath: path, basePath: '', query: {} } as never}
             >
                 {node}
             </RouterContext.Provider>
@@ -65,23 +61,23 @@ describe('a page drawn while sections live on ochk.app', async () => {
 
     it('sends a written link to the other site by its address, in this tab', () => {
         const cross = at('/attest/bonds', <A href="/me/require-bond#x">bar</A>);
-        expect(cross).toContain('href="https://ochk.app/docs/me/require-bond#x"');
+        expect(cross).toContain('href="https://docs.ochk.app/me/require-bond#x"');
         expect(cross).not.toContain('_blank');
         expect(at('/me/custody', <A href="/me/sdk">s</A>)).not.toContain('https://');
     });
 
     it('does the same in the menu and the pager, and marks the page', () => {
         const html = at('/me/quickstart', <DocsFrame path="/me/quickstart">page</DocsFrame>);
-        expect(html).toContain('href="https://ochk.io/docs/attest"');
-        expect(html).not.toContain('href="https://ochk.app/docs/me');
+        expect(html).toContain('href="https://docs.ochk.io/attest"');
+        expect(html).not.toContain('href="https://docs.ochk.app/me');
         expect(html).toMatch(/aria-current="page"/);
     });
 
     it("names the page's own home as its address, wherever it was read", () => {
         expect(generateMetaTags({ canonical: '/me/api' }).canonical).toBe(
-            'https://ochk.app/docs/me/api'
+            'https://docs.ochk.app/me/api'
         );
-        expect(generateMetaTags({ canonical: '/' }).canonical).toBe('https://ochk.io/docs');
+        expect(generateMetaTags({ canonical: '/' }).canonical).toBe('https://docs.ochk.io/');
         expect(generateMetaTags({ canonical: null }).canonical).toBeNull();
     });
 });

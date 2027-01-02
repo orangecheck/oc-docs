@@ -4,7 +4,7 @@
  *
  *   public/llms.txt        an index: every page's own metadata title and description,
  *                          linked to its markdown copy, in sections by route segment;
- *   public/<route>.md      each page as plain markdown, served at /docs/<route>.md;
+ *   public/<route>.md      each page as plain markdown, served at ochk.io/docs/<route>.md;
  *   public/llms-full.txt   every written page's copy in one file, each headed by its URL.
  *
  * A copy is the page's MDX with its import and export lines removed, every link made
@@ -28,6 +28,7 @@ import { unified } from 'unified';
 
 import { listPages } from './page-routes.mjs';
 
+/** Not where the pages live now: installed orangecheck-mcp packages take a docs link under this address only. */
 export const SITE_URL = 'https://ochk.io/docs';
 
 const processor = unified().use(remarkParse).use(remarkMdx).use(remarkGfm);

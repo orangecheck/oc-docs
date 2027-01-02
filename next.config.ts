@@ -29,8 +29,8 @@ const inlineScripts = () =>
         dev: isDev,
     }).join(' ');
 
-// The old host. Every address on it moves to the same path under ochk.io/docs.
-const OLD_HOST = [{ type: 'host' as const, value: 'docs.ochk.io' }];
+/** The docs as text, which installed coding-agent packages read under ochk.io/docs and nowhere else (oc-www docs-host.ts). */
+const AS_TEXT = ['/docs/:file(llms\\.txt|llms-full\\.txt)', '/docs/:file(.+\\.md)'];
 
 // Every package README on npm links /sdk/<pkg>; the generated reference starts at /sdk/<pkg>/README.
 const SDK_PACKAGES = readdirSync('src/pages/sdk', { withFileTypes: true })
@@ -60,12 +60,7 @@ const MDX_PLUGINS = createHash('sha256')
 const nextConfig: NextConfig = {
     pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
 
-    basePath: SITE_CONFIG.basePath,
-
     // Bundle app-design rather than load it from node_modules at render time.
-    // Its links come from next/link, and next/link learns the base path only
-    // when it is compiled into the build: left external, every link in the
-    // header, sidebar and pages renders without /docs.
     transpilePackages: ['@orangecheck/app-design'],
 
     webpack(config) {
@@ -85,29 +80,17 @@ const nextConfig: NextConfig = {
      */
     async redirects() {
         return [
-            // docs.ochk.io → ochk.io/docs, one hop, query kept. basePath:false
-            // matches the old host's paths as they arrive (no /docs prefix).
-            // The root has its own rule so it lands on /docs, not /docs/.
-            // security.txt belongs at the host root, so it goes to ochk.io's.
+            // The pages lived under /docs until 2027-01. Their text copies still answer there (rewrites).
+            { source: '/docs', destination: SITE_CONFIG.siteUrl, permanent: false },
+            {
+                source: '/docs/:path((?!llms\\.txt$|llms-full\\.txt$)(?!.*\\.md$).+)',
+                destination: `${SITE_CONFIG.siteUrl}/:path`,
+                permanent: false,
+            },
+            // security.txt is ochk.io's, for every site of ours.
             {
                 source: '/.well-known/security.txt',
-                has: OLD_HOST,
                 destination: 'https://ochk.io/.well-known/security.txt',
-                basePath: false,
-                permanent: true,
-            },
-            {
-                source: '/',
-                has: OLD_HOST,
-                destination: SITE_CONFIG.siteUrl,
-                basePath: false,
-                permanent: true,
-            },
-            {
-                source: '/:path+',
-                has: OLD_HOST,
-                destination: `${SITE_CONFIG.siteUrl}/:path+`,
-                basePath: false,
                 permanent: true,
             },
             // Pages that are gone, sent where their content lives now.
@@ -163,6 +146,10 @@ const nextConfig: NextConfig = {
                 permanent: true,
             },
         ];
+    },
+
+    async rewrites() {
+        return AS_TEXT.map((source) => ({ source, destination: '/:file' }));
     },
 
     async headers() {

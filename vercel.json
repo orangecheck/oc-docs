@@ -29,11 +29,11 @@
             ]
         },
         {
-            "source": "/docs/favicons/(.*)",
+            "source": "/favicons/(.*)",
             "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
         },
         {
-            "source": "/docs/og-image.jpg",
+            "source": "/og-image.jpg",
             "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
         }
     ]

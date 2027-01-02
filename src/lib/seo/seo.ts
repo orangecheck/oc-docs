@@ -1,5 +1,5 @@
 /**
- * SEO utilities for ochk.io/docs — mirrors ochk.io's shape so tooling and
+ * SEO utilities for docs.ochk.io — mirrors ochk.io's shape so tooling and
  * social-card tests work identically.
  */
 import { addressOf, HOMES } from '@/lib/homes.mjs';
@@ -10,7 +10,7 @@ import { docsCard } from './og-card';
 export interface SEOConfig {
     title?: string;
     description?: string;
-    /** A path under /docs ('/' is the docs home), or null for a page that names no canonical (404, 500). */
+    /** A path ('/' is the docs home), or null for a page that names no canonical (404, 500). */
     canonical: string | null;
     ogImage?: string;
     ogType?: 'website' | 'article';
@@ -42,7 +42,7 @@ export function generateMetaTags(config: SEOConfig) {
     } = config;
 
     const fullTitle = title === DEFAULT_TITLE ? title : `${title} — ${SITE_NAME}`;
-    // The page's own home, whichever site it was read on. '/' is /docs: /docs/ would redirect to it.
+    // The page's own home, whichever site it was read on.
     const canonicalUrl =
         canonical === null ? null : addressOf(canonical).replace(HOMES.io, () => SITE_URL);
 

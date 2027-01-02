@@ -22,9 +22,9 @@ sites draw it in their own style, plus orangecheck's own button and the mark.
 
 ## How to reach it
 
-- `https://ochk.io/docs/integration/sign-in-button`
+- `https://docs.ochk.io/integration/sign-in-button`
 - The sidebar (Integration), and links from `/me/integrations` and `/me/quickstart`.
-- `https://docs.ochk.io/integration/sign-in-button` redirects here (see site.md).
+- `https://ochk.io/docs/integration/sign-in-button` redirects here (see site.md).
 
 ## How to check it
 
@@ -34,7 +34,7 @@ translated-label blocks compile against the published packages), `yarn build`.
 Runtime:
 
 ```sh
-B=https://ochk.io/docs
+B=https://docs.ochk.io
 curl -s -o /dev/null -w '%{http_code}\n' "$B/integration/sign-in-button"            # 200
 curl -s "$B/integration/sign-in-button" | grep -c 'Se connecter avec orangecheck'    # 1: the words section is live
 curl -s "$B/integration/sign-in-button" | grep -o 'sha384-[A-Za-z0-9+/=]\{64\}' | sort -u | wc -l   # 2: both files carry their hash

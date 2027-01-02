@@ -12,7 +12,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ANALYTICS, HEAD_SCRIPTS } from '../lib/inline-scripts';
 
 /**
- * ochk.io/docs's script-src runs inline scripts by hash, never 'unsafe-inline'.
+ * docs.ochk.io's script-src runs inline scripts by hash, never 'unsafe-inline'.
  * The hashes come from HEAD_SCRIPTS and the theme script; these tests hold the
  * document to them. `oc-site-kit csp-check` holds every built page to its
  * header on a pull request, after the build.
@@ -38,7 +38,7 @@ async function scriptSrcsUnder(env: 'production' | 'development'): Promise<strin
 const scriptsOf = (html: string) =>
     [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 
-describe("ochk.io/docs's script-src", () => {
+describe("docs.ochk.io's script-src", () => {
     it('lists the head scripts and the theme script by hash, and nothing inline besides', async () => {
         const srcs = await scriptSrcsUnder('production');
         // The build runs the analytics too: logo, oc-pulse loader, theme.

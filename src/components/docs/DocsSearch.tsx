@@ -3,7 +3,7 @@ import { useRouter } from 'next/router';
 import { useState } from 'react';
 
 import { linkFrom } from '@/lib/homes.mjs';
-import { routeOf, searchDocs } from '@/lib/search';
+import { searchDocs } from '@/lib/search';
 
 /**
  * Search the docs from the header: ⌘K or / anywhere, or `?q=` in the address.
@@ -26,10 +26,9 @@ export function DocsSearch() {
             // Every docs result is a page; a result without one would be an action.
             onSelect={(r) => {
                 if (!r.href) return;
-                const route = routeOf(r.href);
-                const to = linkFrom(router.asPath, route);
+                const to = linkFrom(router.asPath, r.href);
                 // A page on the other docs site is another document: the router would draw it here.
-                if (to === route) void router.push(route);
+                if (to === r.href) void router.push(to);
                 else window.location.assign(to);
             }}
             placeholder="Search the docs"

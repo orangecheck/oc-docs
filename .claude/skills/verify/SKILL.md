@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Verify the orangecheck docs (ochk.io/docs, Next.js Pages Router with MDX pages under basePath /docs; repo oc-docs, public). Has the feature map of every written page, the generated SDK reference, every redirect and the search, how to check the deploy, and a proven recipe for each. Use to prove a docs change works, to find which file serves a docs URL, or to see what a change could break.
+description: Verify the orangecheck docs (docs.ochk.io, Next.js Pages Router with MDX pages; repo oc-docs, public). Has the feature map of every written page, the generated SDK reference, every redirect and the search, how to check the deploy, and a proven recipe for each. Use to prove a docs change works, to find which file serves a docs URL, or to see what a change could break.
 ---
 
 # Verify the docs
@@ -50,8 +50,8 @@ Known pre-existing failures: none.
 
 ## Launch
 
-Production is the default target: `https://ochk.io/docs`, served by the `oc-docs`
-Vercel project and reached through ochk.io's rewrite of `/docs/*`.
+Production is the default target: `https://docs.ochk.io`, served by the `oc-docs`
+Vercel project and read by oc-www, which answers that host.
 
 A local build, before a push:
 
@@ -59,12 +59,12 @@ A local build, before a push:
 yarn build                                  # 265 s; regenerates doc sources and the search index first
 PORT=3418                                   # any free port
 yarn start -p $PORT > /tmp/oc-docs-$PORT.log 2>&1 &
-timeout 60 bash -c "until curl -s -o /dev/null http://localhost:$PORT/docs/lock/spec; do sleep 1; done"
+timeout 60 bash -c "until curl -s -o /dev/null http://localhost:$PORT/lock/spec; do sleep 1; done"
 ```
 
-Then run any recipe with `B=http://localhost:$PORT/docs` instead of the production
-base. Every page answers under `/docs`; `http://localhost:$PORT/lock/spec` is a 404.
-The old-host rules match by `Host`, so send `-H 'Host: docs.ochk.io'` to try them
+Then run any recipe with `B=http://localhost:$PORT` instead of the production
+base.
+The old `/docs/<path>` addresses redirect to docs.ochk.io, so try them
 locally.
 
 ## Doctor
@@ -74,7 +74,7 @@ locally.
 SHA=$(git rev-parse origin/main)
 D=$(gh api "repos/orangecheck/oc-docs/deployments?environment=Production&sha=$SHA" --jq '.[0].id')
 gh api "repos/orangecheck/oc-docs/deployments/$D/statuses" --jq '.[0].state'   # success
-curl -s -o /dev/null -w '%{http_code}\n' https://ochk.io/docs/lock/spec   # 200
+curl -s -o /dev/null -w '%{http_code}\n' https://docs.ochk.io/lock/spec   # 200
 ```
 
 The state is success. The bot's TypeDoc sync PRs land on main

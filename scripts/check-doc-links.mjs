@@ -35,7 +35,7 @@ import { join } from 'node:path';
 import { classify, EXPECTED_404 } from './doc-link-expect.mjs';
 
 const PAGES = 'src/pages';
-const SITE = process.env.OC_DOCS_SITE ?? 'https://ochk.io/docs';
+const SITE = process.env.OC_DOCS_SITE ?? 'https://docs.ochk.io';
 const TIMEOUT_MS = 20_000;
 
 const PLACEHOLDER = /[<>{}$]|\.\.\.|…/;

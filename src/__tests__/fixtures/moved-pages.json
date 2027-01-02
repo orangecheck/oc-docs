@@ -2,272 +2,272 @@
     "source": "Every docs page this repo has removed, and where it lands now (src/lib/moved-pages.ts). Locations are the full address a browser lands on.",
     "routes": [
         {
-            "path": "/docs/api",
-            "location": "https://ochk.io/docs"
+            "path": "/api",
+            "location": "https://docs.ochk.io/"
         },
         {
-            "path": "/docs/api-reference/fleet",
-            "location": "https://ochk.io/docs"
+            "path": "/api-reference/fleet",
+            "location": "https://docs.ochk.io/"
         },
         {
-            "path": "/docs/console",
-            "location": "https://ochk.io/docs"
+            "path": "/console",
+            "location": "https://docs.ochk.io/"
         },
         {
-            "path": "/docs/console/api",
-            "location": "https://ochk.io/docs"
+            "path": "/console/api",
+            "location": "https://docs.ochk.io/"
         },
         {
-            "path": "/docs/console/integrations",
-            "location": "https://ochk.io/docs"
+            "path": "/console/integrations",
+            "location": "https://docs.ochk.io/"
         },
         {
-            "path": "/docs/console/quickstart",
-            "location": "https://ochk.io/docs"
+            "path": "/console/quickstart",
+            "location": "https://docs.ochk.io/"
         },
         {
-            "path": "/docs/console/webhooks",
-            "location": "https://ochk.io/docs"
+            "path": "/console/webhooks",
+            "location": "https://docs.ochk.io/"
         },
         {
-            "path": "/docs/fleet",
-            "location": "https://ochk.io/docs"
+            "path": "/fleet",
+            "location": "https://docs.ochk.io/"
         },
         {
-            "path": "/docs/fleet/api",
-            "location": "https://ochk.io/docs"
+            "path": "/fleet/api",
+            "location": "https://docs.ochk.io/"
         },
         {
-            "path": "/docs/fleet/bond",
-            "location": "https://ochk.io/docs"
+            "path": "/fleet/bond",
+            "location": "https://docs.ochk.io/"
         },
         {
-            "path": "/docs/fleet/compliance",
-            "location": "https://ochk.io/docs"
+            "path": "/fleet/compliance",
+            "location": "https://docs.ochk.io/"
         },
         {
-            "path": "/docs/fleet/integrations",
-            "location": "https://ochk.io/docs"
+            "path": "/fleet/integrations",
+            "location": "https://docs.ochk.io/"
         },
         {
-            "path": "/docs/fleet/interop",
-            "location": "https://ochk.io/docs"
+            "path": "/fleet/interop",
+            "location": "https://docs.ochk.io/"
         },
         {
-            "path": "/docs/fleet/quickstart",
-            "location": "https://ochk.io/docs"
+            "path": "/fleet/quickstart",
+            "location": "https://docs.ochk.io/"
         },
         {
-            "path": "/docs/fleet/reputation",
-            "location": "https://ochk.io/docs"
+            "path": "/fleet/reputation",
+            "location": "https://docs.ochk.io/"
         },
         {
-            "path": "/docs/fleet/webhooks",
-            "location": "https://ochk.io/docs"
+            "path": "/fleet/webhooks",
+            "location": "https://docs.ochk.io/"
         },
         {
-            "path": "/docs/sdk/agent-anthropic/functions/invokeWithStampAndPost",
-            "location": "https://ochk.io/docs/sdk/agent-anthropic/README"
+            "path": "/sdk/agent-anthropic/functions/invokeWithStampAndPost",
+            "location": "https://docs.ochk.io/sdk/agent-anthropic/README"
         },
         {
-            "path": "/docs/sdk/agent-anthropic/functions/postActionToFleet",
-            "location": "https://ochk.io/docs/sdk/agent-anthropic/README"
+            "path": "/sdk/agent-anthropic/functions/postActionToFleet",
+            "location": "https://docs.ochk.io/sdk/agent-anthropic/README"
         },
         {
-            "path": "/docs/sdk/agent-anthropic/interfaces/FleetClient",
-            "location": "https://ochk.io/docs/sdk/agent-anthropic/README"
+            "path": "/sdk/agent-anthropic/interfaces/FleetClient",
+            "location": "https://docs.ochk.io/sdk/agent-anthropic/README"
         },
         {
-            "path": "/docs/sdk/agent-anthropic/interfaces/InvokeWithStampAndPostInput",
-            "location": "https://ochk.io/docs/sdk/agent-anthropic/README"
+            "path": "/sdk/agent-anthropic/interfaces/InvokeWithStampAndPostInput",
+            "location": "https://docs.ochk.io/sdk/agent-anthropic/README"
         },
         {
-            "path": "/docs/sdk/agent-anthropic/interfaces/InvokeWithStampAndPostResult",
-            "location": "https://ochk.io/docs/sdk/agent-anthropic/README"
+            "path": "/sdk/agent-anthropic/interfaces/InvokeWithStampAndPostResult",
+            "location": "https://docs.ochk.io/sdk/agent-anthropic/README"
         },
         {
-            "path": "/docs/sdk/agent-anthropic/interfaces/PostActionResult",
-            "location": "https://ochk.io/docs/sdk/agent-anthropic/README"
+            "path": "/sdk/agent-anthropic/interfaces/PostActionResult",
+            "location": "https://docs.ochk.io/sdk/agent-anthropic/README"
         },
         {
-            "path": "/docs/sdk/agent-core/functions/canonicalize",
-            "location": "https://ochk.io/docs/sdk/agent-core/variables/canonicalize"
+            "path": "/sdk/agent-core/functions/canonicalize",
+            "location": "https://docs.ochk.io/sdk/agent-core/variables/canonicalize"
         },
         {
-            "path": "/docs/sdk/agent-core/functions/hexEncode",
-            "location": "https://ochk.io/docs/sdk/agent-core/README"
+            "path": "/sdk/agent-core/functions/hexEncode",
+            "location": "https://docs.ochk.io/sdk/agent-core/README"
         },
         {
-            "path": "/docs/sdk/agent-langgraph/functions/postActionToFleet",
-            "location": "https://ochk.io/docs/sdk/agent-langgraph/README"
+            "path": "/sdk/agent-langgraph/functions/postActionToFleet",
+            "location": "https://docs.ochk.io/sdk/agent-langgraph/README"
         },
         {
-            "path": "/docs/sdk/agent-langgraph/interfaces/FleetClient",
-            "location": "https://ochk.io/docs/sdk/agent-langgraph/README"
+            "path": "/sdk/agent-langgraph/interfaces/FleetClient",
+            "location": "https://docs.ochk.io/sdk/agent-langgraph/README"
         },
         {
-            "path": "/docs/sdk/agent-langgraph/interfaces/PostActionResult",
-            "location": "https://ochk.io/docs/sdk/agent-langgraph/README"
+            "path": "/sdk/agent-langgraph/interfaces/PostActionResult",
+            "location": "https://docs.ochk.io/sdk/agent-langgraph/README"
         },
         {
-            "path": "/docs/sdk/agent-openai/functions/invokeWithStampAndPost",
-            "location": "https://ochk.io/docs/sdk/agent-openai/README"
+            "path": "/sdk/agent-openai/functions/invokeWithStampAndPost",
+            "location": "https://docs.ochk.io/sdk/agent-openai/README"
         },
         {
-            "path": "/docs/sdk/agent-openai/functions/postActionToFleet",
-            "location": "https://ochk.io/docs/sdk/agent-openai/README"
+            "path": "/sdk/agent-openai/functions/postActionToFleet",
+            "location": "https://docs.ochk.io/sdk/agent-openai/README"
         },
         {
-            "path": "/docs/sdk/agent-openai/interfaces/FleetClient",
-            "location": "https://ochk.io/docs/sdk/agent-openai/README"
+            "path": "/sdk/agent-openai/interfaces/FleetClient",
+            "location": "https://docs.ochk.io/sdk/agent-openai/README"
         },
         {
-            "path": "/docs/sdk/agent-openai/interfaces/InvokeWithStampAndPostInput",
-            "location": "https://ochk.io/docs/sdk/agent-openai/README"
+            "path": "/sdk/agent-openai/interfaces/InvokeWithStampAndPostInput",
+            "location": "https://docs.ochk.io/sdk/agent-openai/README"
         },
         {
-            "path": "/docs/sdk/agent-openai/interfaces/InvokeWithStampAndPostResult",
-            "location": "https://ochk.io/docs/sdk/agent-openai/README"
+            "path": "/sdk/agent-openai/interfaces/InvokeWithStampAndPostResult",
+            "location": "https://docs.ochk.io/sdk/agent-openai/README"
         },
         {
-            "path": "/docs/sdk/agent-openai/interfaces/PostActionResult",
-            "location": "https://ochk.io/docs/sdk/agent-openai/README"
+            "path": "/sdk/agent-openai/interfaces/PostActionResult",
+            "location": "https://docs.ochk.io/sdk/agent-openai/README"
         },
         {
-            "path": "/docs/sdk/agent-signer/functions/canonicalizeScope",
-            "location": "https://ochk.io/docs/sdk/agent-core/functions/canonicalizeScope"
+            "path": "/sdk/agent-signer/functions/canonicalizeScope",
+            "location": "https://docs.ochk.io/sdk/agent-core/functions/canonicalizeScope"
         },
         {
-            "path": "/docs/sdk/agent-signer/functions/canonicalizeScopes",
-            "location": "https://ochk.io/docs/sdk/agent-signer/variables/canonicalizeScopes"
+            "path": "/sdk/agent-signer/functions/canonicalizeScopes",
+            "location": "https://docs.ochk.io/sdk/agent-signer/variables/canonicalizeScopes"
         },
         {
-            "path": "/docs/sdk/agent-signer/functions/computeActionId",
-            "location": "https://ochk.io/docs/sdk/agent-core/functions/computeActionId"
+            "path": "/sdk/agent-signer/functions/computeActionId",
+            "location": "https://docs.ochk.io/sdk/agent-core/functions/computeActionId"
         },
         {
-            "path": "/docs/sdk/agent-signer/functions/computeDelegationId",
-            "location": "https://ochk.io/docs/sdk/agent-core/functions/computeDelegationId"
+            "path": "/sdk/agent-signer/functions/computeDelegationId",
+            "location": "https://docs.ochk.io/sdk/agent-core/functions/computeDelegationId"
         },
         {
-            "path": "/docs/sdk/agent-signer/functions/computeRevocationId",
-            "location": "https://ochk.io/docs/sdk/agent-core/functions/computeRevocationId"
+            "path": "/sdk/agent-signer/functions/computeRevocationId",
+            "location": "https://docs.ochk.io/sdk/agent-core/functions/computeRevocationId"
         },
         {
-            "path": "/docs/sdk/agent-signer/functions/isSubScope",
-            "location": "https://ochk.io/docs/sdk/agent-core/functions/isSubScope"
+            "path": "/sdk/agent-signer/functions/isSubScope",
+            "location": "https://docs.ochk.io/sdk/agent-core/functions/isSubScope"
         },
         {
-            "path": "/docs/sdk/agent-signer/functions/parseScope",
-            "location": "https://ochk.io/docs/sdk/agent-core/functions/parseScope"
+            "path": "/sdk/agent-signer/functions/parseScope",
+            "location": "https://docs.ochk.io/sdk/agent-core/functions/parseScope"
         },
         {
-            "path": "/docs/sdk/agent-signer/functions/verifyAction",
-            "location": "https://ochk.io/docs/sdk/agent-core/functions/verifyAction"
+            "path": "/sdk/agent-signer/functions/verifyAction",
+            "location": "https://docs.ochk.io/sdk/agent-core/functions/verifyAction"
         },
         {
-            "path": "/docs/sdk/agent-signer/functions/verifyDelegation",
-            "location": "https://ochk.io/docs/sdk/agent-core/functions/verifyDelegation"
+            "path": "/sdk/agent-signer/functions/verifyDelegation",
+            "location": "https://docs.ochk.io/sdk/agent-core/functions/verifyDelegation"
         },
         {
-            "path": "/docs/sdk/agent-signer/functions/verifyRevocation",
-            "location": "https://ochk.io/docs/sdk/agent-core/functions/verifyRevocation"
+            "path": "/sdk/agent-signer/functions/verifyRevocation",
+            "location": "https://docs.ochk.io/sdk/agent-core/functions/verifyRevocation"
         },
         {
-            "path": "/docs/sdk/agent-signer/interfaces/ActionEnvelope",
-            "location": "https://ochk.io/docs/sdk/agent-core/interfaces/ActionEnvelope"
+            "path": "/sdk/agent-signer/interfaces/ActionEnvelope",
+            "location": "https://docs.ochk.io/sdk/agent-core/interfaces/ActionEnvelope"
         },
         {
-            "path": "/docs/sdk/agent-signer/interfaces/ActionOts",
-            "location": "https://ochk.io/docs/sdk/agent-core/interfaces/ActionOts"
+            "path": "/sdk/agent-signer/interfaces/ActionOts",
+            "location": "https://docs.ochk.io/sdk/agent-core/interfaces/ActionOts"
         },
         {
-            "path": "/docs/sdk/agent-signer/interfaces/DelegationBond",
-            "location": "https://ochk.io/docs/sdk/agent-core/interfaces/DelegationBond"
+            "path": "/sdk/agent-signer/interfaces/DelegationBond",
+            "location": "https://docs.ochk.io/sdk/agent-core/interfaces/DelegationBond"
         },
         {
-            "path": "/docs/sdk/agent-signer/interfaces/DelegationEnvelope",
-            "location": "https://ochk.io/docs/sdk/agent-core/interfaces/DelegationEnvelope"
+            "path": "/sdk/agent-signer/interfaces/DelegationEnvelope",
+            "location": "https://docs.ochk.io/sdk/agent-core/interfaces/DelegationEnvelope"
         },
         {
-            "path": "/docs/sdk/agent-signer/interfaces/RevocationEnvelope",
-            "location": "https://ochk.io/docs/sdk/agent-core/interfaces/RevocationEnvelope"
+            "path": "/sdk/agent-signer/interfaces/RevocationEnvelope",
+            "location": "https://docs.ochk.io/sdk/agent-core/interfaces/RevocationEnvelope"
         },
         {
-            "path": "/docs/sdk/agent-signer/interfaces/Scope",
-            "location": "https://ochk.io/docs/sdk/agent-core/interfaces/Scope"
+            "path": "/sdk/agent-signer/interfaces/Scope",
+            "location": "https://docs.ochk.io/sdk/agent-core/interfaces/Scope"
         },
         {
-            "path": "/docs/sdk/agent-signer/interfaces/ScopeConstraint",
-            "location": "https://ochk.io/docs/sdk/agent-core/interfaces/ScopeConstraint"
+            "path": "/sdk/agent-signer/interfaces/ScopeConstraint",
+            "location": "https://docs.ochk.io/sdk/agent-core/interfaces/ScopeConstraint"
         },
         {
-            "path": "/docs/sdk/agent-signer/type-aliases/AgentErrorCode",
-            "location": "https://ochk.io/docs/sdk/agent-core/type-aliases/AgentErrorCode"
+            "path": "/sdk/agent-signer/type-aliases/AgentErrorCode",
+            "location": "https://docs.ochk.io/sdk/agent-core/type-aliases/AgentErrorCode"
         },
         {
-            "path": "/docs/sdk/agent-signer/variables/REGISTERED_SCOPES",
-            "location": "https://ochk.io/docs/sdk/agent-core/variables/REGISTERED_SCOPES"
+            "path": "/sdk/agent-signer/variables/REGISTERED_SCOPES",
+            "location": "https://docs.ochk.io/sdk/agent-core/variables/REGISTERED_SCOPES"
         },
         {
-            "path": "/docs/sdk/agent-vercel/functions/postActionToFleet",
-            "location": "https://ochk.io/docs/sdk/agent-vercel/README"
+            "path": "/sdk/agent-vercel/functions/postActionToFleet",
+            "location": "https://docs.ochk.io/sdk/agent-vercel/README"
         },
         {
-            "path": "/docs/sdk/agent-vercel/interfaces/FleetClient",
-            "location": "https://ochk.io/docs/sdk/agent-vercel/README"
+            "path": "/sdk/agent-vercel/interfaces/FleetClient",
+            "location": "https://docs.ochk.io/sdk/agent-vercel/README"
         },
         {
-            "path": "/docs/sdk/agent-vercel/interfaces/PostActionResult",
-            "location": "https://ochk.io/docs/sdk/agent-vercel/README"
+            "path": "/sdk/agent-vercel/interfaces/PostActionResult",
+            "location": "https://docs.ochk.io/sdk/agent-vercel/README"
         },
         {
-            "path": "/docs/sdk/auth-client/interfaces/OcSignInProps",
-            "location": "https://ochk.io/docs/sdk/auth-client/type-aliases/OcSignInProps"
+            "path": "/sdk/auth-client/interfaces/OcSignInProps",
+            "location": "https://docs.ochk.io/sdk/auth-client/type-aliases/OcSignInProps"
         },
         {
-            "path": "/docs/sdk/me-client/functions/OcSignInButton",
-            "location": "https://ochk.io/docs/sdk/auth-client/functions/OcSignInButton"
+            "path": "/sdk/me-client/functions/OcSignInButton",
+            "location": "https://docs.ochk.io/sdk/auth-client/functions/OcSignInButton"
         },
         {
-            "path": "/docs/sdk/me-client/interfaces/OcSignInButtonProps",
-            "location": "https://ochk.io/docs/sdk/auth-client/interfaces/OcSignInButtonProps"
+            "path": "/sdk/me-client/interfaces/OcSignInButtonProps",
+            "location": "https://docs.ochk.io/sdk/auth-client/interfaces/OcSignInButtonProps"
         },
         {
-            "path": "/docs/sdk/react/interfaces/AttestationEnvelope",
-            "location": "https://ochk.io/docs/sdk/react/type-aliases/AttestationEnvelope"
+            "path": "/sdk/react/interfaces/AttestationEnvelope",
+            "location": "https://docs.ochk.io/sdk/react/type-aliases/AttestationEnvelope"
         },
         {
-            "path": "/docs/sdk/react/interfaces/CheckResult",
-            "location": "https://ochk.io/docs/sdk/sdk/interfaces/CheckResult"
+            "path": "/sdk/react/interfaces/CheckResult",
+            "location": "https://docs.ochk.io/sdk/sdk/interfaces/CheckResult"
         },
         {
-            "path": "/docs/sdk/react/interfaces/IdentityBinding",
-            "location": "https://ochk.io/docs/sdk/sdk/interfaces/IdentityBinding"
+            "path": "/sdk/react/interfaces/IdentityBinding",
+            "location": "https://docs.ochk.io/sdk/sdk/interfaces/IdentityBinding"
         },
         {
-            "path": "/docs/sdk/react/interfaces/Metrics",
-            "location": "https://ochk.io/docs/sdk/sdk/interfaces/Metrics"
+            "path": "/sdk/react/interfaces/Metrics",
+            "location": "https://docs.ochk.io/sdk/sdk/interfaces/Metrics"
         },
         {
-            "path": "/docs/sdk/react/interfaces/VerifyOutcome",
-            "location": "https://ochk.io/docs/sdk/sdk/interfaces/VerifyOutcome"
+            "path": "/sdk/react/interfaces/VerifyOutcome",
+            "location": "https://docs.ochk.io/sdk/sdk/interfaces/VerifyOutcome"
         },
         {
-            "path": "/docs/sdk/react/type-aliases/Network",
-            "location": "https://ochk.io/docs/sdk/sdk/type-aliases/Network"
+            "path": "/sdk/react/type-aliases/Network",
+            "location": "https://docs.ochk.io/sdk/sdk/type-aliases/Network"
         },
         {
-            "path": "/docs/sdk/react/type-aliases/Scheme",
-            "location": "https://ochk.io/docs/sdk/sdk/type-aliases/Scheme"
+            "path": "/sdk/react/type-aliases/Scheme",
+            "location": "https://docs.ochk.io/sdk/sdk/type-aliases/Scheme"
         },
         {
-            "path": "/docs/sdk/react/type-aliases/ScoringAlgorithm",
-            "location": "https://ochk.io/docs/sdk/sdk/type-aliases/ScoringAlgorithm"
+            "path": "/sdk/react/type-aliases/ScoringAlgorithm",
+            "location": "https://docs.ochk.io/sdk/sdk/type-aliases/ScoringAlgorithm"
         },
         {
-            "path": "/docs/sdk/pledge-core/interfaces/CreatePledgeInput",
-            "location": "https://ochk.io/docs/sdk/pledge-core/type-aliases/CreatePledgeInput"
+            "path": "/sdk/pledge-core/interfaces/CreatePledgeInput",
+            "location": "https://docs.ochk.io/sdk/pledge-core/type-aliases/CreatePledgeInput"
         }
     ]
 }

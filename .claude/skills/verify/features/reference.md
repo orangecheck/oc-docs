@@ -26,7 +26,7 @@ references.
 
 ## How to reach it
 
-- `https://ochk.io/docs`, `/docs/getting-started/quickstart`, `/docs/ecosystem`,
+- `https://docs.ochk.io`, `/docs/getting-started/quickstart`, `/docs/ecosystem`,
   `/docs/reference/faq`, `/docs/api-reference/attest`
 - `lock.ochk.io/docs/faq` and other retired product docs land here (their own
   redirects).
@@ -38,7 +38,7 @@ Static: `yarn check:internal-links`, `yarn check:kinds` (the kind-30078 table), 
 Runtime:
 
 ```sh
-B=https://ochk.io/docs
+B=https://docs.ochk.io
 for p in "" getting-started/quickstart ecosystem ecosystem/nostr-kind-30078 reference/faq reference/error-codes reference/examples integration integration/reference integration/native-sign-in integration/mcp integration/command-line-access infrastructure/relay api-reference api-reference/attest api-reference/auth-host; do
   printf '%-28s ' "/$p"; curl -s -o /dev/null -w '%{http_code}\n' "$B${p:+/$p}"   # the home page is /docs, no slash
 done                                                                    # every one 200

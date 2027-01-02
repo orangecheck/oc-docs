@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest';
 
 import nextConfig from '../../next.config';
 
-const HOST = 'https://ochk.io';
+const HOST = 'https://docs.ochk.io';
 const PAGES = resolve(__dirname, '../pages');
 
 const answer = (url: string) => unstable_getResponseFromNextConfig({ url, nextConfig });
@@ -31,16 +31,16 @@ const sources = walk(PAGES)
     .map((f) => relative(PAGES, f))
     .filter((f) => f.endsWith('.mdx') && !/^(_|api\/)/.test(f) && !f.includes('['))
     .map((f) => ({
-        file: `${HOST}/docs/${f}`,
-        page: `${HOST}/docs${`/${f.replace(/\.mdx$/, '').replace(/(^|\/)index$/, '')}`.replace(/\/$/, '')}`,
+        file: `${HOST}/${f}`,
+        page: `${HOST}${`/${f.replace(/\.mdx$/, '').replace(/(^|\/)index$/, '')}`.replace(/(.)\/$/, '$1')}`,
     }));
 
 describe('a page source address', () => {
     it('is listed for every .mdx page, folder pages and the home included', () => {
         expect(sources.length).toBeGreaterThan(1000);
         expect(sources).toContainEqual({
-            file: `${HOST}/docs/index.mdx`,
-            page: `${HOST}/docs`,
+            file: `${HOST}/index.mdx`,
+            page: `${HOST}/`,
         });
     });
 
@@ -58,12 +58,12 @@ describe('a page source address', () => {
     });
 
     it.each([
-        '/docs/sdk/agent-core/type-aliases/ScopeOp.md',
-        '/docs/me/quickstart.md',
-        '/docs/index.md',
-        '/docs/llms.txt',
-        '/docs/llms-full.txt',
-        '/docs/sdk/agent-core/type-aliases/ScopeOp',
+        '/sdk/agent-core/type-aliases/ScopeOp.md',
+        '/me/quickstart.md',
+        '/index.md',
+        '/llms.txt',
+        '/llms-full.txt',
+        '/sdk/agent-core/type-aliases/ScopeOp',
     ])('leaves %s alone', async (path) => {
         expect(getRedirectUrl(await answer(`${HOST}${path}`))).toBeFalsy();
     });

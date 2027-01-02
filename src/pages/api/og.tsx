@@ -8,7 +8,7 @@ import { DOCS_CARDS } from '@/lib/seo/og-card';
  *
  * `?page=<path>` draws that docs page's own title, with its section above; the
  * route alone draws the default. Any other query is sent there with a 308,
- * under /docs, so no request puts its own words on a card, nor makes the site
+ * so no request puts its own words on a card, nor makes the site
  * render on demand.
  */
 export default createOgHandler({
@@ -16,6 +16,5 @@ export default createOgHandler({
     defaultTitle: 'the orangecheck handbook.',
     product: 'docs',
     eyebrow: 'Docs',
-    host: 'ochk.io/docs',
-    basePath: '/docs',
+    host: 'docs.ochk.io',
 });

@@ -2,6 +2,7 @@
  * SEO utilities for ochk.io/docs — mirrors ochk.io's shape so tooling and
  * social-card tests work identically.
  */
+import { addressOf, HOMES } from '@/lib/homes.mjs';
 import { SITE_CONFIG } from '@/lib/site.config';
 
 import { docsCard } from './og-card';
@@ -41,9 +42,9 @@ export function generateMetaTags(config: SEOConfig) {
     } = config;
 
     const fullTitle = title === DEFAULT_TITLE ? title : `${title} — ${SITE_NAME}`;
-    // '/' is the docs home itself: /docs/ would redirect to /docs.
+    // The page's own home, whichever site it was read on. '/' is /docs: /docs/ would redirect to it.
     const canonicalUrl =
-        canonical === null ? null : canonical === '/' ? SITE_URL : `${SITE_URL}${canonical}`;
+        canonical === null ? null : addressOf(canonical).replace(HOMES.io, () => SITE_URL);
 
     return {
         title: fullTitle,

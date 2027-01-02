@@ -1,8 +1,11 @@
 import type { MDXComponents } from 'mdx/types';
-import type { TableHTMLAttributes } from 'react';
+import type { AnchorHTMLAttributes, ComponentType, TableHTMLAttributes } from 'react';
 
+import { TextLink } from '@orangecheck/app-design/components';
 import { createMdxComponents } from '@orangecheck/app-design/mdx';
 import { useRouter } from 'next/router';
+
+import { linkFrom } from '@/lib/homes.mjs';
 
 import { TypedocTable } from '@/components/docs/TypedocTable';
 
@@ -18,7 +21,23 @@ function Table(props: TableHTMLAttributes<HTMLTableElement>) {
     return <TypedocTable {...props} sdk={/^\/sdk\/[^/]+\//.test(asPath)} />;
 }
 
+type AnchorProps = AnchorHTMLAttributes<HTMLAnchorElement>;
+const BaseLink = base.a as ComponentType<AnchorProps>;
+
+/** A link to a page whose home is the other docs site goes there by its full address, in this tab. */
+function DocsLink(props: AnchorProps) {
+    const href = props.href ?? '';
+    const to = linkFrom(useRouter().asPath, href);
+    if (to === href) return <BaseLink {...props} />;
+    return (
+        <TextLink href={to} external={false}>
+            {props.children}
+        </TextLink>
+    );
+}
+
 export const docsMdxComponents: MDXComponents = {
     ...base,
+    a: DocsLink,
     table: Table,
 };

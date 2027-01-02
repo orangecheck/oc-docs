@@ -19,18 +19,21 @@
 // date-only lastmod) → re-running produces byte-identical bytes, no churn.
 
 import { execSync } from 'node:child_process';
-import { statSync, writeFileSync } from 'node:fs';
+import { rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { addressOf, homeOf, HOMES } from '../src/lib/homes.mjs';
 import { listPages } from './page-routes.mjs';
 
 // ── Per-site config (the ONLY part that differs across the family) ──────────
-const SITE_URL = 'https://ochk.io/docs'; // basePath site: the root is /docs, no slash
+const SITE_URL = HOMES.io; // basePath site: the root is /docs, no slash
 const EXCLUDE = []; // docs is fully public; only 404 (excluded by name) is noindexed
 // ───────────────────────────────────────────────────────────────────────────
 
 const PAGES_DIR = join(process.cwd(), 'src', 'pages');
 const OUT = join(process.cwd(), 'public', 'sitemap.xml');
+/** The pages that live on ochk.app, in a file of their own: a sitemap names its own site's pages only. */
+const OUT_APP = join(process.cwd(), 'public', 'sitemap-app.xml');
 
 // file (repo-relative, forward slashes) -> most recent commit date (YYYY-MM-DD)
 function buildGitDateMap() {
@@ -73,22 +76,28 @@ function main() {
     // Deterministic order: root first, then lexicographic.
     urls.sort((a, b) => (a.route === '/' ? -1 : b.route === '/' ? 1 : a.route < b.route ? -1 : 1));
 
+    writeFileSync(OUT, xmlFor(urls.filter((u) => homeOf(u.route) === 'io')));
+    const app = urls.filter((u) => homeOf(u.route) === 'app');
+    if (app.length > 0) writeFileSync(OUT_APP, xmlFor(app));
+    else rmSync(OUT_APP, { force: true });
+    // eslint-disable-next-line no-console
+    console.log(
+        `[gen-sitemap] wrote ${urls.length - app.length} urls -> public/sitemap.xml, ${app.length} for ochk.app`
+    );
+}
+
+/** @param {{ route: string, lastmod: string | null }[]} urls */
+function xmlFor(urls) {
     const body = urls
         .map(({ route, lastmod }) => {
-            const loc = `${SITE_URL}${route === '/' ? '' : route}`;
             const lm = lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : '';
-            return `  <url>\n    <loc>${loc}</loc>${lm}\n  </url>`;
+            return `  <url>\n    <loc>${addressOf(route)}</loc>${lm}\n  </url>`;
         })
         .join('\n');
-
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+    return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${body}
 </urlset>\n`;
-
-    writeFileSync(OUT, xml);
-    // eslint-disable-next-line no-console
-    console.log(`[gen-sitemap] wrote ${urls.length} urls -> public/sitemap.xml`);
 }
 
 try {

@@ -13,14 +13,22 @@ import { Breadcrumbs, DocsPager, PageFrame, TextLink } from '@orangecheck/app-de
 import { OCHK_IO } from '@orangecheck/app-design/family';
 import { SessionAccount } from '@orangecheck/app-design/session';
 
+import { linkFrom } from '@/lib/homes.mjs';
+
 import { DocsSearch } from '@/components/docs/DocsSearch';
 import { DOCS_NAV, findDocsPage, findSectionFor, prevNextFor } from '@/components/docs/nav';
 import { docSourceUrl } from '@/components/docs/sources';
 
-const NAV: DocsNavSection[] = DOCS_NAV.map((s) => ({
-    label: s.label,
-    items: s.items.map((i) => ({ href: i.href, label: i.label, badge: i.badge })),
-}));
+/** The menu as the page at `path` links it: a page that lives on the other docs site, by its full address. */
+const navFrom = (path: string): DocsNavSection[] =>
+    DOCS_NAV.map((s) => ({
+        label: s.label,
+        items: s.items.map((i) => ({
+            href: linkFrom(path, i.href),
+            label: i.label,
+            badge: i.badge,
+        })),
+    }));
 
 /** Docs › section › page; a generated SDK page sits under its package. */
 function crumbsFor(path: string): Crumb[] | null {
@@ -59,7 +67,7 @@ function pagerFor(path: string): { prev?: PagerLink; next?: PagerLink } {
     const { prev, next } = prevNextFor(path);
     const here = findSectionFor(path)?.label;
     const link = (p: NonNullable<typeof prev>): PagerLink => ({
-        href: p.href,
+        href: linkFrom(path, p.href),
         label: p.label,
         section: p.section !== here ? p.section : undefined,
     });
@@ -113,7 +121,7 @@ export function DocsFrame({
     const { prev, next } = pagerFor(path);
     return (
         <DocsShell
-            nav={NAV}
+            nav={navFrom(path)}
             current={path}
             navCurrent={navItemFor(path)}
             search={search}
